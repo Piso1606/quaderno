@@ -1,0 +1,31 @@
+# Quaderno di studio
+
+Un'app per pianificare lo studio: esami, pagine al giorno, ripassi, calendario e un assistente che funziona senza internet e senza intelligenza artificiale esterna.
+
+Questo repository contiene **solo il codice dell'app**, senza dati personali. Esami, progressi e PDF restano sul Mac di chi la usa e si spostano con il pulsante **Backup**.
+
+## Usarla
+Apri **https://piso1606.github.io/quaderno/** in Safari, poi menu **File › Aggiungi al Dock…**.
+
+## Se perdi l'app o i dati
+
+### 1. Reinstallare l'app
+- **Se il sito è online:** aprilo in Safari e scegli di nuovo **File › Aggiungi al Dock…**.
+- **Se il sito non c'è più:** il codice è in questo repository (github.com/Piso1606/quaderno) e nella cartella *Documenti › Quaderno di studio*. Per rimetterlo online:
+  1. su GitHub apri il repository, poi **Settings › Pages**;
+  2. come «Source» scegli **Deploy from a branch**, ramo **main**, cartella **/ (root)**, e salva;
+  3. dopo circa un minuto il sito torna all'indirizzo qui sopra.
+- **Se hai perso anche il repository:** scarica questo repository come ZIP (**Code › Download ZIP**) o prendi la copia della cartella, crea un nuovo repository su GitHub, carica i file e attiva Pages come al punto 2.
+
+### 2. Recuperare i dati
+Apri l'app, premi **Backup** e importa l'ultimo file `quaderno-backup-AAAA-MM-GG.json`. Poi, in **Piano**, ricarica i PDF con «allega il PDF».
+
+Senza un file di backup i dati non si possono recuperare, perché esistono solo sul Mac. Quando sul pulsante **Backup** compare il pallino rosso, scarica un nuovo backup e salvalo in un posto sicuro, per esempio iCloud Drive.
+
+## File
+| File | A cosa serve |
+|---|---|
+| `index.html` | Tutta l'app |
+| `manifest.webmanifest`, `icons/` | Nome e icona dell'app nel Dock |
+| `sw.js` | Fa funzionare l'app anche senza internet |
+| `CLAUDE.md` | Note per modificare l'app con Claude |
