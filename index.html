@@ -351,7 +351,7 @@ function snap(f,from,to){if(!f.outline?.length)return to;let best=to,bd=4;
 /* fasi per esame: prima lettura -> ripasso completo -> 2° giro rapido -> domande d'esame (ultimo giorno utile) */
 const LBL={studio:'prima lettura',ripasso:'ripasso',rapido:'2° giro rapido',simulazione:'domande d\'esame'};
 function revByFile(){const r={},g={};for(const l of S.logs.logs){if(!l.fileId)continue;if(l.type==='ripasso')r[l.fileId]=(r[l.fileId]||0)+(+l.pages||0);if(l.type==='rapido')g[l.fileId]=(g[l.fileId]||0)+(+l.pages||0)}return{r,g}}
-function buildPlan(from,boost=1){
+function buildPlan(from,boost=1,skipT=new Set(),plus={}){
  const t=today(),dbf=doneByFile(),rv=revByFile(),str=S.core.strategy||{};
  const loggedToday=S.logs.logs.filter(l=>l.date===t).reduce((a,l)=>a+(+l.min||0),0);
  let lvl=NOLIM;const capOf=d=>{const a=availMin(d);return Math.max(0,(a===NOLIM?lvl:a)-(d===t?loggedToday:0))};
@@ -365,7 +365,7 @@ function buildPlan(from,boost=1){
   const base=(+e.pph||effPph())*clamp(+s.speed||1,.4,2);
   const items=[];
   for(const type of ['studio','ripasso','rapido'])if(SPD[type])for(const f of files){
-   const done=type==='studio'?dbf[f.id]||0:Math.min(f.pages,(type==='ripasso'?rv.r:rv.g)[f.id]||0);
+   const done=Math.min(f.pages,(type==='studio'?dbf[f.id]||0:(type==='ripasso'?rv.r:rv.g)[f.id]||0)+(plus[type+':'+f.id]||0));
    if(done<f.pages)items.push({type,f,next:done+1,pph:base*(DF[f.diff||2]||1)*SPD[type]})}
   const pr=(S.core.rules||[]).find(r=>r.kind==='priority'&&r.examId===e.id);
   const dl=(S.core.rules||[]).filter(r=>r.kind==='deadline'&&r.examId===e.id&&r.by>=from&&r.by<e.date).sort((a,b)=>a.by<b.by?-1:1);
@@ -396,8 +396,9 @@ function buildPlan(from,boost=1){
   let cap=capOf(d);if(cap<=0)continue;const tasks=[];
   const act=ex.filter(x=>d<x.e.date&&x.files.length);
   let slots=maxS||99;
-  const qs=act.filter(x=>x.qDay===d).slice(0,slots);slots-=qs.length;
-  const cand=act.filter(x=>!qs.includes(x)&&x.items.length&&!blocked(x,d)&&d<=x.end&&(!x.e.start||d>=x.e.start));
+  const skip=x=>d===t&&skipT.has(x.e.id);/* materia già fatta oggi: niente altro oggi */
+  const qs=act.filter(x=>x.qDay===d&&!skip(x)).slice(0,slots);slots-=qs.length;
+  const cand=act.filter(x=>!qs.includes(x)&&!skip(x)&&x.items.length&&!blocked(x,d)&&d<=x.end&&(!x.e.start||d>=x.e.start));
   if(qs.length){const qm=Math.min(180,cap*(slots>0&&cand.length?.5:1)/qs.length);
    for(const x of qs)tasks.push({id:uid(),examId:x.e.id,fileId:null,type:'simulazione',from:0,to:0,min:Math.round(qm),note:'Ripeti a voce le domande tipiche e rivedi i punti deboli'});
    cap-=qm*qs.length}
@@ -432,10 +433,19 @@ function buildPlan(from,boost=1){
  return{days,warns,short:warns.length>0||ex.some(x=>x.items.length),lvl};
 }
 function regen(from=today()){
- const old=S.plan.plan;const keep=old?.v>=2?old.days.filter(d=>d.date<from):[];
- let r=buildPlan(from);for(let b=1.12;r.short&&r.lvl<NOLIM&&b<4;b*=1.12)r=buildPlan(from,b);
- S.plan.plan={v:6,genOn:today(),days:[...keep,...r.days],warns:r.warns};save('plan');
+ const t=today(),old=S.plan.plan;const keep=old?.v>=2?old.days.filter(d=>d.date<from):[];
+ /* i compiti di oggi già spuntati restano; le loro materie oggi non ricevono altro */
+ const doneT=from===t&&old?.days?(old.days.find(d=>d.date===t)?.tasks||[]).filter(k=>k.done):[];
+ const skipT=new Set(doneT.map(k=>k.examId));
+ /* rifacendo da domani: le pagine di oggi ancora da fare si danno per fatte, così domani non le ripete */
+ const plus={};if(from>t&&old?.days)for(const d of old.days)if(d.date>=t&&d.date<from)for(const k of d.tasks)if(!k.done&&k.fileId&&k.type!=='simulazione')plus[k.type+':'+k.fileId]=(plus[k.type+':'+k.fileId]||0)+(k.to-k.from+1);
+ let r=buildPlan(from,1,skipT,plus);for(let b=1.12;r.short&&r.lvl<NOLIM&&b<4;b*=1.12)r=buildPlan(from,b,skipT,plus);
+ const days=r.days;
+ if(doneT.length){const td=days.find(d=>d.date===t);if(td)td.tasks=[...doneT,...td.tasks];else days.unshift({date:t,tasks:doneT})}
+ S.plan.plan={v:7,genOn:t,days:[...keep,...days],warns:r.warns};save('plan');
 }
+/* dopo aver registrato o tolto una sessione: se riguarda un giorno passato va rifatto anche oggi */
+const replanAfter=date=>regen(date<today()?today():addD(today(),1));
 
 function stats(){
  const L=S.logs.logs,t=today(),P=S.plan.plan,dbf=doneByFile();
@@ -726,7 +736,7 @@ function openLog(pre={}){
   const l={id:uid(),date:fd.get('date'),type:fd.get('type'),fileId:fd.get('fileId'),pages:+fd.get('pages')||0,min:+fd.get('min')||0,focus:+fd.get('focus'),comp:+fd.get('comp'),note:String(fd.get('note')||'').slice(0,200),hour:pre.hour??h,taskId:pre.taskId||null};
   S.logs.logs.push(l);save('logs');
   if(pre.taskId)setTaskDone(pre.taskId,true);
-  regen(addD(today(),1));
+  replanAfter(l.date);
   closeDlg();const dd=S.plan.plan?.days.find(x=>x.date===l.date);const all=pre.taskId&&dd&&dd.tasks.every(k=>k.done);
   toast(all?'Giornata completata! Ottimo lavoro':'Sessione salvata: i prossimi giorni si adattano');render();celebrate(all)};
 }
@@ -741,7 +751,7 @@ function bkImport(txt){
  if(!confirm(`Importare il backup del ${new Date(o.at).toLocaleString('it-IT')} (${n} esam${n===1?'e':'i'})? I dati attuali verranno sostituiti.`))return;
  for(const k of ['core','plan','logs'])S[k]=Object.assign(structuredClone(DEF[k]),structuredClone(d[k]||DEF[k]));
  migrate();['core','plan','logs'].forEach(k=>save(k));closeDlg();
- const P=S.plan.plan;if(!P||P.v!==6)regen();render();toast('Backup importato');
+ const P=S.plan.plan;if(!P||P.v!==7)regen();render();toast('Backup importato');
  if(typeof bkMark==='function')bkMark();
 }
 function bkDialog(){
@@ -1088,7 +1098,7 @@ const pauseRanges=()=>{const p=[...(S.core.settings.pause||[])].filter(d=>d>=tod
 function bind(k){
  const v=$('#view');
  v.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{const[t,d]=findTask(b.dataset.tick);if(!t)return;
-  if(t.done){setTaskDone(t.id,false);const i=S.logs.logs.findIndex(l=>l.taskId===t.id);if(i>=0){S.logs.logs.splice(i,1);save('logs')}regen(addD(today(),1));render();return}
+  if(t.done){setTaskDone(t.id,false);const i=S.logs.logs.findIndex(l=>l.taskId===t.id);if(i>=0){S.logs.logs.splice(i,1);save('logs')}replanAfter(d.date);render();return}
   openLog({date:d.date,type:t.type,fileId:t.fileId||filesOf(t.examId)[0]?.id,pages:t.type==='simulazione'?0:t.to-t.from+1,min:t.min,taskId:t.id,hour:d.date===today()?new Date().getHours():undefined})});
  if(k==='oggi'){const tb=$('#tbtn');if(tb)tb.onclick=()=>{if(S.core.timer){const m=Math.max(1,Math.round((Date.now()-S.core.timer.t)/60000));const h=new Date(S.core.timer.t).getHours();S.core.timer=null;save('core');
    const tk=S.plan.plan?.days.find(d=>d.date===today())?.tasks.find(x=>!x.done);
@@ -1136,7 +1146,7 @@ function bind(k){
   v.querySelectorAll('[data-logday]').forEach(b=>b.onclick=()=>openLog({date:b.dataset.logday}));
   v.querySelectorAll('[data-pause]').forEach(b=>b.onclick=()=>{togglePause(b.dataset.pause);changed();toast((S.core.settings.pause||[]).includes(b.dataset.pause)?'Giorno segnato come pausa: pagine spostate':'Pausa tolta')});
   v.querySelectorAll('[data-dellog]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma';return}
-   const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0){const l=S.logs.logs[i];if(l.taskId)setTaskDone(l.taskId,false);S.logs.logs.splice(i,1);save('logs');regen(addD(today(),1));render()}});
+   const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0){const l=S.logs.logs[i];if(l.taskId)setTaskDone(l.taskId,false);S.logs.logs.splice(i,1);save('logs');replanAfter(l.date);render()}});
   if(calScroll){calScroll=false;const el=$('#daydet');if(el&&el.getBoundingClientRect().top>innerHeight*.6)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
  if(k==='metodo'){const f=$('#mtf');f.onchange=f.oninput=e=>{const fd=new FormData(f),p=S.core.profile;p.tech=fd.getAll('tech');p.best=fd.get('best')||'';p.sess=+fd.get('sess');p.diff=String(fd.get('diff')).slice(0,600);p.notes=String(fd.get('notes')).slice(0,600);save('core')};
   $('#anb').onclick=analyze;
@@ -1144,7 +1154,7 @@ function bind(k){
   $('#memf').onsubmit=e=>{e.preventDefault();if(remember($('#memq').value,'tu')){save('core');render();toast('Nota salvata')}}}
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==6||P.genOn!==today())regen();render()}
+function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==7||P.genOn!==today())regen();render()}
 lsLoad();boot();
 initStore().then(boot);
 
