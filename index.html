@@ -33,6 +33,8 @@ header{position:sticky;top:0;z-index:5;background:rgba(5,5,6,.92);backdrop-filte
 #pdfv .bar2{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}#pdfv .bar2 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pdfv iframe{flex:1;border:0;width:100%;background:#fff}
 #bk.due{border-color:var(--hl);box-shadow:0 0 0 2px rgba(255,45,68,.35)}#bk.due::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--hl)}
+button.lnk0{background:none;border:0;padding:2px 0;min-height:0;font:inherit;font-weight:400;color:var(--mut);cursor:pointer;text-align:left}button.lnk0:hover{color:var(--ink);text-decoration:underline}
+.askhelp{margin-top:6px}.askhelp summary{cursor:pointer;color:var(--blue)}
 a.lnk,label.lnk{color:var(--blue);cursor:pointer;text-decoration:underline}
 .hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px max(4vw,16px);flex-wrap:wrap}
 .logo{font:26px Sora,sans-serif;white-space:nowrap}.logo b{background:var(--hl);color:var(--hlink);font-weight:400;padding:0 .15em}
@@ -320,7 +322,7 @@ function migrate(){
  /* tema nero e rosso: una volta sola ridò i colori alle materie, in ordine di data d'esame */
  if(oldCv!==2){[...c.exams].sort((a,b)=>a.date<b.date?-1:1).forEach((e,i)=>e.color=COLS[i%COLS.length]);if(c.exams.length)setTimeout(()=>save("core"),0)}
  if(oldHv!==2){c.settings.hours=[null,null,null,null,null,null,null];c.settings.hv=2}
- c.memory=Array.isArray(c.memory)?c.memory:[];c.rules=(Array.isArray(c.rules)?c.rules:[]).filter(r=>examById(r.examId)&&(r.kind!=='deadline'||r.by>=today()));
+ c.memory=Array.isArray(c.memory)?c.memory:[];c.rules=(Array.isArray(c.rules)?c.rules:[]).filter(r=>examById(r.examId)&&(r.kind!=='deadline'||r.by>=today())&&(r.kind!=='hold'||r.to>=today()));
  delete c.settings.exam;delete c.settings.examDate;delete c.settings.fileIds;delete c.settings.finalDays;
 }
 
@@ -369,7 +371,8 @@ function buildPlan(from,boost=1,skipT=new Set(),plus={}){
    if(done<f.pages)items.push({type,f,next:done+1,pph:base*(DF[f.diff||2]||1)*SPD[type]})}
   const pr=(S.core.rules||[]).find(r=>r.kind==='priority'&&r.examId===e.id);
   const dl=(S.core.rules||[]).filter(r=>r.kind==='deadline'&&r.examId===e.id&&r.by>=from&&r.by<e.date).sort((a,b)=>a.by<b.by?-1:1);
-  return{e,files,qDay,end:qDay?addD(qDay,-1):addD(e.date,-1),items,dl,prio:clamp(+(pr?pr.value:s.priority)||1,.5,2)}});
+  const holds=(S.core.rules||[]).filter(r=>r.kind==='hold'&&r.examId===e.id&&r.to>=from);
+  return{e,files,qDay,end:qDay?addD(qDay,-1):addD(e.date,-1),items,dl,holds,prio:clamp(+(pr?pr.value:s.priority)||1,.5,2)}});
  const warns=[];
  if(!ex.length)return{days:[],warns,short:false};
  const last=ex.reduce((a,x)=>x.e.date>a?x.e.date:a,from);
@@ -388,8 +391,10 @@ function buildPlan(from,boost=1,skipT=new Set(),plus={}){
    let fixed=0,free=0;for(let d=from;d<=D;d=addD(d,1)){const a=availMin(d);if(a===NOLIM)free++;else fixed+=a}
    if(free)L=Math.max(L,(need-fixed)/free)}
   lvl=Math.min(NOLIM,Math.ceil((L*1.2+20)*boost))}
- const winCap=(d,end)=>{let s=0;for(let k=d;k<=end;k=addD(k,1))s+=capOf(k);return s};
- const daysLeft=(d,end)=>{let n=0;for(let k=d;k<=end;k=addD(k,1))if(capOf(k)>0)n++;return n};
+ /* materia in pausa: in quei giorni non riceve compiti (solo ripasso o solo prima lettura, se detto) */
+ const held=(x,d,type)=>x?.holds?.some(r=>d>=r.from&&d<=r.to&&(r.wd==null||wdi(d)===r.wd)&&(!r.phase||(r.phase==='studio'?type==='studio':type!=='studio')))||false;
+ const winCap=(d,end,x)=>{let s=0;for(let k=d;k<=end;k=addD(k,1))if(!held(x,k,x?.items[0]?.type))s+=capOf(k);return s};
+ const daysLeft=(d,end,x)=>{let n=0;for(let k=d;k<=end;k=addD(k,1))if(capOf(k)>0&&!held(x,k,x?.items[0]?.type))n++;return n};
  const days=[];let prev=new Set();
  for(let d=from;d<last;d=addD(d,1)){
   for(const x of ex)for(const r of x.dl)if(d>r.by&&!dlWarned.has(r.id)){dlWarned.add(r.id);const lp=pagesUpTo(x,r.phase);if(lp>0)warns.push(`${x.e.name}: entro il ${fmtD(r.by)} non riesci a finire ${LBL[r.phase||'studio']} (restano ${lp} pagine). Togli qualche pausa o limite di ore, o sposta la scadenza.`)}
@@ -397,19 +402,19 @@ function buildPlan(from,boost=1,skipT=new Set(),plus={}){
   const act=ex.filter(x=>d<x.e.date&&x.files.length);
   let slots=maxS||99;
   const skip=x=>d===t&&skipT.has(x.e.id);/* materia già fatta oggi: niente altro oggi */
-  const qs=act.filter(x=>x.qDay===d&&!skip(x)).slice(0,slots);slots-=qs.length;
-  const cand=act.filter(x=>!qs.includes(x)&&!skip(x)&&x.items.length&&!blocked(x,d)&&d<=x.end&&(!x.e.start||d>=x.e.start));
+  const qs=act.filter(x=>x.qDay===d&&!skip(x)&&!held(x,d,'simulazione')).slice(0,slots);slots-=qs.length;
+  const cand=act.filter(x=>!qs.includes(x)&&!skip(x)&&x.items.length&&!held(x,d,x.items[0].type)&&!blocked(x,d)&&d<=x.end&&(!x.e.start||d>=x.e.start));
   if(qs.length){const qm=Math.min(180,cap*(slots>0&&cand.length?.5:1)/qs.length);
    for(const x of qs)tasks.push({id:uid(),examId:x.e.id,fileId:null,type:'simulazione',from:0,to:0,min:Math.round(qm),note:'Ripeti a voce le domande tipiche e rivedi i punti deboli'});
    cap-=qm*qs.length}
-  const sc=new Map(cand.map(x=>{const w=winCap(d,x.end);let need=w>0?remMin(x)/w:3,end=x.end;
-   for(const r of actDl(x,d)){const wr=winCap(d,r.by);need=Math.max(need,wr>0?remUpTo(x,r.phase)/wr:3);if(r.by<end)end=r.by}
+  const sc=new Map(cand.map(x=>{const w=winCap(d,x.end,x);let need=w>0?remMin(x)/w:3,end=x.end;
+   for(const r of actDl(x,d)){const wr=winCap(d,r.by,x);need=Math.max(need,wr>0?remUpTo(x,r.phase)/wr:3);if(r.by<end)end=r.by}
    return[x.e.id,need*x.prio*(1+14/Math.max(1,diffD(d,end)+1))*(maxS&&prev.has(x.e.id)?1.35:1)*(actDl(x,d).length?10:1)]}));
   const chosen=[...cand].sort((a,b)=>sc.get(b.e.id)-sc.get(a.e.id)).slice(0,Math.max(0,slots));
   const frac=maxS?Math.min(1,maxS/Math.max(1,cand.length)):1;
   const room=new Map(chosen.map(x=>{const ad=actDl(x,d);
-   if(ad.length){/* ritmo uniforme fino alla data scelta, ogni giorno utile */const tp=Math.max(...ad.map(r=>remUpTo(x,r.phase)/Math.max(1,daysLeft(d,r.by))));return[x.e.id,Math.min(itemMin(x.items[0]),Math.max(15,tp))]}
-   let pace=1.15*remMin(x)/Math.max(1,daysLeft(d,x.end)*frac);
+   if(ad.length){/* ritmo uniforme fino alla data scelta, ogni giorno utile */const tp=Math.max(...ad.map(r=>remUpTo(x,r.phase)/Math.max(1,daysLeft(d,r.by,x))));return[x.e.id,Math.min(itemMin(x.items[0]),Math.max(15,tp))]}
+   let pace=1.15*remMin(x)/Math.max(1,daysLeft(d,x.end,x)*frac);
    return[x.e.id,Math.min(itemMin(x.items[0]),Math.max(45,pace))]}));
   const alloc=new Map();let pool=cap,open=[...chosen];
   for(let it=0;it<6&&pool>1&&open.length;it++){const tw=open.reduce((a,x)=>a+sc.get(x.e.id),0)||1;let spent=0;const nx=[];
@@ -478,7 +483,8 @@ function remember(text,src='tu'){text=String(text||'').trim().slice(0,220);if(te
  const k=text.toLowerCase();if((S.core.memory||[]).some(m=>m.text.toLowerCase()===k))return false;
  S.core.memory.push({id:uid(),text,src,at:today()});if(S.core.memory.length>40)S.core.memory.splice(0,S.core.memory.length-40);return true}
 const PHN={studio:'prima lettura',ripasso:'ripasso completo',rapido:'2° giro rapido'};
-const ruleText=r=>{const e=examById(r.examId);return r.kind==='deadline'?`${e?.name||'?'}: ${PHN[r.phase]||'prima lettura'} entro ${fmtD(r.by)}`:`${e?.name||'?'}: priorità ${r.value>1.15?'alta':r.value<.85?'bassa':'normale'}`};
+const holdWhat={studio:'niente pagine nuove',ripasso:'niente ripasso'};
+const ruleText=r=>{const e=examById(r.examId);return r.kind==='hold'?`${e?.name||'?'}: ${holdWhat[r.phase]||'in pausa'} ${r.wd!=null?'ogni '+['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][r.wd]:r.from===r.to?'il '+fmtD(r.from):r.from<=today()?'fino al '+fmtD(r.to):'dal '+fmtD(r.from)+' al '+fmtD(r.to)}`:r.kind==='deadline'?`${e?.name||'?'}: ${PHN[r.phase]||'prima lettura'} entro ${fmtD(r.by)}`:`${e?.name||'?'}: priorità ${r.value>1.15?'alta':r.value<.85?'bassa':'normale'}`};
 const isD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(pd(v));
 let aiUndo=null;
 
@@ -537,7 +543,18 @@ function findExams(s){const words=s.split(/[^a-z0-9]+/).filter(w=>w.length>=4);c
 const hoursIn=s=>{let m;if(/\bmezz'?ora\b/.test(s)&&!/\bun'?ora e mezz/.test(s))return .5;
  if((m=/\b(\d+(?:[.,]\d+)?|un|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s*(?:'|\s)?\s*or[ae]\b(\s+e\s+mezz[oa])?/.exec(s))){let h=+String(m[1]).replace(',','.')||NUMW[m[1]];if(m[2])h+=.5;return h}
  if((m=/\b(\d+(?:[.,]\d+)?)\s*h\b/.exec(s)))return +m[1].replace(',','.');return null};
+/* durate: "per 3 giorni", "per una settimana", "questa settimana", "la prossima settimana", "per qualche giorno" */
+function spanIn(s){const t=today();let m;
+ if((m=/\bper (\d+|un|una|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|qualche|un paio di) (giorn[oi]|settiman[ae]|mes[ei])\b/.exec(s))){
+  const n=m[1]==='qualche'?3:m[1]==='un paio di'?2:(+m[1]||NUMW[m[1]]||1);const k=/^giorn/.test(m[2])?1:/^settiman/.test(m[2])?7:30;return{len:n*k}}
+ if(/\b(per )?(questa|sta) settimana\b/.test(s))return{from:t,to:addD(t,6-wdi(t))};
+ if(/\b(la )?(prossima settimana|settimana prossima)\b/.test(s)){const a=addD(t,7-wdi(t));return{from:a,to:addD(a,6)}}
+ if(/\b(questo|sto|nel) (weekend|fine settimana)\b/.test(s)){const a=addD(t,(5-wdi(t)+7)%7);return{from:wdi(t)===6?t:a,to:wdi(t)===6?t:addD(a,1)}}
+ if(/\b(per )?(questo|sto) mese\b/.test(s)){const d=pd(t);return{from:t,to:dk(new Date(d.getFullYear(),d.getMonth()+1,0))}}
+ return null}
 const RX={
+ hold:/\b(non (voglio |devo |posso |vorrei |riesco a |ho voglia di )?(piu )?(studiare|studio|studiero|ripassare|ripasso|ripassero|toccare|tocco|fare|faccio|aprire|apro|vedere|guardare|pensare a)|niente|stop|basta|sospend\w*|in pausa|metti in pausa|metto in pausa|pausa (da|di|per|con|a|dalla|dallo|della|dello)|lascio stare|lasciare stare|lascia stare|lasciamo stare|accantona\w*|metto da parte|mettere da parte|metti da parte|tralascia\w*|salta\w*|salto|congela\w*|blocca\w*|ferma\w*|fermo|break|tregua)\b/,
+ resume:/\b(riprend\w*|riprendo|riattiva\w*|rimetti|rimetto|ricomincia\w*|ricomincio|sblocca\w*|scongela\w*|di nuovo|torno a|torna a)\b|\b(togli|toglimi|leva|annulla|rimuovi|cancella)\w*\b.*\bpaus/,
  noStudy:/\b(non (posso )?studi|non studio|non studiero|sono via|vado via|parto|sono in vacanza|vacanz|ferie|pausa|riposo|giorno libero|giorni liberi|libero|non ci sono|impegnat|non posso|viaggio|stacco|niente studio|senza studiare)/,
  unpause:/\b(togli|toglimi|leva|annulla|rimuovi|cancella)\b.*\bpaus|\b(posso studiare|studio anche|riesco a studiare|invece studio|alla fine studio)\b/,
  deadline:/\b(entro|finire|finisco|finirla|finirlo|finita|finito|chiudere|chiudo|terminare|termino|completare|completo|concludere|concludo|pronto|pronta|fine della|deve finire|scadenza)\b/,
@@ -562,6 +579,22 @@ function parseLocal(q){
   else if(RX.remove.test(p)&&exA.length){did=true;for(const e of exA)for(const r of (S.core.rules||[]).filter(r=>r.examId===e.id&&(!/ripass/.test(p)||r.phase==='ripasso')))add({type:'removeRule',id:r.id})}
   else if(RX.remove.test(p)&&/\b(tutti gli obiettivi|tutte le scadenze)\b/.test(p)){for(const r of S.core.rules||[])add({type:'removeRule',id:r.id})}
   else if((m=>m)(/\b(\d|una|un|due|tre|quattro|cinque|sei)\s+materi[ae]\b|\buna materia alla volta\b|\btutte (le materie )?insieme\b/.exec(p))){const m=/\b(\d|una|un|due|tre|quattro|cinque|sei)\s+materi[ae]\b/.exec(p);add({type:'maxSubj',value:/tutte (le materie )?insieme/.test(p)?0:/alla volta/.test(p)?1:(+m[1]||NUMW[m[1]])})}
+  else if(exA.length&&RX.resume.test(p)&&!RX.deadline.test(p)){
+   const phR=/\bripass/.test(p)?'ripasso':/\b(prima lettura|pagine nuove)\b/.test(p)?'studio':null;
+   for(const e of exA)add({type:'resume',examId:e.id,from:ds.length?ds[0]:null,phase:phR})}
+  else if(exA.length&&(RX.hold.test(p)||(RX.noStudy.test(p)&&!RX.start.test(p)))&&!RX.deadline.test(p)&&!RX.prioUp.test(p)){
+   const ph=/\b(ripass|ripeter|riguardare)/.test(p)?'ripasso':/\b(prima lettura|pagine nuove|andare avanti|cose nuove|argomenti nuovi)\b/.test(p)?'studio':null;
+   const sp=spanIn(p);let from=null,to=null;
+   if(ds.length>=2&&/\b(dal|da|dall'|fino|al|all'|tra)\b/.test(p)){from=ds[0];to=ds[ds.length-1]}
+   else if(ds.length===1&&/\b(prima d(el|ell'|ella|i)|non prima)\b/.test(p)){from=today();to=addD(ds[0],-1)}
+   else if(ds.length===1&&/\b(fino|entro)\b/.test(p)){from=today();to=ds[0]}
+   else if(ds.length===1&&sp){from=ds[0];to=sp.len?addD(ds[0],sp.len-1):sp.to}
+   else if(ds.length===1&&/\b(dal|da|dall'|a partire)\b/.test(p)){from=null}
+   else if(ds.length===1){from=to=ds[0]}
+   else if(sp){from=sp.from||today();to=sp.len?addD(from,sp.len-1):sp.to}
+   else if(wds.length){/* "il sabato niente Genetica": ogni sabato fino all'esame */for(const e of exA)for(const w of wds)add({type:'hold',examId:e.id,from:today(),to:addD(e.date,-1),wd:w,phase:ph})}
+   if(from&&to)for(const e of exA)add({type:'hold',examId:e.id,from,to,phase:ph});
+   else if(!wds.length){miss.push(p+' (fino a quando?)');did=true}}
   else if(h!=null||(RX.noLimit.test(p)&&(wds.length||ds.length))){
    const hv=RX.noLimit.test(p)&&h==null?null:h;
    if(ds.length){const a=ds[0],b=ds.length>1&&/\b(dal|da|fino|al)\b/.test(p)?ds[ds.length-1]:null;
@@ -571,7 +604,7 @@ function parseLocal(q){
   else if(RX.unpause.test(p)&&(ds.length||wds.length)){
    if(ds.length>=2&&/\b(dal|da|fino|al|tra)\b/.test(p))add({type:'unpause',from:ds[0],to:ds[ds.length-1]});else if(ds.length)for(const d of ds)add({type:'unpause',from:d,to:d});
    if(!ds.length)for(const w of wds)add({type:'hours',weekday:w,hours:null})}
-  else if(exA.length&&ds.length&&(RX.start.test(p)||(/\b(da|dal|dall'|a partire da)\s?/.test(p)&&ds.length===1&&!/\bal\b/.test(p)))&&!RX.deadline.test(p)&&!RX.noStudy.test(p)){for(const e of exA)add({type:'start',examId:e.id,date:ds[0]})}
+  else if(exA.length&&ds.length&&(RX.start.test(p)||(/\b(da|dal|dall'|a partire da)\s?/.test(p)&&ds.length===1&&!/\bal\b/.test(p)))&&!RX.deadline.test(p)&&!(RX.noStudy.test(p)&&!/\bparto con\b/.test(p))){for(const e of exA)add({type:'start',examId:e.id,date:ds[0]})}
   else if(exA.length&&/\b(da subito|subito|da oggi)\b/.test(p)&&RX.start.test(p)){for(const e of exA)add({type:'start',examId:e.id,date:null})}
   else if(RX.noStudy.test(p)&&(ds.length||wds.length)&&!(exA.length&&RX.deadline.test(p))){
    if(ds.length>=2&&/\b(dal|da|fino|al|tra)\b/.test(p))add({type:'pause',from:ds[0],to:ds[ds.length-1]});
@@ -605,6 +638,14 @@ function applyActions(acts){
   else if(a.type==='maxSubj'){st.maxSubj=clamp(Math.round(+a.value||0),0,6);ch.push(st.maxSubj?`Max ${st.maxSubj} ${st.maxSubj>1?'materie':'materia'} al giorno`:'Tutte le materie insieme')}
   else if(a.type==='priority'&&ids.has(a.examId)){S.core.rules=S.core.rules.filter(x=>!(x.kind==='priority'&&x.examId===a.examId));const rl={id:uid(),kind:'priority',examId:a.examId,value:clamp(+a.value||1,.5,2)};S.core.rules.push(rl);ch.push(ruleText(rl))}
   else if(a.type==='removeRule'){const rl=S.core.rules.find(x=>x.id===a.id);if(rl){S.core.rules=S.core.rules.filter(x=>x!==rl);ch.push('Tolto: '+ruleText(rl))}}
+  else if(a.type==='hold'&&ids.has(a.examId)&&isD(a.from)&&isD(a.to)){const e=examById(a.examId);let f=a.from<t?t:a.from,to=a.to>=e.date?addD(e.date,-1):a.to;
+   if(to>=f){const ph=a.phase==='studio'||a.phase==='ripasso'?a.phase:null;
+    S.core.rules=S.core.rules.filter(x=>!(x.kind==='hold'&&x.examId===e.id&&(x.phase||null)===ph&&(x.wd??null)===(a.wd??null)&&x.from>=f&&x.to<=to));
+    const rl={id:uid(),kind:'hold',examId:e.id,from:f,to,phase:ph};if(a.wd!=null&&+a.wd>=0&&+a.wd<=6)rl.wd=+a.wd;S.core.rules.push(rl);ch.push(ruleText(rl))}}
+  else if(a.type==='resume'&&ids.has(a.examId)){const e=examById(a.examId);const hs=S.core.rules.filter(x=>x.kind==='hold'&&x.examId===e.id&&(!a.phase||!x.phase||x.phase===a.phase));
+   S.core.rules=S.core.rules.filter(x=>!hs.includes(x));
+   if(isD(a.from)&&a.from>t){const to=addD(a.from,-1);if(to>=t){const rl={id:uid(),kind:'hold',examId:e.id,from:t,to,phase:a.phase||null};S.core.rules.push(rl);ch.push(`${e.name}: riprende dal ${fmtD(a.from)}`)}}
+   else if(hs.length)ch.push(`${e.name}: pausa tolta, riprende da subito`)}
   else if(a.type==='memory'){if(remember(a.text,'tu'))ch.push('Annotato: '+String(a.text).slice(0,60))}
  }catch{}}
  if(hoursDates.length){const h=hoursDates[0][1],a=hoursDates[0][0],b=hoursDates[hoursDates.length-1][0];ch.push(`${fmtD(a)}${b!==a?' – '+fmtD(b):''}: ${h==null?'senza limite':h===0?'niente studio':'max '+h+' h'}`)}
@@ -613,8 +654,9 @@ function askAI(q){
  q=String(q||'').trim().slice(0,500);if(!q)return;
  const before=JSON.stringify({settings:S.core.settings,rules:S.core.rules,exams:S.core.exams,memory:S.core.memory});
  const{actions,miss}=parseLocal(q);const ch=applyActions(actions);
- const reply=!ch.length&&!miss.length?'Non c\'era niente da cambiare.':ch.length?(miss.length?`Fatto. Non ho capito questa parte: «${miss[0]}».`:'Fatto, calendario ricalcolato.'):
-  `Non ho capito${miss.length?' «'+miss[0]+'»':''}. Scrivi materia + data, per esempio «finire Fisiologia entro il 23 dicembre», «dal 24 al 26 non studio», «il sabato massimo 2 ore».`;
+ const when=miss.find(x=>x.endsWith('(fino a quando?)'));
+ const reply=when&&!ch.length?`Per quanto tempo? Aggiungi una data o una durata, per esempio «${when.replace(' (fino a quando?)','')} fino al 20 dicembre» o «… per una settimana».`:!ch.length&&!miss.length?'Non c\'era niente da cambiare.':ch.length?(miss.length?`Fatto. Non ho capito questa parte: «${miss[0]}».`:'Fatto, calendario ricalcolato.'):
+  `Non ho capito${miss.length?' «'+miss[0]+'»':''}. Scrivi materia + data, per esempio «finire Fisiologia entro il 23 dicembre», «dal 24 al 26 non studio», «niente Genetica fino al 20», «il sabato massimo 2 ore». Trovi tutte le frasi in «Cosa posso scrivere?».`;
  aiUndo=ch.length?before:null;
  S.core.aiLast={q,reply,changes:ch,at:today(),ok:!!ch.length};
  if(ch.length){save('core');regen();render();toast('Calendario aggiornato')}else{save('core');render()}}
@@ -904,16 +946,29 @@ function vPiano(){
 
 let calM=null,calSel=null,pauseMode=false,calScroll=false;
 const mainType=ts=>ts.some(k=>k.type==='studio')?'studio':ts.some(k=>k.type==='simulazione')?'simulazione':ts.some(k=>k.type==='rapido')?'rapido':'ripasso';
+function askHelp(){const a=upcoming(),n1=a[0]?.name||'Fisiologia',n2=a[1]?.name||a[0]?.name||'Genetica';
+ const G=[
+  ['Mettere in pausa una materia',[`Non voglio studiare ${n2} fino al 20 dicembre`,`Niente ${n2} per una settimana`,`${n2} in pausa dal 10 al 15 gennaio`,`Questa settimana lascio stare ${n2}`,`Non ripassare ${n1} fino a Natale`,`Domani niente ${n2}`,`Il sabato niente ${n2}`]],
+  ['Riprendere una materia',[`Riprendo ${n2}`,`Riprendo ${n2} dal 20`,`Togli la pausa di ${n2}`]],
+  ['Scadenze (data esatta di fine)',[`Voglio finire ${n1} entro il 23 dicembre`,`Ripasso di ${n1} entro il 10 gennaio`,`2° giro rapido di ${n1} entro il 15 gennaio`,`Togli gli obiettivi di ${n1}`]],
+  ['Quando iniziare una materia',[`Inizia ${n2} dal 30 gennaio`,`Comincia ${n2} da subito`]],
+  ['Giorni senza studio (tutte le materie)',['Dal 24 al 26 dicembre sono via','Il 31 non studio','Togli la pausa del 24']],
+  ['Ore di studio',['Il sabato massimo 2 ore','Domani posso solo 3 ore','Togli i limiti di ore']],
+  ['Priorità e materie al giorno',[`Dai priorità a ${n1}`,`${n2} è meno importante`,'Massimo 2 materie al giorno','Una materia alla volta']],
+  ['Cose da ricordare',['Ricorda che studio meglio la mattina']]];
+ return `<div class="sm" style="columns:2 260px;margin-top:8px">${G.map(([t,xs])=>`<div style="break-inside:avoid;margin-bottom:10px"><b>${esc(t)}</b>${xs.map(x=>`<div><button type="button" class="lnk0" data-ex="${esc(x)}">${esc(x)}</button></div>`).join('')}</div>`).join('')}</div>
+ <p class="sm mut">Puoi mettere più richieste nella stessa frase, separate da virgola o «e».</p>`}
 function askView(){
  const L=S.core.aiLast,R=S.core.rules||[],P=S.plan.plan;const e0=upcoming()[0];
  const dw=(P?.warns||[]).filter(w=>w.includes(' entro il '));
- const ex=[e0?`Voglio finire la prima lettura di ${e0.name} entro ${(x=>/^(8|11) /.test(x)?"l'"+x:'il '+x)(fmtD(addD(e0.date,-21),{day:'numeric',month:'long'}))}`:'Voglio finire la prima lettura entro fine mese','Dal 23 al 26 dicembre sono via','Il sabato posso fare al massimo 2 ore'];
+ const ex=[e0?`Voglio finire la prima lettura di ${e0.name} entro ${(x=>/^(8|11) /.test(x)?"l'"+x:'il '+x)(fmtD(addD(e0.date,-21),{day:'numeric',month:'long'}))}`:'Voglio finire la prima lettura entro fine mese','Dal 23 al 26 dicembre sono via',e0&&upcoming()[1]?`Niente ${upcoming()[1].name} per una settimana`:'Il sabato posso fare al massimo 2 ore'];
  return `<section class="pan askai"><div class="row" style="gap:10px;align-items:baseline"><h3 style="margin:0">Dillo al calendario</h3><span class="sm mut">scadenze, pause, ore: si ricalcola da solo, senza usare Claude</span></div>
  <form id="askf" class="askrow"><textarea id="askq" rows="1" maxlength="500" placeholder="es. voglio finire Genetica entro il 20 dicembre e il 31 non studio"></textarea><button class="pri" id="askb">Invia</button></form>
  <div class="chips exs">${ex.map(x=>`<button type="button" class="ghost sm" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ <details class="askhelp"><summary class="sm">Cosa posso scrivere?</summary>${askHelp()}</details>
  <div id="askst"></div>
  ${L?`<div class="aireply"><p class="${L.ok===false?'dn':''}"><b>Assistente:</b> ${esc(L.reply||'Fatto.')}</p>${L.changes?.length?`<div class="chips">${L.changes.map(c=>`<span class="tag2 hi">✓ ${esc(c)}</span>`).join('')}${aiUndo?'<button class="ghost sm" id="undob">Annulla</button>':''}</div>`:''}</div>`:''}
- ${R.length?`<div class="rules"><span class="sm mut">Obiettivi attivi</span>${R.map(r=>{const e=examById(r.examId);return `<span class="rule" style="--c:${esc(e?.color||'#888')}">${r.kind==='deadline'?'⚑':'↑'} ${esc(ruleText(r))}<button data-delrule="${esc(r.id)}" aria-label="Togli obiettivo">×</button></span>`}).join('')}</div>`:''}
+ ${R.length?`<div class="rules"><span class="sm mut">Obiettivi attivi</span>${R.map(r=>{const e=examById(r.examId);return `<span class="rule" style="--c:${esc(e?.color||'#888')}">${r.kind==='deadline'?'⚑':r.kind==='hold'?'⏸':'↑'} ${esc(ruleText(r))}<button data-delrule="${esc(r.id)}" aria-label="Togli obiettivo">×</button></span>`}).join('')}</div>`:''}
  ${dw.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}
  </section>`}
 function vCal(){

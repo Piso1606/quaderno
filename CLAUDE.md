@@ -16,6 +16,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Le scadenze («finire X entro il giorno Y») sono la data esatta di fine, non prima.
 - Nessun limite di ore giornaliere: il carico si distribuisce in base a esami e obiettivi.
 - Tema nero e rosso.
+- Una materia si può mettere in pausa (regola `kind:'hold'`: `from`, `to`, `phase` facoltativa `studio`/`ripasso`, `wd` facoltativo per «ogni sabato»). L'elenco delle frasi capite è in `askHelp()`: se aggiungi frasi nuove in `parseLocal`, aggiorna anche quello.
 
 ## Test
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
