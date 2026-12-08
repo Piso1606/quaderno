@@ -19,3 +19,8 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 
 ## Test
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
+
+## Pubblicazione
+- Online su GitHub Pages: https://piso1606.github.io/quaderno/ (repository `Piso1606/quaderno`, ramo `main`, cartella principale).
+- Per pubblicare una modifica: commit e `git push`. GitHub Pages la mette online in circa un minuto e l'app nel Dock la riceve alla prossima apertura.
+- Lo strumento `gh` è in `~/.local/bin/gh` (non nel PATH). L'accesso a GitHub è già fatto.
