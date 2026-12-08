@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quaderno di studio</title>
 <meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +31,9 @@ p{margin:.3em 0}
 header{position:sticky;top:0;z-index:5;background:rgba(5,5,6,.92);backdrop-filter:blur(10px);color:#fff;border-bottom:2px solid var(--brand);box-shadow:0 6px 24px -10px rgba(229,23,47,.45)}
 #pdfv{position:fixed;inset:0;z-index:30;background:#09090b;display:none;flex-direction:column}#pdfv.on{display:flex}
 #pdfv .bar2{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}#pdfv .bar2 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#pdfv iframe{flex:1;border:0;width:100%;background:#fff}
+#pdfv iframe{flex:1;border:0;width:100%;background:#fff}#pdfv iframe[hidden]{display:none}
+#pdfpg{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 0;background:#2a2629}#pdfpg[hidden]{display:none}#pdfpg .pg{margin:0 auto 8px;width:calc(100% - 16px);max-width:1000px;background:#fff;position:relative}#pdfpg canvas{display:block;width:100%;height:auto}#pdfpg .pg span{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:13px}
+#pdfv .bar2{padding-top:max(10px,env(safe-area-inset-top))}
 #bk.due{border-color:var(--hl);box-shadow:0 0 0 2px rgba(255,45,68,.35)}#bk.due::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--hl)}
 button.lnk0{background:none;border:0;padding:2px 0;min-height:0;font:inherit;font-weight:400;color:var(--mut);cursor:pointer;text-align:left}button.lnk0:hover{color:var(--ink);text-decoration:underline}
 .askhelp{margin-top:6px}.askhelp summary{cursor:pointer;color:var(--blue)}
@@ -247,6 +249,20 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 .leg2 .ch{width:34px;height:16px;padding:0}.leg2 .lgp{display:inline-block;width:34px;height:16px;border-radius:6px;border:1px solid var(--line)}
 @media(max-width:700px){.cal2{gap:3px}.cc{min-height:64px;padding:3px;border-radius:8px}.cc .ch{height:9px;padding:0;font-size:0;border-radius:3px}.exb{font-size:9px;padding:0 3px}.cc .n{font-size:12px}.pzl{font-size:9px}.mk{width:14px;height:14px;font-size:9px}.cc.tod .n>span:first-child{padding:0 5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* telefono: menu in basso come nelle app, intestazione compatta */
+@media(max-width:700px){
+ header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,5,6,.97)}/* altrimenti il menu fisso resta dentro l'intestazione */
+ .hd{flex-wrap:nowrap;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+ .logo{font-size:19px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #bk,#inst{min-height:32px;padding:0 10px;font-size:12px;flex:none}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(5,5,6,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;overflow:visible}
+ nav a{flex:1;text-align:center;padding:10px 2px;font-size:12.5px;min-width:0}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ #ov{padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ #dlg{padding:18px;max-height:88vh}
+}
+@media(max-width:380px){.logo{font-size:17px}nav a{font-size:11.5px}}
 /* numero di oggi: pastiglia bianca arrotondata che segue la larghezza del numero */
 .hero .big .mark{display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;background:#fff;color:#0a0a0b;border-radius:.24em;padding:.1em .2em .08em;line-height:.9;font-weight:800;letter-spacing:-.03em;box-shadow:0 12px 30px -10px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.06)}
 /* tema nero e rosso */
@@ -271,7 +287,7 @@ h1,h2{letter-spacing:-.025em}
 <main id="view"><p class="mut">Caricamento del quaderno…</p></main>
 <div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
-<div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe></div>
+<div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe><div id="pdfpg" hidden></div></div>
 
 <script>
 {
@@ -296,6 +312,13 @@ const DF={1:1.25,2:1,3:.75};
 const r1=n=>Math.round(n*10)/10;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
 const fmtMin=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+/* dispositivo: testi e installazione giusti per Mac, iPhone, iPad, Android, Windows */
+const UA=navigator.userAgent;
+const DEV=/iPhone|iPod/.test(UA)?'iphone':/iPad/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?'ipad':/Android/.test(UA)?(/Mobile/.test(UA)?'android':'tablet'):/Macintosh/.test(UA)?'mac':'computer';
+const DEVN={iphone:'iPhone',ipad:'iPad',android:'telefono',tablet:'tablet',mac:'Mac',computer:'computer'}[DEV];
+const MOBILE=['iphone','ipad','android','tablet'].includes(DEV);
+const IOS=DEV==='iphone'||DEV==='ipad';
+const SAFARI=/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Firefox/.test(UA);
 const tra=n=>n===0?'oggi':n===1?'domani':`tra ${n} giorni`;
 
 /* ---------- stato ---------- */
@@ -329,7 +352,7 @@ function migrate(){
 async function initStore(){
  lsLoad();
  try{if(navigator.storage?.persist)await navigator.storage.persist()}catch{}
- setSync('Salvato su questo Mac');
+ setSync('Salvato su questo '+DEVN);
 }
 
 /* ---------- calcoli ---------- */
@@ -723,7 +746,7 @@ async function readPdf(file){
  if(!info.outline.length){try{let t='';for(let i=1;i<=Math.min(6,doc.numPages);i++){const c=await (await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}info.toc=t.replace(/\s+/g,' ').slice(0,2000)}catch{}}
  return info;
 }
-/* ---------- PDF salvati sul Mac (IndexedDB) ---------- */
+/* ---------- PDF salvati sul dispositivo (IndexedDB) ---------- */
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,ko)=>{const r=indexedDB.open('quaderno-pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
 const idbDo=(mode,fn)=>idb().then(db=>new Promise((ok,ko)=>{const tx=db.transaction('pdf',mode),st=tx.objectStore('pdf');const r=fn(st);tx.oncomplete=()=>ok(r?.result);tx.onerror=()=>ko(tx.error)}));
@@ -731,15 +754,31 @@ const pdfPut=(id,blob)=>idbDo('readwrite',st=>st.put(blob,id));
 const pdfGet=id=>idbDo('readonly',st=>st.get(id));
 const pdfDel=id=>idbDo('readwrite',st=>st.delete(id));
 async function pdfClean(){try{const keys=await idbDo('readonly',st=>st.getAllKeys());const ids=new Set(S.core.files.map(f=>f.id));for(const k of keys||[])if(!ids.has(k))await pdfDel(k)}catch{}}
+/* su telefono e tablet il PDF nel riquadro mostra solo la prima pagina: lo disegno io, pagina per pagina */
+let pdfDoc=null,pdfObs=null;
+async function openPdfPages(b,name){
+ const box=$('#pdfpg'),fr=$('#pdff');fr.hidden=true;box.hidden=false;box.innerHTML='<p class="mut" style="padding:20px;text-align:center">Apro il PDF…</p>';
+ $('#pdft').textContent=name;$('#pdfv').classList.add('on');
+ try{const lib=await loadPdf();pdfDoc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise}
+ catch{box.innerHTML='<p class="mut" style="padding:20px;text-align:center">Non riesco ad aprire il PDF (serve internet la prima volta).</p>';return}
+ const doc=pdfDoc,v1=(await doc.getPage(1)).getViewport({scale:1}),ratio=v1.height/v1.width;
+ box.innerHTML=Array.from({length:doc.numPages},(_,i)=>`<div class="pg" data-p="${i+1}" style="aspect-ratio:${1/ratio}"><span>${i+1}</span></div>`).join('');
+ const draw=async el=>{if(el.dataset.done||doc!==pdfDoc)return;el.dataset.done='1';try{const pg=await doc.getPage(+el.dataset.p);const w=el.clientWidth*Math.min(2,devicePixelRatio||1);
+  const vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(doc!==pdfDoc)return;el.style.aspectRatio='';el.innerHTML='';el.append(c)}catch{el.dataset.done=''}};
+ pdfObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)draw(e.target)}),{root:box,rootMargin:'1200px 0px'});
+ box.querySelectorAll('.pg').forEach(el=>pdfObs.observe(el))}
 async function openPdf(id){const f=fileById(id);let b=null;try{b=await pdfGet(id)}catch{}
- if(!b){toast('PDF non trovato su questo Mac: allegalo di nuovo');return}
- const fr=$('#pdff');if(fr.dataset.u)URL.revokeObjectURL(fr.dataset.u);
+ if(!b){toast('PDF non trovato su questo '+DEVN+': allegalo di nuovo');return}
+ if(MOBILE)return openPdfPages(b,f?.name||'PDF');
+ $('#pdfpg').hidden=true;
+ const fr=$('#pdff');fr.hidden=false;if(fr.dataset.u)URL.revokeObjectURL(fr.dataset.u);
  const u=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));fr.dataset.u=u;fr.src=u;$('#pdft').textContent=f?.name||'PDF';$('#pdfv').classList.add('on')}
-$('#pdfc').onclick=()=>{const fr=$('#pdff');$('#pdfv').classList.remove('on');fr.src='about:blank';if(fr.dataset.u){URL.revokeObjectURL(fr.dataset.u);fr.dataset.u=''}};
+$('#pdfc').onclick=()=>{const fr=$('#pdff');$('#pdfv').classList.remove('on');pdfObs?.disconnect();pdfObs=null;if(pdfDoc){pdfDoc.destroy();pdfDoc=null}$('#pdfpg').innerHTML='';fr.src='about:blank';if(fr.dataset.u){URL.revokeObjectURL(fr.dataset.u);fr.dataset.u=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pdfv').classList.contains('on'))$('#pdfc').click()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-openpdf]');if(a){e.preventDefault();openPdf(a.dataset.openpdf)}});
 document.addEventListener('change',async e=>{const inp=e.target.closest('[data-attpdf]');if(!inp)return;const file=inp.files[0],f=fileById(inp.dataset.attpdf);if(!file||!f)return;
- try{await pdfPut(f.id,file);f.local=true;delete f.asset;save('core');render();toast('PDF allegato: ora lo apri anche senza internet')}catch{toast('Non riesco a salvare il PDF su questo Mac')}});
+ try{await pdfPut(f.id,file);f.local=true;delete f.asset;save('core');render();toast('PDF allegato: ora lo apri anche senza internet')}catch{toast('Non riesco a salvare il PDF su questo '+DEVN)}});
 
 async function addFiles(list,examId){
  const st=()=>document.querySelector(`[data-upst="${examId}"]`);
@@ -810,9 +849,11 @@ function bkDialog(){
  $('#ov').classList.add('on');
  $('#bkc').onclick=closeDlg;
  $('#bkdl').onclick=async()=>{
-  const done=()=>{if(typeof bkMark==='function')bkMark();toast('Backup salvato nella cartella Download')};
+  const done=m=>{if(typeof bkMark==='function')bkMark();toast(m||(IOS?'Backup salvato: lo trovi nell\'app File, cartella Download':'Backup salvato nella cartella Download'))};
+  /* su telefono e tablet: foglio di condivisione (Salva in File, AirDrop, Drive…) */
+  if(MOBILE&&navigator.canShare){const file=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Backup Quaderno di studio'});done('Backup pronto: salvalo in un posto sicuro');return}catch(e){if(e?.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();done()};
- $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Backup copiato: incollalo dove vuoi')}catch{const t=$('#bkt');t.value=txt;t.select();toast('Copia il testo selezionato con ⌘C')}};
+ $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Backup copiato: incollalo dove vuoi')}catch{const t=$('#bkt');t.value=txt;t.select();toast(MOBILE?'Tieni premuto sul testo e scegli Copia':DEV==='mac'?'Copia il testo selezionato con ⌘C':'Copia il testo selezionato con Ctrl+C')}};
  $('#bkf').onchange=async e=>{const f=e.target.files[0];if(f)bkImport(await f.text())};
  $('#bki').onclick=()=>{const v=$('#bkt').value.trim();if(v)bkImport(v);else toast('Incolla prima il testo del backup')};
 }
@@ -902,7 +943,7 @@ function vPiano(){
    <label>Pagine totali<input type="number" min="1" data-pg="${esc(f.id)}" value="${f.pages}"></label>
    <label>Già studiate<input type="number" min="0" max="${f.pages}" data-pre="${esc(f.id)}" value="${+f.pre||0}" title="Le prime pagine che hai già studiato prima di usare l'app"></label>
    <button class="ghost sm" data-delf="${esc(f.id)}">Rimuovi</button></div></div>`).join('')}</div>
-  <div class="addm"><label class="drop" data-drop="${esc(e.id)}"><input type="file" accept="application/pdf,.pdf" multiple data-up="${esc(e.id)}">Carica o trascina PDF</label>
+  <div class="addm"><label class="drop" data-drop="${esc(e.id)}"><input type="file" accept="application/pdf,.pdf" multiple data-up="${esc(e.id)}">${MOBILE?'Scegli un PDF':'Carica o trascina PDF'}</label>
   <form class="book" data-book="${esc(e.id)}"><input name="name" placeholder="Oppure libro cartaceo: titolo" required aria-label="Titolo libro"><input name="pages" type="number" min="1" placeholder="Pagine" required aria-label="Pagine totali" inputmode="numeric"><input name="pre" type="number" min="0" placeholder="Già studiate" aria-label="Pagine già studiate" inputmode="numeric"><button type="submit">Aggiungi</button></form></div>
   <p class="sm mut" style="margin:6px 0 0">«Già studiate»: quante pagine iniziali hai già fatto. Il piano parte dalla pagina successiva.</p>
   <p class="sm mut" data-upst="${esc(e.id)}" style="min-height:1.4em;margin:6px 0 0"></p>
@@ -1222,16 +1263,23 @@ function bkCheck(){let l=null;try{l=localStorage.getItem(BKK)}catch{}
  b.title=due?(l?`Ultimo backup ${fmtD(l,{day:'numeric',month:'long'})}: è il momento di farne uno nuovo`:'Non hai ancora fatto un backup'):'Esporta o importa tutti i tuoi dati'}
 setTimeout(()=>{bkCheck();pdfClean()},1500);
 
-/* ---------- aggiungi al Dock (Safari) ---------- */
+/* ---------- installa come app (Dock, schermata Home, Windows, Android) ---------- */
 {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- const b=$('#inst');
- if(!standalone&&location.protocol.startsWith('http')){b.hidden=false;b.onclick=()=>{
-  $('#dlg').innerHTML=`<h2>Aggiungi al Dock</h2>
-  <p>In <b>Safari</b> apri il menu <b>File</b> e scegli <b>«Aggiungi al Dock…»</b>, poi conferma con <b>Aggiungi</b>.</p>
-  <p class="sm mut">Il Quaderno diventa un'app con la sua icona nel Dock e nella cartella Applicazioni, si apre in una finestra sua e funziona anche senza internet. I dati restano su questo Mac.</p>
-  <p class="sm mut"><b>Attenzione:</b> l'app nel Dock ha dati suoi, separati da quelli di questa pagina in Safari. Se hai già inserito dati qui, prima fai <b>Backup › Scarica</b>, poi importalo nell'app del Dock.</p>
-  <div class="row"><button type="button" class="pri" id="ic">Ho capito</button></div>`;
-  $('#ov').classList.add('on');$('#ic').onclick=closeDlg}}}
+ const b=$('#inst');let deferred=null;
+ const dlg=(title,steps,note)=>{$('#dlg').innerHTML=`<h2>${title}</h2><ol style="padding-left:20px;line-height:1.6">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <p class="sm mut">Il Quaderno diventa un'app con la sua icona, si apre in una finestra sua e funziona anche senza internet. I dati restano su questo ${DEVN}.</p>
+  <p class="sm mut"><b>Attenzione:</b> l'app installata ha dati suoi, separati da quelli di questa pagina. Se hai già inserito dati qui, prima fai <b>Backup › Scarica</b>, poi importalo nell'app.</p>${note?`<p class="sm mut">${note}</p>`:''}
+  <div class="row"><button type="button" class="pri" id="ic">Ho capito</button></div>`;$('#ov').classList.add('on');$('#ic').onclick=closeDlg};
+ const guide=()=>{
+  if(IOS)return dlg('Aggiungi alla schermata Home',[`Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia verso l'alto)${DEV==='iphone'?', in basso':', in alto'}.`,'Scorri e tocca <b>«Aggiungi alla schermata Home»</b>.','Tocca <b>Aggiungi</b>: l\'icona del quaderno compare tra le tue app.'],SAFARI?'':'Se non trovi la voce, apri questa pagina in <b>Safari</b>.');
+  if(DEV==='mac'&&SAFARI)return dlg('Aggiungi al Dock',['Apri il menu <b>File</b> di Safari.','Scegli <b>«Aggiungi al Dock…»</b>.','Conferma con <b>Aggiungi</b>: l\'app compare nel Dock e nella cartella Applicazioni.']);
+  if(DEV==='android'||DEV==='tablet')return dlg('Installa l\'app',['Apri il menu <b>⋮</b> di Chrome, in alto a destra.','Tocca <b>«Installa app»</b> (o «Aggiungi a schermata Home»).','Conferma: l\'icona compare tra le tue app.']);
+  return dlg('Installa l\'app',['In <b>Chrome</b> o <b>Edge</b> cerca l\'icona <b>Installa</b> a destra nella barra dell\'indirizzo (un monitor con la freccia).','In alternativa apri il menu <b>⋮</b> o <b>…</b> e scegli <b>«Installa Quaderno di studio»</b> (in Chrome: «Trasmetti, salva e condividi › Installa pagina come app»).','Conferma con <b>Installa</b>.'],DEV==='mac'?'Su Mac puoi anche aprirla in <b>Safari</b> e usare <b>File › Aggiungi al Dock</b>.':'')};
+ if(!standalone&&location.protocol.startsWith('http')){
+  b.textContent=innerWidth<=480?'Installa':IOS?'Aggiungi a Home':DEV==='mac'&&SAFARI?'Aggiungi al Dock':'Installa app';b.hidden=false;
+  b.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r?.outcome==='accepted')b.hidden=true;return}guide()}}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+ addEventListener('appinstalled',()=>{b.hidden=true;toast('App installata')})}
 
 /* ---------- funziona senza internet ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
