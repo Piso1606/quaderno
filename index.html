@@ -453,7 +453,7 @@ function stats(){
  const total=files.reduce((a,f)=>a+f.pages,0),done=files.reduce((a,f)=>a+(dbf[f.id]||0),0);
  const rp=realPph(),totMin=L.reduce((a,l)=>a+(+l.min||0),0);
  let plannedToDate=0,pastTasks=0,pastDone=0;
- for(const d of P?.days||[]){if(d.date>t)continue;for(const k of d.tasks){if(k.type==='studio')plannedToDate+=k.to-k.from+1;if(d.date<t){pastTasks++;if(k.done)pastDone++}}}
+ for(const d of P?.days||[]){if(d.date>t)continue;for(const k of d.tasks){if(k.type==='studio'&&(d.date<t||k.done))plannedToDate+=k.to-k.from+1;/* oggi contano solo i compiti già fatti */if(d.date<t){pastTasks++;if(k.done)pastDone++}}}
  const doneToDate=L.filter(l=>l.type==='studio'&&l.date<=t).reduce((a,l)=>a+ +l.pages,0);
  const byDay={};for(const l of L){const b=byDay[l.date]=byDay[l.date]||{pages:0,min:0,n:0,ex:{}};b.pages+=l.type==='studio'?+l.pages||0:0;b.min+= +l.min||0;b.n++;const e=fileById(l.fileId)?.examId;if(e)b.ex[e]=(b.ex[e]||0)+(+l.pages||0)}
  let streak=0,d=byDay[t]?t:addD(t,-1);while(byDay[d]){streak++;d=addD(d,-1)}
@@ -467,7 +467,7 @@ function examStats(e,s){
  const fs=filesOf(e.id),t=today();const tot=fs.reduce((a,f)=>a+f.pages,0),done=fs.reduce((a,f)=>a+(s.dbf[f.id]||0),0);
  let studyDays=0;for(let d=e.start&&e.start>t?e.start:t;d<e.date;d=addD(d,1))if(availMin(d)>0)studyDays++;
  let p14=0;for(const l of S.logs.logs)if(l.type==='studio'&&fileById(l.fileId)?.examId===e.id&&diffD(l.date,t)<14&&l.date<=t)p14+= +l.pages;
- let planned=0;for(const d of S.plan.plan?.days||[])if(d.date<=t)for(const k of d.tasks)if(k.examId===e.id&&k.type==='studio')planned+=k.to-k.from+1;
+ let planned=0;for(const d of S.plan.plan?.days||[])if(d.date<=t)for(const k of d.tasks)if(k.examId===e.id&&k.type==='studio'&&(d.date<t||k.done))planned+=k.to-k.from+1;
  let doneTD=0;for(const l of S.logs.logs)if(l.type==='studio'&&l.date<=t&&fileById(l.fileId)?.examId===e.id)doneTD+= +l.pages;
  return{tot,done,left:tot-done,days:diffD(t,e.date),need:studyDays?Math.ceil((tot-done)/Math.max(1,studyDays*.85)):null,pace:p14/14,delta:doneTD-planned}
 }
