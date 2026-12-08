@@ -1,0 +1,21 @@
+# Quaderno di studio
+
+App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in **italiano**.
+
+## File
+- `index.html`: tutta l'app (HTML + CSS + JS in un solo file, script racchiuso in un blocco `{ … }`).
+- `manifest.webmanifest`, `sw.js`, `icons/`: servono per installarla come app (Safari › File › Aggiungi al Dock) e per farla funzionare senza internet. `sw.js` prende prima i file dalla rete, quindi le modifiche arrivano senza cambiare la versione della cache.
+- `archivio/versione-claude.html`: la vecchia versione pubblicata come artifact su claude.ai (solo riferimento, non va pubblicata).
+
+## Dati
+- Tutto resta sul Mac: `localStorage` (chiave `quaderno-studio-v1`) e PDF in IndexedDB (`quaderno-pdf`, una voce per ogni id di materiale).
+- Pulsante «Backup»: esporta o importa JSON `{app:'quaderno-di-studio',v:1,at,data:{core,plan,logs}}`. Il promemoria compare dopo 7 giorni senza backup (chiave `quaderno-ultimo-backup`).
+- Nessuna chiamata a servizi esterni, a parte pdf.js (cdnjs) e Google Fonts.
+
+## Regole del piano scelte dall'utente
+- Le scadenze («finire X entro il giorno Y») sono la data esatta di fine, non prima.
+- Nessun limite di ore giornaliere: il carico si distribuisce in base a esami e obiettivi.
+- Tema nero e rosso.
+
+## Test
+Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
