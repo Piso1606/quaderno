@@ -1234,7 +1234,9 @@ setTimeout(()=>{bkCheck();pdfClean()},1500);
   $('#ov').classList.add('on');$('#ic').onclick=closeDlg}}}
 
 /* ---------- funziona senza internet ---------- */
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+/* quando arriva una versione nuova mentre l'app è aperta, si ricarica da sola (una volta) */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;const busy=$('#ov').classList.contains('on')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||$('#askq')?.value;if(busy)toast('Nuova versione pronta: chiudi e riapri l\'app');else location.reload()})}
 }
 </script>
 </body>

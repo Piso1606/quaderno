@@ -1,7 +1,7 @@
 /* Quaderno di studio: funziona anche senza internet.
    I file dell'app vengono presi prima dalla rete (così vedi sempre l'ultima versione)
    e, se manca la connessione, dalla copia salvata. */
-const CACHE = 'quaderno-v1';
+const CACHE = 'quaderno-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,8 +17,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !/^https?:/.test(req.url)) return;
+  /* i file dell'app chiedono sempre al sito se c'è una versione nuova (niente copie vecchie di 10 minuti) */
+  const same = new URL(req.url).origin === self.location.origin;
   e.respondWith(
-    fetch(req)
+    fetch(req, same ? { cache: 'no-cache' } : undefined)
       .then(res => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
