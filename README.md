@@ -2,7 +2,7 @@
 
 Un'app per pianificare lo studio: esami, pagine al giorno, ripassi, calendario e un assistente che funziona senza internet e senza intelligenza artificiale esterna.
 
-Questo repository contiene **solo il codice dell'app**, senza dati personali. Esami, progressi e PDF restano sul Mac di chi la usa e si spostano con il pulsante **Backup**.
+Questo repository contiene **solo il codice dell'app**, senza dati personali. Esami, progressi e PDF restano sul dispositivo di chi la usa e si spostano con il pulsante **Backup**.
 
 ## Usarla
 Apri **https://piso1606.github.io/quaderno/** e installala:
@@ -16,7 +16,7 @@ Il pulsante **Installa** in alto nell'app mostra le istruzioni giuste per il dis
 ## Se perdi l'app o i dati
 
 ### 1. Reinstallare l'app
-- **Se il sito è online:** aprilo in Safari e scegli di nuovo **File › Aggiungi al Dock…**.
+- **Se il sito è online:** aprilo e installala di nuovo come spiegato sopra.
 - **Se il sito non c'è più:** il codice è in questo repository (github.com/Piso1606/quaderno) e nella cartella *Documenti › Quaderno di studio*. Per rimetterlo online:
   1. su GitHub apri il repository, poi **Settings › Pages**;
   2. come «Source» scegli **Deploy from a branch**, ramo **main**, cartella **/ (root)**, e salva;
