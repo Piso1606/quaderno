@@ -27,10 +27,15 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Versione prima delle flashcard: tag git `prima-delle-flashcard` (per tornare indietro: `git checkout prima-delle-flashcard -- index.html`, poi commit e push).
 - Versione prima di ripassi brevi e domande: tag git `prima-del-ripasso` (per tornare indietro: `git checkout prima-del-ripasso -- index.html sw.js`, poi commit e push).
 
+- Errori: `showErr` mostra «Qualcosa non ha funzionato» con «Copia i dettagli» (ultimi 20 in localStorage `quaderno-errori`); `render()` è protetto da try/catch.
+- Avviso Safari (`safWarn`): chi usa l'app da una pagina di Safari senza installarla rischia la cancellazione dei dati dopo 7 giorni; «Più tardi» lo nasconde per 3 giorni (`quaderno-avviso-safari`).
+- Oggi: riquadro «Ora» (`nowBox`) con Inizia/Ho finito; il cronometro ricorda il compito (`timer.taskId`), `stopTimer()` apre la registrazione già compilata. I compiti dei giorni futuri non si spuntano.
+
 ## Test
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
 
 ## Pubblicazione
 - Online su GitHub Pages: https://piso1606.github.io/quaderno/ (repository `Piso1606/quaderno`, ramo `main`, cartella principale).
+- Prima di ogni pubblicazione aggiorna `APPV` in `index.html` (data + numero, es. `2026-12-09.2`): compare in fondo all'app e nei dettagli degli errori, così si sa su che versione sono i tester.
 - Per pubblicare una modifica: commit e `git push`. GitHub Pages la mette online in circa un minuto e l'app nel Dock la riceve alla prossima apertura.
 - Lo strumento `gh` è in `~/.local/bin/gh` (non nel PATH). L'accesso a GitHub è già fatto.

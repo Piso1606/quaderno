@@ -101,6 +101,11 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .gcard{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}.gcard input[type=checkbox]{width:18px;height:18px;margin-top:10px}
 .gcard textarea,.gcard .gq{width:100%}.gcard.off{opacity:.45}.gsrc{font-size:11.5px;color:var(--mut)}
 .fcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.fcr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.now{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);max-width:640px}
+.nowl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#0a0a0b;border-radius:99px;padding:3px 9px}
+.nowt{flex:1;min-width:180px;display:grid;gap:2px}.nowt b{font:600 17px Sora,sans-serif}.nowt span{font-size:13.5px;color:rgba(255,255,255,.85)}
+.nowc{font:700 20px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.now .nowb{background:#fff;color:#0a0a0b;border-color:#fff;font-weight:700}.now .nowg{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .t-richiamo{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .chs{margin-top:8px;display:grid;gap:0}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .chr .cht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -321,13 +326,30 @@ h1,h2{letter-spacing:-.025em}
 <span id="sync">Caricamento…</span>
 </div></header>
 <main id="view"><p class="mut">Caricamento del quaderno…</p></main>
-<footer class="foot">© 2026 Quaderno di studio · Tutti i diritti riservati · <a href="#" data-guide>Guida</a> · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo</footer>
+<footer class="foot">© 2026 Quaderno di studio · Tutti i diritti riservati · <a href="#" data-guide>Guida</a> · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo · <span id="appv"></span></footer>
 <div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe><div id="pdfpg" hidden></div></div>
 
 <script>
 {
+/* ---------- versione ed errori ----------
+   APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
+const APPV='2026-12-09.1';
+let errN=0;
+function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
+ try{const L=JSON.parse(localStorage.getItem('quaderno-errori')||'[]');L.push({at:new Date().toISOString(),v:APPV,m:String(msg).slice(0,300)});localStorage.setItem('quaderno-errori',JSON.stringify(L.slice(-20)))}catch{}
+ const ov=document.getElementById('ov'),dl=document.getElementById('dlg');if(!ov||!dl){console.error(det);return}
+ dl.innerHTML=`<h2>Qualcosa non ha funzionato</h2><p>I dati già salvati restano su questo dispositivo. Prova a ricaricare l'app: se il problema torna, copia i dettagli e mandali a chi ti ha dato l'app, con uno screenshot.</p>
+ <textarea id="errt" rows="5" readonly style="width:100%;font:12px ui-monospace,monospace">${E(det)}</textarea>
+ <div class="row" style="margin-top:10px"><button type="button" class="pri" id="errc">Copia i dettagli</button><button type="button" id="errr">Ricarica</button><button type="button" class="ghost" id="errx">Chiudi</button></div>`;
+ ov.classList.add('on');
+ document.getElementById('errc').onclick=async e=>{try{await navigator.clipboard.writeText(det);e.target.textContent='Copiato'}catch{const t=document.getElementById('errt');t.focus();t.select();e.target.textContent='Copia il testo selezionato'}};
+ document.getElementById('errr').onclick=()=>location.reload();document.getElementById('errx').onclick=()=>ov.classList.remove('on')}
+addEventListener('error',e=>{if(!e.filename||!e.filename.startsWith(location.origin)||/^Script error/i.test(e.message||''))return;showErr(e.message,e.error?.stack)});
+addEventListener('unhandledrejection',e=>{const r=e.reason,st=String(r?.stack||'');if(!st.includes(location.origin))return;showErr(r?.message||r,st)});
+
 /* ---------- utilità ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -891,7 +913,7 @@ function openLog(pre={}){
  const opts=examsSorted().map(e=>{const fs=filesOf(e.id);return fs.length?`<optgroup label="${esc(e.name)}">${fs.map(f=>`<option value="${esc(f.id)}" ${pre.fileId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</optgroup>`:''}).join('');
  $('#dlg').innerHTML=`<h2>Registra sessione</h2><p class="mut sm">Servono a misurare il tuo ritmo reale e a capire il tuo metodo.</p>
  <form id="lf"><div class="fg">
- <label class="f"><span>Giorno</span><input type="date" name="date" value="${esc(pre.date||today())}" required></label>
+ <label class="f"><span>Giorno</span><input type="date" name="date" value="${esc(pre.date&&pre.date<=today()?pre.date:today())}" max="${today()}" required></label>
  <label class="f"><span>Tipo</span><select name="type">${['studio','ripasso','rapido','simulazione'].map(t=>`<option value="${t}" ${pre.type===t?'selected':''}>${LBL[t]}</option>`).join('')}</select></label></div>
  <label class="f"><span>Materiale</span><select name="fileId">${opts}</select></label>
  <div class="fg"><label class="f"><span>Pagine fatte</span><input type="text" name="pages" autocomplete="off" placeholder="es. 210-232 oppure 23" value="${esc(pre.range??pre.pages??'')}" required><small class="mut" id="pgv" style="display:block;margin-top:4px;font-size:12px">numero di pagine o da–a</small></label>
@@ -924,7 +946,7 @@ function parsePages(v){v=String(v||'').trim().toLowerCase().replace(/^(da|dalla|
  m=/^(\d{1,5})$/.exec(v);return m?{pages:+m[1]}:null}
 
 /* ---------- backup: esporta / importa tutti i dati ---------- */
-const bkData=()=>JSON.stringify({app:'quaderno-di-studio',v:1,at:new Date().toISOString(),data:{core:S.core,plan:S.plan,logs:S.logs}});
+const bkData=()=>JSON.stringify({app:'quaderno-di-studio',v:1,appv:APPV,at:new Date().toISOString(),data:{core:S.core,plan:S.plan,logs:S.logs}});
 function bkImport(txt){
  let o;try{o=JSON.parse(txt)}catch{toast('Questo non sembra un backup valido');return}
  const d=o?.data;if(o?.app!=='quaderno-di-studio'||!d?.core||!Array.isArray(d.core.exams)){toast('Questo non sembra un backup del Quaderno di studio');return}
@@ -991,6 +1013,18 @@ const studyPages=ts=>ts.filter(k=>k.type==='studio').reduce((a,k)=>a+k.to-k.from
 
 const FLAME=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-4 1-7 1-9.5z" fill="#ff8a00"/><path d="M12 12c.6 2 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6 0 .9.5 1.4 1 1.5-.3-1.4-.2-2.4 0-3.5z" fill="#ffd23f"/></svg>`;
 function ring(p,size=132){const r=size/2-10,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--hl)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .8s"/><text x="50%" y="50%" text-anchor="middle" dy=".35em" font-size="28" font-weight="700" fill="#fff" font-family="Sora,sans-serif">${Math.round(Math.min(1,p)*100)}%</text></svg>`}
+/* ferma il cronometro e registra il compito su cui stavi lavorando */
+function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math.round((Date.now()-tm.t)/60000)),h=new Date(tm.t).getHours();S.core.timer=null;save('core');
+ const ts=S.plan.plan?.days.find(d=>d.date===today())?.tasks||[];const tk=(tm.taskId&&ts.find(x=>x.id===tm.taskId&&!x.done))||ts.find(x=>!x.done&&x.type!=='richiamo');
+ render();
+ if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:m},date:today()});
+ openLog(tk?{date:today(),type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min:m,taskId:tk.id,hour:h}:{min:m,hour:h})}
+/* «Ora»: il prossimo compito da fare, con un pulsante solo */
+function nowBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||tasks.find(x=>!x.done);if(!k)return'';
+ const e=examById(k.examId),f=fileById(k.fileId),going=!!tm&&(!tm.taskId||run);
+ const what=k.type==='simulazione'?'domande d\'esame su tutto il programma':`${LBL[k.type]} · ${esc(f?.name||'')} · pagine ${k.from}–${k.to}`;
+ return `<div class="now"><span class="nowl">${going?'In corso':'Ora'}</span><div class="nowt"><b>${esc(e?.name||'')}</b><span>${what} · ${fmtMin(k.min)}</span></div>
+ ${going?`<span class="nowc" data-tmr>00:00</span><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button>`:`<button type="button" class="nowb" data-nowgo="${esc(k.id)}">Inizia</button>`}</div>`}
 function vOggi(){
  const P=S.plan.plan,t=today(),s=stats();
  if(!S.core.exams.length)return `<div class="hero empty"><h1>Inizia aggiungendo un esame</h1><p>In Piano aggiungi ogni esame con la sua data e i materiali da cui studi.<br>Il calendario con le pagine al giorno per ogni materia si crea da solo.</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn hlb" href="#piano">Aggiungi il primo esame</a><button type="button" data-demo>Prova con un esempio</button><button type="button" data-guide>Guida in 1 minuto</button></p></div>`;
@@ -1005,7 +1039,7 @@ function vOggi(){
  const isP=(S.core.settings.pause||[]).includes(t);
  return `<section class="hero">
  <div class="hl1"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
- ${tasks.length?`<div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 6px"><span class="big"><span class="mark">${studyP||tasks.length}</span></span><div><h2>${studyP?'pagine nuove oggi':tasks.length>1?'blocchi di ripasso oggi':'blocco di ripasso oggi'}</h2><p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div></div><p class="hmsg">${esc(msg)}</p>`
+ ${tasks.length?`<div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 6px"><span class="big"><span class="mark">${studyP||tasks.length}</span></span><div><h2>${studyP?'pagine nuove oggi':tasks.length>1?'blocchi di ripasso oggi':'blocco di ripasso oggi'}</h2><p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div></div><p class="hmsg">${esc(msg)}</p>${nowBox(tasks,tm)}`
  :`<h1 style="margin:10px 0 8px">${isP?'Oggi è giorno di pausa':'Oggi niente in programma'}</h1><p class="hsub">${next?`Prossimo giorno di studio: ${esc(fmtD(next.date,{weekday:'long',day:'numeric',month:'long'}))}.`:up.length?'Aggiungi i materiali agli esami in Piano per riempire il calendario.':'Nessun esame in arrivo.'}</p>`}
  <div class="row" style="margin-top:14px;gap:8px">${up.map(e=>{const n=diffD(t,e.date);return `<span class="cd2" style="--c:${esc(e.color)}"><b>${n}</b><span>${n===1?'giorno':'giorni'} a<br>${esc(e.name)}</span></span>`}).join('')}</div></div>
  ${tasks.length?`<div class="hl2">${ring(prog)}<p class="hsub" style="text-align:center">${nDone} di ${tasks.length} blocchi</p></div>`:''}
@@ -1019,7 +1053,7 @@ function vOggi(){
  ${rv.length?`<div class="pan" style="padding:6px">${optBox(rv)}</div>`:''}
  <div class="pan streak"><div class="row">${FLAME}<div><b class="sn">${s.streak}</b> <span>${s.streak===1?'giorno':'giorni'} di fila</span></div><span class="sp"></span><span class="pill ${s.delta>=0?'ok':'no'}">${s.delta>=0?'+':''}${s.delta} pag. sul piano</span></div>
  <div class="wk7">${week.map(d=>`<div class="${s.byDay[d]?'on':''} ${d===t?'td':''}"><i></i><span>${WD[wdi(d)].slice(0,1)}</span></div>`).join('')}</div></div>
- <div class="pan"><h3>Sessione</h3><div class="timer" id="tmr">${tm?'00:00':'Pronto'}</div><p class="sm mut">${tm?'Cronometro avviato: fermalo quando finisci.':'Avvia il cronometro mentre studi, o registra a mano.'}</p>
+ <div class="pan"><h3>Sessione</h3><div class="timer" id="tmr" data-tmr>${tm?'00:00':'Pronto'}</div><p class="sm mut">${tm?'Cronometro avviato: fermalo quando finisci.':'Avvia il cronometro mentre studi, o registra a mano.'}</p>
  <div class="row" style="margin-top:10px"><button class="${tm?'hl':'pri'}" id="tbtn">${tm?'Ferma e registra':'Avvia cronometro'}</button><button id="logb">Registra a mano</button></div></div>
  ${S.core.strategy?.advice?`<div class="pan"><h3>Strategia</h3><p class="keyline sm">${esc(words(S.core.strategy.advice,24))}</p></div>`:''}
  </aside></div>`;
@@ -1518,25 +1552,34 @@ let tInt=null;
 function render(){
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
- $('#view').innerHTML=(isDemo()?`<div class="demob"><span>👀 <b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
+ try{$('#view').innerHTML=safWarn()+(isDemo()?`<div class="demob"><span>👀 <b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
  cumRO.disconnect();if(k==='andamento'){const c=$('#cum');if(c){cumRO.observe(c);drawCum()}}
- clearInterval(tInt);if(S.core.timer&&$('#tmr')){const up=()=>{const s=Math.floor((Date.now()-S.core.timer.t)/1000);$('#tmr').textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};up();tInt=setInterval(up,1000)}
- bind(k);
+ clearInterval(tInt);if(S.core.timer&&$('[data-tmr]')){const up=()=>{if(!S.core.timer)return;const s=Math.floor((Date.now()-S.core.timer.t)/1000);document.querySelectorAll('[data-tmr]').forEach(x=>x.textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`)};up();tInt=setInterval(up,1000)}
+ bind(k)}
+ catch(e){$('#view').innerHTML=`<div class="pan empty"><h2>Questa pagina non si è caricata</h2><p class="mut">I tuoi dati sono salvati. Prova un'altra pagina dal menu o ricarica l'app.</p></div>`;showErr(e?.message||e,e?.stack)}
 }
+/* Safari cancella i dati dei siti non aperti per 7 giorni: l'app installata (Dock o Home) no */
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const SWK='quaderno-avviso-safari';
+function safWarn(){if(STANDALONE||!(SAFARI||IOS)||!location.protocol.startsWith('http')||!S.core.exams.some(e=>!String(e.id).startsWith('demo_')))return'';
+ let x=null;try{x=localStorage.getItem(SWK)}catch{}if(x&&diffD(x,today())<3)return'';
+ return `<div class="demob" style="border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)"><span>⚠️ <b style="color:var(--red)">Stai usando il Quaderno da una pagina di Safari.</b> Se non lo apri per 7 giorni, Safari può cancellare i tuoi dati. ${IOS?'Aggiungilo alla schermata Home':'Aggiungilo al Dock'} (i dati di questa pagina vanno portati con Backup) e fai il backup ogni settimana.</span><span class="sp"></span><button type="button" class="hl" data-safinst>${IOS?'Aggiungi a Home':'Aggiungi al Dock'}</button><button type="button" class="ghost" data-safok>Più tardi</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-safinst]'))$('#inst').click();else if(e.target.closest('[data-safok]')){try{localStorage.setItem(SWK,today())}catch{}render()}});
 const changed=()=>{save('core');regen();render()};
 function togglePause(d){const p=S.core.settings.pause=S.core.settings.pause||[];const i=p.indexOf(d);if(i>=0)p.splice(i,1);else p.push(d)}
 const pauseRanges=()=>{const p=[...(S.core.settings.pause||[])].filter(d=>d>=today()).sort();const r=[];for(const d of p){const l=r[r.length-1];if(l&&addD(l[1],1)===d)l[1]=d;else r.push([d,d])}return r};
 function bind(k){
  const v=$('#view');
  v.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{const[t,d]=findTask(b.dataset.tick);if(!t)return;
+  if(d.date>today()&&!t.done){toast('Si spunta solo oggi o un giorno passato. Se l\'hai già studiato, registralo oggi: il piano si aggiorna.');return}
   if(t.done){undoReview(t.id);setTaskDone(t.id,false);const i=S.logs.logs.findIndex(l=>l.taskId===t.id);if(i>=0){S.logs.logs.splice(i,1);save('logs')}replanAfter(d.date);render();return}
   if(t.type==='richiamo')return openReview(t,d.date);
   if(t.type==='simulazione'&&qsOfExam(t.examId).length)return openQuiz({examId:t.examId,task:t,date:d.date});
   openLog({date:d.date,type:t.type,fileId:t.fileId||filesOf(t.examId)[0]?.id,pages:t.type==='simulazione'?0:t.to-t.from+1,range:t.type==='simulazione'?undefined:`${t.from}-${t.to}`,min:t.min,taskId:t.id,hour:d.date===today()?new Date().getHours():undefined})});
- if(k==='oggi'){const tb=$('#tbtn');if(tb)tb.onclick=()=>{if(S.core.timer){const m=Math.max(1,Math.round((Date.now()-S.core.timer.t)/60000));const h=new Date(S.core.timer.t).getHours();S.core.timer=null;save('core');
-   const tk=S.plan.plan?.days.find(d=>d.date===today())?.tasks.find(x=>!x.done&&x.type!=='richiamo');
-   openLog(tk?{type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,min:m,taskId:tk.id,hour:h}:{min:m,hour:h});render()}
-  else{S.core.timer={t:Date.now()};save('core');render()}};
+ if(k==='oggi'){const tb=$('#tbtn');if(tb)tb.onclick=()=>{if(S.core.timer)stopTimer();else{S.core.timer={t:Date.now()};save('core');render()}};
+  v.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now(),taskId:b.dataset.nowgo};save('core');render();toast('Cronometro avviato: premi «Ho finito» quando hai terminato')});
+  v.querySelectorAll('[data-nowend]').forEach(b=>b.onclick=stopTimer);
+  v.querySelectorAll('[data-nowx]').forEach(b=>b.onclick=()=>{S.core.timer=null;save('core');render()});
   const lb=$('#logb');if(lb)lb.onclick=()=>openLog({})}
  if(k==='piano'){
   $('#nex').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const date=fd.get('date');if(!date||date<=today()){toast('Scegli una data futura');return}
@@ -1665,6 +1708,7 @@ function bkCheck(){let l=null;try{l=localStorage.getItem(BKK)}catch{}
  const due=S.core.exams.some(e=>!String(e.id).startsWith('demo_'))&&(!l||diffD(l,today())>=7);const b=$('#bk');b.classList.toggle('due',due);
  b.title=due?(l?`Ultimo backup ${fmtD(l,{day:'numeric',month:'long'})}: è il momento di farne uno nuovo`:'Non hai ancora fatto un backup'):'Esporta o importa tutti i tuoi dati'}
 setTimeout(()=>{bkCheck();pdfClean()},1500);
+$('#appv').textContent='versione '+APPV;
 
 /* ---------- installa come app (Dock, schermata Home, Windows, Android) ---------- */
 {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
