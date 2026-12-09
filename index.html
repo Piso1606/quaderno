@@ -111,17 +111,24 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 #toast.act{display:flex;align-items:center;gap:14px;pointer-events:auto}#toast.act button{background:transparent;color:var(--bg);border:1px solid currentColor;padding:5px 12px;font-weight:700}
 .sets{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.sets>summary,.addd>summary{cursor:pointer;font-weight:700}
 .addd{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 14px}.addd[open]>summary{margin-bottom:10px}
-.hero.h3{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,40px)}
-.hA{display:grid;justify-items:start;gap:6px}.hA .hdate{margin:0 0 4px}.hlab{font-size:clamp(20px,2.2vw,26px);margin:6px 0 0}
-.hB{display:grid;justify-items:center;gap:6px;text-align:center}
-.hC{display:grid;justify-items:center;position:relative;z-index:1}
-.stb{display:grid;justify-items:center;gap:10px;text-align:center;width:100%;max-width:300px}
-.stgo{width:150px;height:150px;border-radius:50%;background:#fff;color:#0a0a0b;border:0;font:800 30px Sora,sans-serif;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);cursor:pointer;transition:transform .15s}
+/* riquadro rosso di Oggi: tre colonne uguali, stessa altezza della figura (--h), etichetta e riga sotto allineate */
+.hero.h3{display:block;--h:132px}.hero.h3::after{display:none}
+.h3d{margin:0 0 16px}
+.h3g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.h3c{display:grid;grid-template-rows:var(--h) auto auto;justify-items:center;align-content:start;gap:10px;text-align:center;padding:0 clamp(8px,2vw,24px);min-width:0;position:relative;z-index:1}
+.h3c+.h3c{border-left:1px solid rgba(255,255,255,.22)}
+.h3f{height:var(--h);display:grid;place-items:center}
+.h3n{display:grid;place-items:center;min-width:var(--h);height:var(--h);padding:0 .22em;border-radius:24px;background:#fff;color:#0a0a0b;font:800 calc(var(--h)*.62)/1 Sora,sans-serif;letter-spacing:-.04em;box-shadow:0 14px 34px -12px rgba(0,0,0,.5)}
+.h3c .ring{width:var(--h);height:var(--h)}
+.h3l{font:700 clamp(15px,1.7vw,19px)/1.25 Sora,sans-serif;margin:0;color:#fff}
+.h3s{font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.82);margin:0}
+.stgo,.sttm{width:var(--h);height:var(--h);border-radius:50%;display:grid;place-items:center}
+.stgo{background:#fff;color:#0a0a0b;border:0;font:800 calc(var(--h)*.2) Sora,sans-serif;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);cursor:pointer;transition:transform .15s;padding:0}
 .stgo:hover{transform:scale(1.04)}.stgo:active{transform:scale(.97)}
-.stt{font:800 clamp(40px,5vw,56px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.std{display:grid;gap:2px}.std b{font:600 16px Sora,sans-serif}.std span{font-size:13.5px;color:rgba(255,255,255,.85)}
-.stb .nowb{background:#fff;color:#0a0a0b;border-color:#fff;font-weight:700}.stb .nowg{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-@media(max-width:700px){.hero.h3{grid-template-columns:1fr auto;gap:14px 12px}.hC{grid-column:1/-1}.hero.h3 .ring{width:104px;height:104px}.stgo{width:auto;height:auto;padding:16px 46px;border-radius:99px;font-size:22px}.stb{max-width:none}.big{font-size:clamp(64px,18vw,96px)}}
+.sttm{border:6px solid #fff;font:800 calc(var(--h)*.22)/1 Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;box-sizing:border-box}
+.h3b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.h3b button{min-height:34px;padding:0 14px;font-size:13.5px}
+.h3b .nowb{background:#fff;color:#0a0a0b;border-color:#fff;font-weight:700}.h3b .nowg{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+@media(max-width:700px){.hero.h3{--h:86px;padding:18px 12px}.h3c{padding:0 6px;gap:8px}.h3n{border-radius:16px}.h3l{font-size:13.5px}.h3s{font-size:11.5px}.sttm{border-width:4px}.h3b{flex-direction:column;gap:6px}.h3b button{min-height:30px;padding:0 8px;font-size:12px}}
 .t-richiamo{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .chs{margin-top:8px;display:grid;gap:0}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .chr .cht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -352,7 +359,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.6';
+const APPV='2026-12-09.7';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1092,11 +1099,11 @@ function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math
  openLog(tk?{date:today(),type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min:m,taskId:tk.id,hour:h}:{min:m,hour:h})}
 /* riquadro rosso, a destra: «Inizia» che diventa il cronometro del compito */
 function startBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
- const desc=k?`<b>${esc(examById(k.examId)?.name||'')}</b><span>${k.type==='simulazione'?'domande d\'esame':`${LBL[k.type]} · pagine ${k.from}–${k.to}`} · ${fmtMin(k.min)}</span>`:'';
- if(tm)return `<div class="stb on"><span class="nowl">In corso</span><span class="stt" data-tmr>00:00</span><div class="std">${desc||'<b>Sessione di studio</b>'}</div>
-  <div class="row" style="gap:8px;justify-content:center"><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div></div>`;
- if(!k)return `<div class="stb"><span class="std"><b>Tutto fatto per oggi</b><span>Se studi ancora, registralo</span></span><button type="button" class="nowg" data-freego>Avvia cronometro</button></div>`;
- return `<div class="stb"><button type="button" class="stgo" data-nowgo="${esc(k.id)}">Inizia</button><div class="std">${desc}</div></div>`}
+ const name=k?esc(examById(k.examId)?.name||''):'',det=k?`${k.type==='simulazione'?'domande d\'esame':`${LBL[k.type]} · pagine ${k.from}–${k.to}`} · ${fmtMin(k.min)}`:'';
+ if(tm)return `<div class="h3f"><span class="sttm" data-tmr>00:00</span></div><p class="h3l">${k?`In corso: ${name}`:'Sessione in corso'}</p>
+  <div class="h3b"><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div>`;
+ if(!k)return `<div class="h3f"><button type="button" class="stgo" data-freego style="font-size:calc(var(--h)*.15)">Studia<br>ancora</button></div><p class="h3l">Tutto fatto per oggi</p><p class="h3s">Avvia il cronometro se continui</p>`;
+ return `<div class="h3f"><button type="button" class="stgo" data-nowgo="${esc(k.id)}">Inizia</button></div><p class="h3l">${name}</p><p class="h3s">${det}</p>`}
 /* «Ora»: il prossimo compito da fare, con un pulsante solo */
 function nowBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
  if(!k)return tm?`<div class="now"><span class="nowl">In corso</span><div class="nowt"><b>Sessione di studio</b><span>Quando finisci, registra pagine e minuti</span></div><span class="nowc" data-tmr>00:00</span><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div>`:'';
@@ -1132,14 +1139,12 @@ function vOggi(){
  const msg=!tasks.length?'':nDone===tasks.length?'Giornata completata. Ottimo lavoro!':nDone?`Ancora ${tasks.length-nDone} ${tasks.length-nDone>1?'compiti':'compito'} e hai finito.`:'Spunta ogni compito quando lo finisci.';
  const week=[...Array(7)].map((_,i)=>addD(t,i-6));
  const isP=(S.core.settings.pause||[]).includes(t);
- if(tasks.length)return `<section class="hero h3">
- <div class="hA"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
- <span class="big"><span class="mark">${studyP||tasks.length}</span></span>
- <h2 class="hlab">${studyP?'pagine da fare oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</h2>
- <p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div>
- <div class="hB">${ring(prog)}<p class="hsub">${nDone===tasks.length?'Giornata completata!':`${nDone} di ${tasks.length} compiti`}</p></div>
- <div class="hC">${startBox(tasks,tm)}</div>
- </section>${oggiBody(tasks,rv,t,P,tips,s,week,tm)}`;
+ if(tasks.length)return `<section class="hero h3"><p class="hdate h3d">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
+ <div class="h3g">
+ <div class="h3c"><div class="h3f"><span class="h3n">${studyP||tasks.length}</span></div><p class="h3l">${studyP?'pagine da fare oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</p><p class="h3s">${fmtMin(mins)} in programma${doneMin?`<br>${fmtMin(doneMin)} già studiati`:''}</p></div>
+ <div class="h3c"><div class="h3f">${ring(prog)}</div><p class="h3l">${nDone===tasks.length?'giornata completata':'della giornata fatta'}</p><p class="h3s">${nDone} di ${tasks.length} ${tasks.length===1?'compito':'compiti'}</p></div>
+ <div class="h3c">${startBox(tasks,tm)}</div>
+ </div></section>${oggiBody(tasks,rv,t,P,tips,s,week,tm)}`;
  return `<section class="hero">
  <div class="hl1"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
  ${`<h1 style="margin:10px 0 8px">${isP?'Oggi è giorno di pausa':'Oggi niente in programma'}</h1><p class="hsub">${next?`Prossimo giorno di studio: ${esc(fmtD(next.date,{weekday:'long',day:'numeric',month:'long'}))}.`:up.length?'Aggiungi i materiali agli esami in Piano per riempire il calendario.':'Nessun esame in arrivo.'}</p>${nowBox(tasks,tm)}`}
