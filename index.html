@@ -272,11 +272,9 @@ table.t tr.today td{background:color-mix(in srgb,var(--hl) 25%,transparent)}
 .hero h1,.hero h2{color:#fff}.hero .mark{color:var(--hlink)}
 .hl1{flex:1 1 380px}.hl2{flex:none;display:grid;justify-items:center;gap:4px}
 .hdate{text-transform:capitalize;font-weight:600;opacity:.85}
-.hsub{color:rgba(255,255,255,.8);margin:0}.hmsg{font-weight:600;margin-top:8px;color:var(--hl)}
+.hsub{color:rgba(255,255,255,.8);margin:0}
 .hero.empty{display:block}.hero.empty p{color:rgba(255,255,255,.85)}
 a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
-.cd2{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 12px 6px 6px;font-size:12px;line-height:1.2}
-.cd2 b{display:grid;place-items:center;min-width:40px;height:40px;border-radius:10px;background:var(--c);color:#fff;font:700 18px Sora,sans-serif;padding:0 6px}
 .streak .sn{font:800 30px Sora,sans-serif;color:var(--orange)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.part{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}.pill.no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center;font-size:12px;color:var(--mut);font-weight:600}
@@ -374,7 +372,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.11';
+const APPV='2026-12-09.12';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -430,7 +428,8 @@ const S={core:structuredClone(DEF.core),plan:structuredClone(DEF.plan),logs:stru
 const LS='quaderno-studio-v1';
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{setSync('Spazio pieno: fai un backup')}}
 function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS));if(v)for(const k of ['core','plan','logs'])if(v[k])S[k]=Object.assign(structuredClone(DEF[k]),v[k])}catch{}}
-function save(k){lsSave()}
+let undoLive=false;
+function save(k){lsSave();/* dopo un'altra modifica «Annulla» non è più sicuro: lo tolgo */if(undoLive){undoLive=false;const t=$('#toast');if(t.classList.contains('act')){clearTimeout(toast.t);t.classList.remove('on','act')}}}
 const setSync=t=>{$('#sync').textContent=t;/* sotto i 1400px la scritta è nascosta: gli avvisi importanti diventano un messaggio */if(/pieno/i.test(t)&&getComputedStyle($('#sync')).display==='none')toast(t)};
 
 /* versione precedente: un solo esame nelle impostazioni -> lo trasformo in esame */
@@ -969,7 +968,7 @@ function openLog(pre={}){
  const h=new Date().getHours();
  const rate=(n,v)=>[1,2,3,4,5].map(i=>`<label class="chip"><input type="radio" name="${n}" value="${i}" ${i==v?'checked':''}>${i}</label>`).join('');
  const opts=examsSorted().map(e=>{const fs=filesOf(e.id);return fs.length?`<optgroup label="${esc(e.name)}">${fs.map(f=>`<option value="${esc(f.id)}" ${pre.fileId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</optgroup>`:''}).join('');
- $('#dlg').innerHTML=`<h2>Registra sessione</h2><p class="mut sm">Servono a misurare il tuo ritmo reale e a capire il tuo metodo.</p>
+ $('#dlg').innerHTML=`<h2>Registra sessione</h2><p class="mut sm">Servono a misurare il tuo ritmo reale e a capire il tuo metodo.</p>${pre.warn?`<p class="warn">${esc(pre.warn)}</p>`:''}
  <form id="lf"><div class="fg">
  <label class="f"><span>Giorno</span><input type="date" name="date" value="${esc(pre.date&&pre.date<=today()?pre.date:today())}" max="${today()}" required></label>
  <label class="f"><span>Tipo</span><select name="type">${['studio','ripasso','rapido','simulazione'].map(t=>`<option value="${t}" ${pre.type===t?'selected':''}>${LBL[t]}</option>`).join('')}</select></label></div>
@@ -1004,11 +1003,11 @@ function parsePages(v){v=String(v||'').trim().toLowerCase().replace(/^(da|dalla|
  m=/^(\d{1,5})$/.exec(v);return m?{pages:+m[1]}:null}
 
 /* avviso con un pulsante (per «Annulla»): resta 8 secondi */
-function toastAct(m,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button type="button">${esc(label)}</button>`;t.classList.add('on','act');clearTimeout(toast.t);
+function toastAct(m,label,fn){undoLive=true;const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button type="button">${esc(label)}</button>`;t.classList.add('on','act');clearTimeout(toast.t);
  t.querySelector('button').onclick=()=>{clearTimeout(toast.t);t.classList.remove('on','act');fn()};toast.t=setTimeout(()=>t.classList.remove('on','act'),8000)}
 /* elimina subito, ma con «Annulla»: rimette tutti i dati com'erano un attimo prima */
-function withUndo(msg,fn){const snap=JSON.stringify({core:S.core,plan:S.plan,logs:S.logs});fn();
- toastAct(msg,'Annulla',()=>{const d=JSON.parse(snap);S.core=d.core;S.plan=d.plan;S.logs=d.logs;lsSave();render();toast('Ripristinato')})}
+function withUndo(msg,fn){const snap=JSON.stringify({core:S.core,plan:S.plan,logs:S.logs});undoLive=false;fn();
+ toastAct(msg,'Annulla',()=>{undoLive=false;const d=JSON.parse(snap);S.core=d.core;S.plan=d.plan;S.logs=d.logs;lsSave();render();toast('Ripristinato')})}
 /* ---------- tema: cinque colori, salvato nelle impostazioni (e quindi nel backup) e sul dispositivo ---------- */
 const THEMES=[['rosso','Rosso','#ff2d44'],['blu','Blu','#3d7bff'],['verde','Verde','#19b864'],['viola','Viola','#9b5cff'],['arancio','Arancio','#ff7a1a']];
 function applyTheme(){const t=S.core.settings.theme;const v=THEMES.some(x=>x[0]===t)&&t!=='rosso'?t:'';if((document.documentElement.dataset.theme||'')!==v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
@@ -1129,11 +1128,15 @@ const studyPages=ts=>ts.filter(k=>k.type==='studio').reduce((a,k)=>a+k.to-k.from
 const FLAME=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-4 1-7 1-9.5z" fill="#ff8a00"/><path d="M12 12c.6 2 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6 0 .9.5 1.4 1 1.5-.3-1.4-.2-2.4 0-3.5z" fill="#ffd23f"/></svg>`;
 function ring(p,size=132){const r=size/2-10,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--hl)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .8s"/><text x="50%" y="50%" text-anchor="middle" dy=".35em" font-size="28" font-weight="700" fill="#fff" font-family="Sora,sans-serif">${Math.round(Math.min(1,p)*100)}%</text></svg>`}
 /* ferma il cronometro e registra il compito su cui stavi lavorando */
-function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math.round((Date.now()-tm.t)/60000)),h=new Date(tm.t).getHours();S.core.timer=null;save('core');
- const ts=S.plan.plan?.days.find(d=>d.date===today())?.tasks||[];const tk=tm.taskId?ts.find(x=>x.id===tm.taskId&&!x.done):ts.find(x=>!x.done&&x.type!=='richiamo');
+function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math.round((Date.now()-tm.t)/60000)),h=new Date(tm.t).getHours(),day=dk(new Date(tm.t));S.core.timer=null;save('core');
+ /* il compito si cerca nel giorno in cui hai premuto «Inizia» (anche se nel frattempo è passata la mezzanotte) */
+ const[t0,d0]=tm.taskId?findTask(tm.taskId):[];const ts=S.plan.plan?.days.find(d=>d.date===today())?.tasks||[];
+ const tk=tm.taskId?(t0&&!t0.done?t0:null):ts.find(x=>!x.done&&x.type!=='richiamo'),date=tk&&d0?d0.date:tm.taskId?day:today();
+ /* oltre 5 ore probabilmente il cronometro è rimasto acceso: i minuti si scrivono a mano */
+ const long=m>300,min=long?'':m,warn=long?`Il cronometro è rimasto acceso ${fmtMin(m)}${day!==today()?', dalla sera prima':''}: scrivi i minuti che hai studiato davvero.`:'';
  render();
- if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:m},date:today()});
- openLog(tk?{date:today(),type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min:m,taskId:tk.id,hour:h}:{min:m,hour:h})}
+ if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:min||tk.min},date});
+ openLog(tk?{date,type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min,taskId:tk.id,hour:h,warn}:{date:day<=today()?day:today(),min,hour:h,warn})}
 /* riquadro rosso, a destra: «Inizia» che diventa il cronometro del compito */
 function startBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
  const name=k?esc(examById(k.examId)?.name||''):'',det=k?`${k.type==='simulazione'?'domande d\'esame':`${LBL[k.type]} · pagine ${k.from}–${k.to}`} · ${fmtMin(k.min)}`:'';
@@ -1173,7 +1176,6 @@ function vOggi(){
  const next=P?.days.find(d=>d.date>t);const up=upcoming();
  const tm=S.core.timer;const tips=S.core.strategy?.exams||[];
  const prog=tasks.length?nDone/tasks.length:0;
- const msg=!tasks.length?'':nDone===tasks.length?'Giornata completata. Ottimo lavoro!':nDone?`Ancora ${tasks.length-nDone} ${tasks.length-nDone>1?'compiti':'compito'} e hai finito.`:'Spunta ogni compito quando lo finisci.';
  const week=[...Array(7)].map((_,i)=>addD(t,i-6));
  const isP=(S.core.settings.pause||[]).includes(t);
  if(tasks.length)return `<section class="hero h3"><p class="hdate h3d">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
@@ -1603,7 +1605,7 @@ function bind(k){
   if(t.type==='richiamo')return openReview(t,d.date);
   if(t.type==='simulazione'&&qsOfExam(t.examId).length)return openQuiz({examId:t.examId,task:t,date:d.date});
   openLog({date:d.date,type:t.type,fileId:t.fileId||filesOf(t.examId)[0]?.id,pages:t.type==='simulazione'?0:t.to-t.from+1,range:t.type==='simulazione'?undefined:`${t.from}-${t.to}`,min:t.min,taskId:t.id,hour:d.date===today()?new Date().getHours():undefined})});
- if(k==='oggi'){const tb=$('#tbtn');if(tb)tb.onclick=()=>{if(S.core.timer)stopTimer();else{S.core.timer={t:Date.now()};save('core');render()}};
+ if(k==='oggi'){
   v.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now(),taskId:b.dataset.nowgo};save('core');render();toast('Cronometro avviato: premi «Ho finito» quando hai terminato')});
   v.querySelectorAll('[data-nowend]').forEach(b=>b.onclick=stopTimer);
   v.querySelectorAll('[data-freego]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now()};save('core');render()});
@@ -1673,13 +1675,13 @@ const GUIDE=[
   m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Fisiologia</b><span class="sp"></span><span class="chipx">mer 20 gennaio · tra 42 giorni</span></div>`},
  {t:'Carica i materiali',b:`<ul><li><b>PDF</b>: l'app legge da sola il numero di pagine e l'indice. Il file resta sul tuo dispositivo.</li><li><b>Libro cartaceo</b>: scrivi titolo e numero di pagine.</li><li><b>Studiate prima</b>: le pagine che hai fatto prima di usare l'app, così il piano parte da quella dopo.</li></ul>`,
   m:`<div class="row"><b>Fisio finale A</b><span class="sp"></span><span class="chipx">400 pagine</span><span class="chipx">280 già studiate</span></div>`},
- {t:'Ogni giorno: Oggi',b:`<p>Quando finisci un compito toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
+ {t:'Ogni giorno: Oggi',b:`<p>Premi <b>Inizia</b> per far partire il cronometro sul prossimo compito: con <b>Ho finito</b> la registrazione è già compilata. Oppure, quando finisci un compito, toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
   m:`<div class="row"><span class="tk ok">✓</span><span><span class="tag t-studio">prima lettura</span>pagine 281–290</span></div><div class="row"><span class="tk pc">60%</span><span><span class="tag t-studio">prima lettura</span>pagine 194–204</span></div><div class="row"><span class="tk no"></span><span><span class="tag t-studio">prima lettura</span>pagine 1–15</span></div>`},
  {t:'Ripassi brevi e domande',b:`<p>Ogni capitolo che finisci torna come <b>ripasso breve</b> facoltativo (10–15 minuti) dopo 1, 3, 7, 14 e 30 giorni. Li trovi in una colonna a parte: non tolgono tempo allo studio.</p><ul><li>Alla fine ti chiede <b>quanto ricordavi</b>: «poco» lo fa tornare domani, «bene» lo allontana.</li><li>Scrivi le <b>domande d'esame</b> di ogni capitolo: te le ripropone nei ripassi e nei giorni di domande d'esame.</li></ul><p class="sm mut">In Piano, sotto ogni materiale, vedi quali capitoli sono deboli, medi o solidi.</p>`,
   m:`<div class="row"><span class="tk no"></span><span><span class="tag t-richiamo">ripasso breve</span>Cuore · 12 min</span></div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chipx">Poco · domani</span><span class="chipx">Abbastanza · tra 3 giorni</span><span class="chipx">Bene · tra 7 giorni</span></div>`},
  {t:'Dillo al calendario',b:`<p>In <b>Calendario</b> scrivi come parleresti: scadenze, giorni liberi, materie da mettere in pausa, ore massime. Funziona tutto sul dispositivo.</p><p class="sm mut">Sotto il riquadro trovi «Cosa posso scrivere?» con tutti gli esempi.</p>`,
   m:`<div><span class="chipx">Voglio finire Fisiologia entro il 23 dicembre</span></div><div><span class="chipx">Dal 24 al 26 non studio</span></div><div><span class="chipx">Niente Genetica per una settimana</span></div>`},
- {t:'I tuoi dati sono tuoi',b:`<ul><li>Niente account: tutto resta <b>solo su questo ${DEVN}</b>.</li><li>Ogni settimana premi <b>Backup</b> (compare un pallino rosso) e salva il file in un posto sicuro.</li><li>Con <b>Installa</b>, in alto, la aggiungi come app: funziona anche senza internet.</li></ul>`,
+ {t:'I tuoi dati sono tuoi',b:`<ul><li>Niente account: tutto resta <b>solo su questo ${DEVN}</b>.</li><li>Ogni settimana premi <b>Backup</b> (quando è ora compare un pallino colorato) e salva il file in un posto sicuro.</li><li>Con <b>Installa</b>, in alto, la aggiungi come app: funziona anche senza internet.</li></ul>`,
   m:`<div class="row"><span class="chipx">Backup <span style="color:var(--hl)">●</span></span><span class="chipx">Installa</span><span class="sm mut">Salvato su questo ${DEVN}</span></div>`}];
 function openGuide(i=0){i=clamp(i,0,GUIDE.length-1);try{localStorage.setItem(GK,today())}catch{}
  const g=GUIDE[i],last=i===GUIDE.length-1,empty=!S.core.exams.length;
@@ -1719,6 +1721,11 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[da
 document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .guide'))return;const on=[...document.querySelectorAll('.gdots i')].findIndex(x=>x.classList.contains('on'));
  if(e.key==='ArrowRight'&&on<GUIDE.length-1)openGuide(on+1);if(e.key==='ArrowLeft'&&on>0)openGuide(on-1)});
 
+/* l'app può restare aperta per giorni (nel Dock): a ogni cambio di data rifà quello che farebbe all'apertura */
+let curDay=today();
+function dayCheck(){if(today()===curDay)return;const ae=document.activeElement,busy=$('#ov').classList.contains('on')||(/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName||'')&&!ae.closest('#ov'));if(busy)return;
+ curDay=today();cpDone=false;cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();bkCheck();render();toast('È un nuovo giorno: il piano è aggiornato')}
+setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 function boot(){migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
  let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
