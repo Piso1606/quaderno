@@ -251,6 +251,16 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 .leg2 span{display:inline-flex;align-items:center;gap:6px}
 .leg2 .ch{width:34px;height:16px;padding:0}.leg2 .lgp{display:inline-block;width:34px;height:16px;border-radius:6px;border:1px solid var(--line)}
 @media(max-width:700px){.cal2{gap:3px}.cc{min-height:64px;padding:3px;border-radius:8px}.cc .ch{height:9px;padding:0;font-size:0;border-radius:3px}.exb{font-size:9px;padding:0 3px}.cc .n{font-size:12px}.pzl{font-size:9px}.mk{width:14px;height:14px;font-size:9px}.cc.tod .n>span:first-child{padding:0 5px}}
+.guide .gstep{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hl)}
+.guide h2{margin:4px 0 8px}.guide p{margin:6px 0}.guide ul{margin:6px 0;padding-left:20px}.guide li{margin:3px 0}
+.gm{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;display:grid;gap:8px}
+.gm .row{gap:10px;align-items:center}.gm .bigN{font:800 34px Sora,sans-serif;background:#fff;color:#0a0a0b;border-radius:12px;padding:2px 12px}
+.gm .tk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.gm .tk.ok{background:var(--ok);color:#fff}.gm .tk.pc{border:2px solid var(--orange);color:var(--orange);background:conic-gradient(color-mix(in srgb,var(--orange) 30%,transparent) 60%,transparent 0)}.gm .tk.no{border:2px solid var(--line)}
+.gm .chipx{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13px}
+.gdots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.gdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.gdots i.on{background:var(--hl);width:20px;border-radius:99px}
+.guide .gbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px}.guide .gbtn .sp{flex:1}
+.demob{max-width:1240px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px dashed var(--orange);border-radius:14px;background:color-mix(in srgb,var(--orange) 10%,transparent);font-size:14px}.demob b{color:var(--orange)}.demob .sp{flex:1}
 .foot{max-width:1240px;margin:-50px auto 0;padding:0 max(4vw,16px) 30px;font-size:12.5px;color:var(--mut)}.foot a{color:var(--mut)}
 @media(max-width:700px){.foot{margin-top:calc(-86px - env(safe-area-inset-bottom));padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -290,7 +300,7 @@ h1,h2{letter-spacing:-.025em}
 <span id="sync">Caricamento…</span>
 </div></header>
 <main id="view"><p class="mut">Caricamento del quaderno…</p></main>
-<footer class="foot">© 2026 Quaderno di studio · Tutti i diritti riservati · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo</footer>
+<footer class="foot">© 2026 Quaderno di studio · Tutti i diritti riservati · <a href="#" data-guide>Guida</a> · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo</footer>
 <div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe><div id="pdfpg" hidden></div></div>
@@ -896,7 +906,7 @@ const FLAME=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
 function ring(p,size=132){const r=size/2-10,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--hl)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .8s"/><text x="50%" y="50%" text-anchor="middle" dy=".35em" font-size="28" font-weight="700" fill="#fff" font-family="Sora,sans-serif">${Math.round(Math.min(1,p)*100)}%</text></svg>`}
 function vOggi(){
  const P=S.plan.plan,t=today(),s=stats();
- if(!S.core.exams.length)return `<div class="hero empty"><h1>Inizia aggiungendo un esame</h1><p>In Piano aggiungi ogni esame con la sua data e i materiali da cui studi.<br>Il calendario con le pagine al giorno per ogni materia si crea da solo.</p><p style="margin-top:18px"><a class="btn hlb" href="#piano">Vai al Piano</a></p></div>`;
+ if(!S.core.exams.length)return `<div class="hero empty"><h1>Inizia aggiungendo un esame</h1><p>In Piano aggiungi ogni esame con la sua data e i materiali da cui studi.<br>Il calendario con le pagine al giorno per ogni materia si crea da solo.</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn hlb" href="#piano">Aggiungi il primo esame</a><button type="button" data-demo>Prova con un esempio</button><button type="button" data-guide>Guida in 1 minuto</button></p></div>`;
  const day=P?.days.find(d=>d.date===t);const tasks=day?.tasks||[];
  const studyP=studyPages(tasks),nDone=tasks.filter(k=>k.done).length;
  const mins=tasks.reduce((a,k)=>a+k.min,0),doneMin=S.logs.logs.filter(l=>l.date===t).reduce((a,l)=>a+l.min,0);
@@ -1208,7 +1218,7 @@ let tInt=null;
 function render(){
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
- $('#view').innerHTML=V[k]();
+ $('#view').innerHTML=(isDemo()?`<div class="demob"><span>👀 <b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
  cumRO.disconnect();if(k==='andamento'){const c=$('#cum');if(c){cumRO.observe(c);drawCum()}}
  clearInterval(tInt);if(S.core.timer&&$('#tmr')){const up=()=>{const s=Math.floor((Date.now()-S.core.timer.t)/1000);$('#tmr').textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};up();tInt=setInterval(up,1000)}
  bind(k);
@@ -1275,7 +1285,56 @@ function bind(k){
   $('#memf').onsubmit=e=>{e.preventDefault();if(remember($('#memq').value,'tu')){save('core');render();toast('Nota salvata')}}}
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==7||P.genOn!==today())regen();render()}
+/* ---------- guida al primo avvio ---------- */
+const GK='quaderno-guida-vista';
+const GUIDE=[
+ {t:'Benvenuto nel Quaderno di studio',b:`<p>Inserisci esami e materiali: ogni giorno l'app ti dice <b>quante pagine fare per ogni materia</b>, con ripassi e domande d'esame prima della data.</p><p>Se resti indietro o vai più veloce, il piano si ricalcola da solo.</p>`,
+  m:`<div class="row"><span class="bigN">16</span><div><b>pagine nuove oggi</b><div class="sm mut">Fisiologia 10 · Genetica 6</div></div></div>`},
+ {t:'Aggiungi gli esami',b:`<p>In <b>Piano</b> scrivi la materia e la data dell'esame.</p><p class="sm mut">Facoltativo: da quando vuoi iniziare a studiarla. Se non lo metti, si parte da subito.</p>`,
+  m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Fisiologia</b><span class="sp"></span><span class="chipx">mer 20 gennaio · tra 42 giorni</span></div>`},
+ {t:'Carica i materiali',b:`<ul><li><b>PDF</b>: l'app legge da sola il numero di pagine e l'indice. Il file resta sul tuo dispositivo.</li><li><b>Libro cartaceo</b>: scrivi titolo e numero di pagine.</li><li><b>Già studiate</b>: le pagine che hai fatto prima di usare l'app, così il piano parte da quella dopo.</li></ul>`,
+  m:`<div class="row"><b>Fisio finale A</b><span class="sp"></span><span class="chipx">400 pagine</span><span class="chipx">280 già studiate</span></div>`},
+ {t:'Ogni giorno: Oggi',b:`<p>Quando finisci un compito toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
+  m:`<div class="row"><span class="tk ok">✓</span><span><span class="tag t-studio">prima lettura</span>pagine 281–290</span></div><div class="row"><span class="tk pc">60%</span><span><span class="tag t-studio">prima lettura</span>pagine 194–204</span></div><div class="row"><span class="tk no"></span><span><span class="tag t-studio">prima lettura</span>pagine 1–15</span></div>`},
+ {t:'Dillo al calendario',b:`<p>In <b>Calendario</b> scrivi come parleresti: scadenze, giorni liberi, materie da mettere in pausa, ore massime. Funziona tutto sul dispositivo.</p><p class="sm mut">Sotto il riquadro trovi «Cosa posso scrivere?» con tutti gli esempi.</p>`,
+  m:`<div><span class="chipx">Voglio finire Fisiologia entro il 23 dicembre</span></div><div><span class="chipx">Dal 24 al 26 non studio</span></div><div><span class="chipx">Niente Genetica per una settimana</span></div>`},
+ {t:'I tuoi dati sono tuoi',b:`<ul><li>Niente account: tutto resta <b>solo su questo ${DEVN}</b>.</li><li>Ogni settimana premi <b>Backup</b> (compare un pallino rosso) e salva il file in un posto sicuro.</li><li>Con <b>Installa</b>, in alto, la aggiungi come app: funziona anche senza internet.</li></ul>`,
+  m:`<div class="row"><span class="chipx">Backup <span style="color:var(--hl)">●</span></span><span class="chipx">Installa</span><span class="sm mut">Salvato su questo ${DEVN}</span></div>`}];
+function openGuide(i=0){i=clamp(i,0,GUIDE.length-1);try{localStorage.setItem(GK,today())}catch{}
+ const g=GUIDE[i],last=i===GUIDE.length-1,empty=!S.core.exams.length;
+ $('#dlg').innerHTML=`<div class="guide"><div class="gstep">${i?`Passo ${i} di ${GUIDE.length-1}`:'Guida in 1 minuto'}</div><h2>${g.t}</h2>${g.b}<div class="gm">${g.m}</div>
+ <div class="gdots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+ <div class="gbtn">${i?`<button type="button" data-gp="${i-1}">← Indietro</button>`:`<button type="button" class="ghost" data-gx>Salta</button>`}<span class="sp"></span>
+ ${last?`${empty?'<button type="button" data-demo>Prova con un esempio</button>':''}<button type="button" class="pri" data-gend>${empty?'Aggiungi il primo esame':'Ho capito'}</button>`:`<button type="button" class="pri" data-gp="${i+1}">Avanti →</button>`}</div></div>`;
+ $('#ov').classList.add('on');$('#dlg').querySelector('.pri')?.focus()}
+
+/* ---------- esempio da esplorare ---------- */
+const isDemo=()=>S.core.exams.some(e=>String(e.id).startsWith('demo_'));
+function loadDemo(){if(S.core.exams.length&&!isDemo()){toast('Hai già i tuoi esami: l\'esempio serve solo per iniziare');return}
+ const t=today(),ol=(names,step)=>names.map((n,i)=>({t:n,p:1+i*step}));
+ S.core.exams=[{id:'demo_a',name:'Fisiologia (esempio)',date:addD(t,40),color:COLS[0],pph:null},{id:'demo_b',name:'Anatomia (esempio)',date:addD(t,58),color:COLS[1],pph:null}];
+ S.core.files=[{id:'demo_fa',examId:'demo_a',name:'Manuale di Fisiologia',pages:420,pre:60,outline:ol(['Cellula e membrane','Muscolo','Cuore','Circolazione','Respiro','Rene','Digerente','Endocrino'],52),diff:2,asset:null,added:t},
+  {id:'demo_fb',examId:'demo_b',name:'Atlante di Anatomia',pages:300,pre:0,outline:ol(['Osteologia','Artrologia','Miologia','Splancnologia','Neuroanatomia'],60),diff:3,asset:null,added:t}];
+ S.core.rules=[{id:'demo_r',kind:'deadline',examId:'demo_a',phase:'studio',by:addD(t,24)}];
+ S.logs.logs=[{id:'demo_l1',date:addD(t,-2),type:'studio',fileId:'demo_fa',pages:10,from:61,to:70,min:85,focus:4,comp:4,note:'',hour:10,taskId:null},
+  {id:'demo_l2',date:addD(t,-1),type:'studio',fileId:'demo_fa',pages:12,from:71,to:82,min:95,focus:3,comp:4,note:'',hour:16,taskId:null}];
+ S.core.aiLast=null;closeDlg();save('logs');changed();location.hash='#oggi';toast('Esempio pronto: esplora pure, poi cancellalo dal riquadro arancio')}
+function clearDemo(){const ex=new Set(S.core.exams.filter(e=>String(e.id).startsWith('demo_')).map(e=>e.id));const fs=new Set(S.core.files.filter(f=>ex.has(f.examId)).map(f=>f.id));
+ S.core.exams=S.core.exams.filter(e=>!ex.has(e.id));S.core.files=S.core.files.filter(f=>!fs.has(f.id));S.core.rules=(S.core.rules||[]).filter(r=>!ex.has(r.examId));
+ S.logs.logs=S.logs.logs.filter(l=>!fs.has(l.fileId));S.core.aiLast=null;S.core.strategy=null;S.core.insights=null;
+ if(!S.core.exams.length){S.core.settings.pause=[];S.core.settings.hoursOverride={};S.core.settings.hours=[null,null,null,null,null,null,null]}
+ save('logs');changed();setTimeout(pdfClean,500);location.hash='#piano';toast('Esempio cancellato: ora aggiungi il tuo primo esame')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[data-gp],[data-gx],[data-gend],[data-demo],[data-cleardemo]');if(!g)return;e.preventDefault();
+ if(g.dataset.guide!=null)openGuide(0);else if(g.dataset.gp!=null)openGuide(+g.dataset.gp);else if(g.dataset.gx!=null)closeDlg();
+ else if(g.dataset.gend!=null){closeDlg();if(!S.core.exams.length)location.hash='#piano'}
+ else if(g.dataset.demo!=null)loadDemo();
+ else if(g.dataset.cleardemo!=null){if(g.dataset.c!=='1'){g.dataset.c='1';g.textContent='Conferma: cancella l\'esempio';return}clearDemo()}});
+document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .guide'))return;const on=[...document.querySelectorAll('.gdots i')].findIndex(x=>x.classList.contains('on'));
+ if(e.key==='ArrowRight'&&on<GUIDE.length-1)openGuide(on+1);if(e.key==='ArrowLeft'&&on>0)openGuide(on-1)});
+
+function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==7||P.genOn!==today())regen();render();
+ /* primo avvio: guida, una volta sola */
+ let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
 lsLoad();boot();
 initStore().then(boot);
 
@@ -1284,7 +1343,7 @@ initStore().then(boot);
 const BKK='quaderno-ultimo-backup';
 function bkMark(){try{localStorage.setItem(BKK,today())}catch{}bkCheck()}
 function bkCheck(){let l=null;try{l=localStorage.getItem(BKK)}catch{}
- const due=S.core.exams.length>0&&(!l||diffD(l,today())>=7);const b=$('#bk');b.classList.toggle('due',due);
+ const due=S.core.exams.some(e=>!String(e.id).startsWith('demo_'))&&(!l||diffD(l,today())>=7);const b=$('#bk');b.classList.toggle('due',due);
  b.title=due?(l?`Ultimo backup ${fmtD(l,{day:'numeric',month:'long'})}: è il momento di farne uno nuovo`:'Non hai ancora fatto un backup'):'Esporta o importa tutti i tuoi dati'}
 setTimeout(()=>{bkCheck();pdfClean()},1500);
 

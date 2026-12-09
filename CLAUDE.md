@@ -19,6 +19,8 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Tema nero e rosso.
 - Una materia si può mettere in pausa (regola `kind:'hold'`: `from`, `to`, `phase` facoltativa `studio`/`ripasso`, `wd` facoltativo per «ogni sabato»). L'elenco delle frasi capite è in `askHelp()`: se aggiungi frasi nuove in `parseLocal`, aggiorna anche quello.
 
+- Guida al primo avvio: `GUIDE` / `openGuide()`, si apre da sola una volta (chiave `quaderno-guida-vista`) se non ci sono esami; link «Guida» in fondo. «Prova con un esempio» (`loadDemo`/`clearDemo`) usa id che iniziano con `demo_`: se cambi le funzioni principali, aggiorna anche testi e mini-anteprime della guida.
+
 ## Test
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
 
