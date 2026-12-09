@@ -213,7 +213,7 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 .cd2{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 12px 6px 6px;font-size:12px;line-height:1.2}
 .cd2 b{display:grid;place-items:center;min-width:40px;height:40px;border-radius:10px;background:var(--c);color:#fff;font:700 18px Sora,sans-serif;padding:0 6px}
 .streak .sn{font:800 30px Sora,sans-serif;color:var(--orange)}
-.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.part{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}.pill.no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center;font-size:12px;color:var(--mut);font-weight:600}
 .wk7 i{display:block;height:34px;border-radius:10px;background:var(--soft);margin-bottom:4px}
 .wk7 .on i{background:linear-gradient(180deg,#ffb23f,var(--orange))}.wk7 .td i{outline:2px solid var(--ink);outline-offset:1px}
@@ -1019,7 +1019,12 @@ function vCal(){
  const examBy={};for(const e of S.core.exams)(examBy[e.date]=examBy[e.date]||[]).push(e);
  const pz=new Set(S.core.settings.pause||[]);
  const dlBy={};for(const r of S.core.rules||[])if(r.kind==='deadline')(dlBy[r.by]=dlBy[r.by]||[]).push(r);
- const status=d=>{const pl=planBy[d],lg=s.byDay[d];if(pl&&d<=t){const pp=studyPages(pl.tasks);return pl.tasks.every(k=>k.done)||(lg&&pp&&lg.pages>=pp)?'full':lg?'part':d<t?'miss':''}return !pl&&lg?'extra':''};
+ /* pagine previste e pagine registrate in un giorno (prima lettura, ripasso, giro rapido) */
+ const dayPages=d=>{const pl=planBy[d];const need=pl?pl.tasks.filter(k=>k.type!=='simulazione').reduce((a,k)=>a+k.to-k.from+1,0):0;
+  const got=S.logs.logs.filter(l=>l.date===d&&l.type!=='simulazione').reduce((a,l)=>a+(+l.pages||0),0);return{need,got}};
+ /* «fatto» solo se le pagine registrate arrivano a quelle previste: spuntare non basta */
+ const status=d=>{const pl=planBy[d],lg=s.byDay[d];if(pl&&d<=t){const{need,got}=dayPages(d),all=pl.tasks.every(k=>k.done);
+   if(got>=need&&(all||need>0))return 'full';if(all||lg||pl.tasks.some(k=>k.done))return 'part';return d<t?'miss':''}return !pl&&lg?'extra':''};
  const first=pd(calM),y=first.getFullYear(),m=first.getMonth(),start=addD(calM,-wdi(calM));
  const cells=[];for(let i=0;i<42;i++){const d=addD(start,i);if(i>=35&&pd(d).getMonth()!==m)break;cells.push(d)}
  const MK={full:'✓',part:'½',miss:'!'};
@@ -1033,7 +1038,7 @@ function vCal(){
  // dettaglio giorno selezionato
  const d=calSel,pl=planBy[d],ls=S.logs.logs.filter(l=>l.date===d),exs=examBy[d]||[],st=status(d);
  const mins=pl?pl.tasks.reduce((a,k)=>a+k.min,0):0,pp=pl?studyPages(pl.tasks):0;
- const badge=st==='full'?'<span class="pill ok">fatto</span>':st==='part'?'<span class="pill">in parte</span>':st==='miss'?'<span class="pill no">saltato</span>':'';
+ const badge=st==='full'?'<span class="pill ok">fatto</span>':st==='part'?(()=>{const{need,got}=dayPages(d);return `<span class="pill part">in parte${need?` · ${got}/${need} pag.`:''}</span>`})():st==='miss'?'<span class="pill no">saltato</span>':'';
  const canPause=d>=t&&!exs.length;
  const detail=`<section class="pan" id="daydet" style="margin-top:18px">
  <div class="row"><button class="sm" data-dd="-1" aria-label="Giorno precedente">←</button><h2 style="margin:0 6px;text-transform:capitalize">${esc(fmtD(d,{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="sm" data-dd="1" aria-label="Giorno successivo">→</button>${d===t?'<span class="pill">oggi</span>':''}${badge}<span class="sp"></span>
