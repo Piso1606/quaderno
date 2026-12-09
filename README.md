@@ -35,3 +35,6 @@ Senza un file di backup i dati non si possono recuperare, perché esistono solo 
 | `manifest.webmanifest`, `icons/` | Nome e icona dell'app nel Dock |
 | `sw.js` | Fa funzionare l'app anche senza internet |
 | `CLAUDE.md` | Note per modificare l'app con Claude |
+
+## Licenza
+Tutti i diritti riservati: vedi [LICENSE](LICENSE). Il repository è visibile ma il codice non può essere copiato o riusato senza permesso.

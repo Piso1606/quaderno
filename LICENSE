@@ -1,0 +1,15 @@
+Copyright (c) 2026 Piso1606 (github.com/Piso1606). Tutti i diritti riservati.
+All rights reserved.
+
+Il codice, la grafica e i testi di «Quaderno di studio» sono di proprietà dell'autore.
+Senza il suo permesso scritto non è consentito copiarli, modificarli, ridistribuirli,
+pubblicarli altrove o usarli per creare altre applicazioni, anche se il repository è
+visibile pubblicamente. È consentito usare l'app pubblicata per il proprio studio personale.
+
+The source code, design and texts of "Quaderno di studio" are proprietary.
+No permission is granted to copy, modify, redistribute, republish or create derivative
+works without the author's prior written consent, even though this repository is public.
+
+Componenti di terze parti / Third-party components (con le loro licenze / under their own licenses):
+- Instrument Sans e Sora: SIL Open Font License 1.1 (vendor/fonts/OFL-*.txt)
+- pdf.js (Mozilla): Apache License 2.0 (vendor/pdfjs/LICENSE)
