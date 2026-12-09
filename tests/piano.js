@@ -12,7 +12,7 @@ function run(argv) {
   const html = $.NSString.stringWithContentsOfFileEncodingError(path, 4, null).js;
   if (!html) return 'Non trovo index.html: avvia la prova dalla cartella del progetto';
   const a = html.lastIndexOf('<script>\n{'), b = html.lastIndexOf('}\n</script>');
-  const code = html.slice(a + 8, b) + 'globalThis.__api={S,today,addD,diffD,wdi,regen,buildPlan,chapters,readInfo,readOn,doneByFile,parseLocal,applyActions,rateChapter,loadDemo,clearDemo,isDemo,migrate,mainT,optT,availMin,COLS,NOLIM,makeCards,whyLine,examProg,withUndo};\n}';
+  const code = html.slice(a + 8, b) + 'globalThis.__api={S,today,addD,diffD,wdi,regen,buildPlan,chapters,readInfo,readOn,doneByFile,parseLocal,applyActions,rateChapter,loadDemo,clearDemo,isDemo,migrate,mainT,optT,availMin,COLS,NOLIM,whyLine,examProg,withUndo};\n}';
 
   /* ---------- ambiente finto: una pagina che accetta tutto e non fa niente ---------- */
   const dummy = () => {
@@ -223,15 +223,6 @@ function run(argv) {
   S.core.rules = null; S.core.memory = null; S.core.srs = null; S.core.questions = [{ id: 'q', fileId: 'sparito', q: 'x' }];
   try { api.migrate(); api.regen(); invariants('10 dati vecchi'); } catch (e) { ok(false, '10: migrate o piano si rompono con dati vecchi: ' + e); }
   ok(!S.core.questions.length, '10: restano domande di materiali eliminati');
-
-  /* ---------- 11. creazione flashcard dal testo (senza PDF) ---------- */
-  {
-    const pg = [[{ t: 'Il cuore', h: 16 }, { t: 'Il miocardio è il tessuto muscolare del cuore, formato da cellule striate.', h: 11 }, { t: 'Per precarico si intende il grado di stiramento delle fibre alla fine della diastole.', h: 11 }, { t: 'Questo tessuto è molto importante per la vita di tutti.', h: 11 }]];
-    const r = api.makeCards(pg), qs = r.cards.map(c => c.q);
-    ok(qs.includes("Che cos'è il miocardio?"), '11: definizione non trovata');
-    ok(qs.includes('Cosa si intende per precarico?'), '11: «per X si intende» non trovato');
-    ok(!qs.some(q => /questo tessuto/i.test(q)), '11: carta inutile da «Questo tessuto è…»');
-  }
 
   /* ---------- 12. casi limite: esame domani, oggi, passato; tante materie con una al giorno ---------- */
   reset();
