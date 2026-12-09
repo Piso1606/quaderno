@@ -106,6 +106,12 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .nowt{flex:1;min-width:180px;display:grid;gap:2px}.nowt b{font:600 17px Sora,sans-serif}.nowt span{font-size:13.5px;color:rgba(255,255,255,.85)}
 .nowc{font:700 20px Sora,sans-serif;font-variant-numeric:tabular-nums}
 .now .nowb{background:#fff;color:#0a0a0b;border-color:#fff;font-weight:700}.now .nowg{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.why{font-size:13.5px;margin:2px 0 6px;padding:6px 10px;border-radius:10px;background:var(--soft);color:var(--mut)}
+.gloss{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:6px 0 16px;align-items:baseline}.gloss dt{font-weight:700}.gloss dd{margin:0;color:var(--mut);font-size:14.5px}
+.heavy{border-color:color-mix(in srgb,var(--orange) 50%,transparent)}.hv{padding:8px 0;border-top:1px solid var(--line)}.hv b{display:inline-block}.hv b::first-letter{text-transform:uppercase}
+.hvc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--orange) 14%,transparent);font-size:14px}
+.prg{padding:9px 0;border-top:1px solid var(--line)}.prg:first-of-type{border-top:0}.pbar{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;margin:7px 0 4px}.pbar i{display:block;height:100%;border-radius:9px}
+#toast.act{display:flex;align-items:center;gap:14px;pointer-events:auto}#toast.act button{background:transparent;color:var(--bg);border:1px solid currentColor;padding:5px 12px;font-weight:700}
 .t-richiamo{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .chs{margin-top:8px;display:grid;gap:0}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .chr .cht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -335,7 +341,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.2';
+const APPV='2026-12-09.3';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -369,7 +375,7 @@ const COLS=['#ff2d44','#8e8e9a','#ff8a00','#8f1023','#e0a400','#ff5c8a','#4d4d57
 const COLN=['Rosso','Grigio','Arancio','Bordeaux','Oro','Rosa','Antracite','Corallo'];
 const DF={1:1.25,2:1,3:.75};
 const r1=n=>Math.round(n*10)/10;
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
 const fmtMin=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 /* dispositivo: testi e installazione giusti per Mac, iPhone, iPad, Android, Windows */
 const UA=navigator.userAgent;
@@ -432,8 +438,16 @@ const effPph=()=>{const r=realPph(),d=+S.core.settings.pph||8;return r?r1(r*.6+d
 /* ---------- pianificatore multi-esame ---------- */
 function snap(f,from,to){if(!f.outline?.length)return to;let best=to,bd=4;
  for(const o of f.outline){const e=o.p-1;if(e>=from+2&&e<=f.pages&&Math.abs(e-to)<bd){bd=Math.abs(e-to);best=e}}return best}
-/* fasi per esame: prima lettura -> ripasso completo -> 2° giro rapido -> domande d'esame (ultimo giorno utile) */
-const LBL={studio:'prima lettura',ripasso:'ripasso',rapido:'2° giro rapido',simulazione:'domande d\'esame',richiamo:'ripasso breve'};
+/* fasi per esame: prima lettura -> ripasso completo -> ripasso veloce -> domande d'esame (ultimo giorno utile) */
+/* spiegazione delle parole, mostrata passando sopra le etichette e in «Cosa vogliono dire le parole?» */
+const GLOSS={studio:'La prima volta che leggi e studi queste pagine.',ripasso:'Secondo passaggio completo su pagine già studiate: più veloce della prima lettura.',rapido:'L\'ultimo passaggio, a ridosso dell\'esame: rileggi evidenziature, schemi e appunti di tutto il programma.',simulazione:'Il giorno prima dell\'esame: ti alleni con le domande d\'esame su tutto il programma.',richiamo:'Facoltativo: 10–15 minuti per ricordare un capitolo già letto, a intervalli sempre più lunghi. Non conta per la giornata.'};
+function openGloss(){$('#dlg').innerHTML=`<h2>Cosa vogliono dire le parole</h2>
+ <dl class="gloss"><dt>Compito</dt><dd>Una riga del piano da spuntare: una materia, un materiale, delle pagine e un tempo previsto.</dd>
+ ${['studio','ripasso','rapido','simulazione','richiamo'].map(k=>`<dt><span class="tag t-${k}">${LBL[k]}</span></dt><dd>${esc(GLOSS[k])}</dd>`).join('')}
+ <dt>Sessione</dt><dd>Quello che registri dopo aver studiato: pagine fatte e minuti. È da qui che il piano capisce a che punto sei.</dd>
+ <dt>Pausa</dt><dd>Un giorno senza studio: le pagine passano agli altri giorni.</dd></dl>
+ <div class="row"><button type="button" class="pri" id="glc">Ho capito</button></div>`;$('#ov').classList.add('on');$('#glc').onclick=closeDlg}
+const LBL={studio:'prima lettura',ripasso:'ripasso',rapido:'ripasso veloce',simulazione:'domande d\'esame',richiamo:'ripasso breve'};
 
 /* ---------- ripasso a intervalli per capitolo ----------
    ogni capitolo letto torna come «ripasso breve» dopo 1, 3, 7, 14, 30 giorni;
@@ -581,8 +595,19 @@ function regen(from=today()){
  let r=buildPlan(from,1,skipT,plus);for(let b=1.12;r.short&&r.lvl<NOLIM&&b<4;b*=1.12)r=buildPlan(from,b,skipT,plus);
  const days=r.days;
  if(doneT.length){const td=days.find(d=>d.date===t);if(td)td.tasks=[...doneT,...td.tasks];else days.unshift({date:t,tasks:doneT})}
- S.plan.plan={v:9,genOn:t,days:[...keep,...days],warns:r.warns};save('plan');
+ S.plan.plan={v:9,genOn:t,days:[...keep,...days],warns:r.warns,why:planWhy(old,t)};save('plan');
 }
+/* la prima volta che il piano si rifà in un giorno nuovo: cosa prevedeva per oggi e cosa era previsto/fatto dall'ultima apertura */
+function planWhy(old,t){if(old?.why?.date===t)return old.why;if(!old?.days||!old.genOn||old.genOn>=t)return null;
+ const td=old.days.find(d=>d.date===t),was={},pl={},dn={};
+ for(const k of mainT(td?.tasks||[]))if(k.type==='studio')was[k.examId]=(was[k.examId]||0)+k.to-k.from+1;
+ for(const d of old.days)if(d.date>=old.genOn&&d.date<t)for(const k of mainT(d.tasks))if(k.type==='studio')pl[k.examId]=(pl[k.examId]||0)+k.to-k.from+1;
+ for(const l of S.logs.logs)if(l.type==='studio'&&l.date>=old.genOn&&l.date<t){const e=fileById(l.fileId)?.examId;if(e)dn[e]=(dn[e]||0)+(+l.pages||0)}
+ return{date:t,since:old.genOn,had:!!td,was,pl,dn}}
+function whyLine(eid,now){const W=S.plan.plan?.why,t=today();if(!W||W.date!==t||!W.had)return'';const was=W.was[eid]||0,d=now-was;if(Math.abs(d)<2)return'';
+ const pl=W.pl[eid]||0,dn=W.dn[eid]||0,one=diffD(W.since,t)===1,when=one?'ieri':`dal ${fmtD(W.since,{day:'numeric',month:'short'})} a ieri`;
+ const why=d>0&&dn<pl?`perché ${when} ne hai fatte ${dn} su ${pl}`:d<0&&dn>pl?`perché ${when} ne hai fatte ${dn}, più delle ${pl} previste`:'perché il piano ha ridistribuito le pagine che restano fino all\'esame';
+ return `<p class="why">↕ ${one?'Rispetto a ieri':'Rispetto all\'ultima volta'}: ${now?`${d>0?'+':'−'}${Math.abs(d)} ${Math.abs(d)===1?'pagina':'pagine'} di prima lettura`:`oggi niente prima lettura (ne erano previste ${was})`}, ${why}.</p>`}
 /* dopo aver registrato o tolto una sessione: se riguarda un giorno passato va rifatto anche oggi */
 const replanAfter=date=>regen(date<today()?today():addD(today(),1));
 
@@ -616,7 +641,7 @@ const memTexts=()=>(S.core.memory||[]).map(m=>m.text);
 function remember(text,src='tu'){text=String(text||'').trim().slice(0,220);if(text.length<3)return false;
  const k=text.toLowerCase();if((S.core.memory||[]).some(m=>m.text.toLowerCase()===k))return false;
  S.core.memory.push({id:uid(),text,src,at:today()});if(S.core.memory.length>40)S.core.memory.splice(0,S.core.memory.length-40);return true}
-const PHN={studio:'prima lettura',ripasso:'ripasso completo',rapido:'2° giro rapido'};
+const PHN={studio:'prima lettura',ripasso:'ripasso completo',rapido:'ripasso veloce'};
 const holdWhat={studio:'niente pagine nuove',ripasso:'niente ripasso'};
 const ruleText=r=>{const e=examById(r.examId);return r.kind==='hold'?`${e?.name||'?'}: ${holdWhat[r.phase]||'in pausa'} ${r.wd!=null?'ogni '+['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][r.wd]:r.from===r.to?'il '+fmtD(r.from):r.from<=today()?'fino al '+fmtD(r.to):'dal '+fmtD(r.from)+' al '+fmtD(r.to)}`:r.kind==='deadline'?`${e?.name||'?'}: ${PHN[r.phase]||'prima lettura'} entro ${fmtD(r.by)}`:`${e?.name||'?'}: priorità ${r.value>1.15?'alta':r.value<.85?'bassa':'normale'}`};
 const isD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(pd(v));
@@ -744,7 +769,7 @@ function parseLocal(q){
    if(ds.length>=2&&/\b(dal|da|fino|al|tra)\b/.test(p))add({type:'pause',from:ds[0],to:ds[ds.length-1]});
    else if(ds.length)for(const d of ds)add({type:'pause',from:d,to:d});
    else for(const w of wds)add({type:'hours',weekday:w,hours:0})}
-  else if(exA.length&&ds.length){const ph=/\b(2|secondo|seconda)\s*°?\s*giro|\bgiro rapido|\brapid/.test(p)?'rapido':/\bripass/.test(p)?'ripasso':'studio';
+  else if(exA.length&&ds.length){const ph=/\b(2|secondo|seconda)\s*°?\s*giro|\bgiro rapido|\brapid|\bripass\w*\s+velo/.test(p)?'rapido':/\bripass/.test(p)?'ripasso':'studio';
    const by=ds[ds.length-1];for(const e of exA)add({type:'deadline',examId:e.id,phase:ph,by})}
   else if(exA.length&&RX.prioUp.test(p)){for(const e of exA)add({type:'priority',examId:e.id,value:1.6})}
   else if(exA.length&&RX.prioDown.test(p)){for(const e of exA)add({type:'priority',examId:e.id,value:.7})}
@@ -815,7 +840,7 @@ function aiStrategy(){
   const rp=realPph(e.id);const speed=rp?clamp(rp/(+e.pph||base),.6,1.4):1;
   const stEnd=tasks.filter(k=>k.type==='studio').map(k=>k.date).pop();const cur=tasks.find(k=>k.type!=='richiamo');
   const hard=fs.some(f=>(f.diff||2)===3),studyPD=days?Math.round(tasks.filter(k=>k.type==='studio').reduce((a,k)=>a+k.to-k.from+1,0)/Math.max(1,new Set(tasks.filter(k=>k.type==='studio').map(k=>k.date)).size)):0;
-  const focus=!cur?'Niente in programma':cur.type==='simulazione'?'Domande d\'esame':stEnd?`Prima lettura fino al ${fmtD(stEnd,{day:'numeric',month:'short'})}`:cur.type==='ripasso'?'Ripasso completo':'2° giro rapido';
+  const focus=!cur?'Niente in programma':cur.type==='simulazione'?'Domande d\'esame':stEnd?`Prima lettura fino al ${fmtD(stEnd,{day:'numeric',month:'short'})}`:cur.type==='ripasso'?'Ripasso completo':'Ripasso veloce';
   const behind=(P?.days||[]).filter(d=>d.date<t).reduce((a,d)=>a+d.tasks.filter(k=>k.examId===e.id&&k.type==='studio'&&!k.done).reduce((x,k)=>x+k.to-k.from+1,0),0);
   let tip;
   if(es.days<=7)tip='Ultimi giorni: domande d\'esame a voce e punti deboli.';
@@ -823,7 +848,7 @@ function aiStrategy(){
   else if(rp&&speed<.85)tip=`Vai più piano del previsto (${r1(rp)} pag/h): il piano ora ne tiene conto.`;
   else if(studyPD>25)tip=`Carico alto (${studyPD} pag/giorno): dividilo in due sessioni con pausa.`;
   else if(hard)tip='Materia densa: chiudi ogni capitolo con uno schema a memoria.';
-  else tip='In linea col piano: mantieni il ritmo e spunta ogni blocco.';
+  else tip='In linea col piano: mantieni il ritmo e spunta ogni compito.';
   return{examId:e.id,speed:r1(speed),priority:1,load:days?work/days:0,work,days,focus,tip,examDays:es.days}});
  const mx=Math.max(...rows.map(r=>r.work/Math.max(1,r.examDays)),1);
  rows.forEach(r=>r.urg=r.work/Math.max(1,r.examDays)/mx>.75?1.6:r.work/Math.max(1,r.examDays)/mx<.35?.7:1);
@@ -945,6 +970,12 @@ function parsePages(v){v=String(v||'').trim().toLowerCase().replace(/^(da|dalla|
  let m=/^(\d{1,5})\s*(?:-|–|—|\/|a|alla|fino a)\s*(\d{1,5})$/.exec(v);if(m){const a=+m[1],b=+m[2];return b>=a?{pages:b-a+1,from:a,to:b}:null}
  m=/^(\d{1,5})$/.exec(v);return m?{pages:+m[1]}:null}
 
+/* avviso con un pulsante (per «Annulla»): resta 8 secondi */
+function toastAct(m,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button type="button">${esc(label)}</button>`;t.classList.add('on','act');clearTimeout(toast.t);
+ t.querySelector('button').onclick=()=>{clearTimeout(toast.t);t.classList.remove('on','act');fn()};toast.t=setTimeout(()=>t.classList.remove('on','act'),8000)}
+/* elimina subito, ma con «Annulla»: rimette tutti i dati com'erano un attimo prima */
+function withUndo(msg,fn){const snap=JSON.stringify({core:S.core,plan:S.plan,logs:S.logs});fn();
+ toastAct(msg,'Annulla',()=>{const d=JSON.parse(snap);S.core=d.core;S.plan=d.plan;S.logs=d.logs;lsSave();render();toast('Ripristinato')})}
 /* ---------- copie automatiche: una al giorno (le ultime 7) e una prima di importare o ripristinare, solo su questo dispositivo ---------- */
 let cpP=null;
 const cpDb=()=>cpP||(cpP=new Promise((ok,ko)=>{if(!globalThis.indexedDB)return ko(new Error('no idb'));const r=indexedDB.open('quaderno-copie',1);r.onupgradeneeded=()=>r.result.createObjectStore('copie');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
@@ -1054,6 +1085,25 @@ function nowBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&
  const what=k.type==='simulazione'?'domande d\'esame su tutto il programma':`${LBL[k.type]} · ${esc(f?.name||'')} · pagine ${k.from}–${k.to}`;
  return `<div class="now"><span class="nowl">${going?'In corso':'Ora'}</span><div class="nowt"><b>${esc(e?.name||'')}</b><span>${what} · ${fmtMin(k.min)}</span></div>
  ${going?`<span class="nowc" data-tmr>00:00</span><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button>`:`<button type="button" class="nowb" data-nowgo="${esc(k.id)}">Inizia</button>`}</div>`}
+/* giornate oltre le 6 ore nelle prossime due settimane, con le soluzioni possibili */
+const HEAVY=360;
+function heavyBox(){const P=S.plan.plan,t=today(),end=addD(t,14),st=S.core.settings;
+ const H=(P?.days||[]).filter(d=>d.date>=t&&d.date<=end).map(d=>({d:d.date,m:mainT(d.tasks).reduce((a,k)=>a+k.min,0)})).filter(x=>x.m>HEAVY).slice(0,3);if(!H.length)return'';
+ return `<div class="pan heavy"><h3>Giornate pesanti</h3><p class="sm mut">Oltre le 6 ore di studio si rende meno. Puoi mettere un limite a quel giorno: le pagine in più passano agli altri giorni prima dell'esame.</p>
+ ${H.map(x=>{const pz=(st.pause||[]).filter(p=>p>=t&&p<x.d&&diffD(p,x.d)<=7).pop();
+  return `<div class="hv"><div><b>${esc(fmtD(x.d,{weekday:'long',day:'numeric',month:'short'}))}</b> <span class="sm">· ${fmtMin(x.m)}</span></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="sm" data-lim="${x.d}">Massimo 5 ore</button>${pz?`<button type="button" class="sm ghost" data-unpause="${pz}">Togli la pausa di ${esc(fmtD(pz,{weekday:'short',day:'numeric'}))}</button>`:''}</div></div>`}).join('')}</div>`}
+/* a che punto è la prima lettura di ogni esame, rispetto al piano */
+function examProg(e){const P=S.plan.plan,t=today(),fs=filesOf(e.id),dbf=doneByFile();const tot=fs.reduce((a,f)=>a+f.pages,0),done=fs.reduce((a,f)=>a+(dbf[f.id]||0),0);
+ const first=P?.days?.[0]?.date||t,ids=new Set(fs.map(f=>f.id));let plan=0,did=0;
+ for(const d of P?.days||[])if(d.date<t)for(const k of mainT(d.tasks))if(k.type==='studio'&&k.examId===e.id)plan+=k.to-k.from+1;
+ for(const l of S.logs.logs)if(l.type==='studio'&&ids.has(l.fileId)&&l.date>=first&&l.date<t)did+= +l.pages||0;
+ const risk=(P?.warns||[]).some(w=>w.startsWith(e.name+':')),dl=did-plan;
+ const st=!tot?['','nessun materiale']:done>=tot?['ok','prima lettura finita']:risk?['no','a rischio: guarda in Piano']:dl<=-5?['no',`indietro di ${-dl} pagine`]:dl>=5?['ok',`avanti di ${dl} pagine`]:['ok','in linea'];
+ return{tot,done,st}}
+function progBox(){const ex=upcoming().filter(e=>e.date>today());if(!ex.length)return'';
+ return `<div class="pan"><h3>A che punto sei</h3>${ex.map(e=>{const p=examProg(e),pc=p.tot?Math.round(p.done/p.tot*100):0,n=diffD(today(),e.date);
+  return `<div class="prg"><div class="row" style="gap:6px">${exDot(e)}<b>${esc(e.name)}</b><span class="sp"></span><span class="pill ${p.st[0]}">${esc(p.st[1])}</span></div>
+  <div class="pbar"><i style="width:${pc}%;background:${esc(e.color||'var(--brand)')}"></i></div><p class="sm mut">${p.done} di ${p.tot} pagine lette · ${n} ${n===1?'giorno':'giorni'} all'esame</p></div>`}).join('')}</div>`}
 function vOggi(){
  const P=S.plan.plan,t=today(),s=stats();
  if(!S.core.exams.length)return `<div class="hero empty"><h1>Inizia aggiungendo un esame</h1><p>In Piano aggiungi ogni esame con la sua data e i materiali da cui studi.<br>Il calendario con le pagine al giorno per ogni materia si crea da solo.</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn hlb" href="#piano">Aggiungi il primo esame</a><button type="button" data-demo>Prova con un esempio</button><button type="button" data-guide>Guida in 1 minuto</button></p></div>`;
@@ -1063,23 +1113,26 @@ function vOggi(){
  const next=P?.days.find(d=>d.date>t);const up=upcoming();
  const tm=S.core.timer;const tips=S.core.strategy?.exams||[];
  const prog=tasks.length?nDone/tasks.length:0;
- const msg=!tasks.length?'':nDone===tasks.length?'Giornata completata. Ottimo lavoro!':nDone?`Ancora ${tasks.length-nDone} ${tasks.length-nDone>1?'blocchi':'blocco'} e hai finito.`:s.streak?`Sei a ${s.streak} ${s.streak>1?'giorni':'giorno'} di fila: non spezzare la serie.`:'Spunta ogni blocco quando lo finisci.';
+ const msg=!tasks.length?'':nDone===tasks.length?'Giornata completata. Ottimo lavoro!':nDone?`Ancora ${tasks.length-nDone} ${tasks.length-nDone>1?'compiti':'compito'} e hai finito.`:s.streak?`Sei a ${s.streak} ${s.streak>1?'giorni':'giorno'} di fila: non spezzare la serie.`:'Spunta ogni compito quando lo finisci.';
  const week=[...Array(7)].map((_,i)=>addD(t,i-6));
  const isP=(S.core.settings.pause||[]).includes(t);
  return `<section class="hero">
  <div class="hl1"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
- ${tasks.length?`<div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 6px"><span class="big"><span class="mark">${studyP||tasks.length}</span></span><div><h2>${studyP?'pagine nuove oggi':tasks.length>1?'blocchi di ripasso oggi':'blocco di ripasso oggi'}</h2><p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div></div><p class="hmsg">${esc(msg)}</p>${nowBox(tasks,tm)}`
+ ${tasks.length?`<div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 6px"><span class="big"><span class="mark">${studyP||tasks.length}</span></span><div><h2>${studyP?'pagine nuove oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</h2><p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div></div><p class="hmsg">${esc(msg)}</p>${nowBox(tasks,tm)}`
  :`<h1 style="margin:10px 0 8px">${isP?'Oggi è giorno di pausa':'Oggi niente in programma'}</h1><p class="hsub">${next?`Prossimo giorno di studio: ${esc(fmtD(next.date,{weekday:'long',day:'numeric',month:'long'}))}.`:up.length?'Aggiungi i materiali agli esami in Piano per riempire il calendario.':'Nessun esame in arrivo.'}</p>`}
  <div class="row" style="margin-top:14px;gap:8px">${up.map(e=>{const n=diffD(t,e.date);return `<span class="cd2" style="--c:${esc(e.color)}"><b>${n}</b><span>${n===1?'giorno':'giorni'} a<br>${esc(e.name)}</span></span>`}).join('')}</div></div>
- ${tasks.length?`<div class="hl2">${ring(prog)}<p class="hsub" style="text-align:center">${nDone} di ${tasks.length} blocchi</p></div>`:''}
+ ${tasks.length?`<div class="hl2">${ring(prog)}<p class="hsub" style="text-align:center">${nDone} di ${tasks.length} compiti</p></div>`:''}
  </section>
  <div class="grid" style="margin-top:18px">
- <section class="pan c7">${tasks.length?`<h2 style="margin-bottom:6px">I compiti di oggi</h2>
- ${groupByExam(tasks).map(([eid,ts])=>{const e=examById(eid);const tip=tips.find(x=>x.examId===eid)?.tip;return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'Esame')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${tip?`<p class="sm mut">💡 ${esc(words(tip,18))}</p>`:''}${ts.map(k=>taskLine(k,true)).join('')}`}).join('')}`
+ <section class="pan c7">${tasks.length?`<div class="row" style="margin-bottom:6px"><h2>I compiti di oggi</h2><span class="sp"></span><button type="button" class="ghost sm" data-gloss>Cosa vogliono dire le parole?</button></div>
+ ${groupByExam(tasks).map(([eid,ts])=>{const e=examById(eid);const tip=tips.find(x=>x.examId===eid)?.tip;return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'Esame')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${whyLine(eid,studyPages(ts))}${tip?`<p class="sm mut">💡 ${esc(words(tip,18))}</p>`:''}${ts.map(k=>taskLine(k,true)).join('')}`}).join('')}
+ ${Object.keys(P?.why?.date===t?P.why.was:{}).filter(eid=>examById(eid)&&!tasks.some(k=>k.examId===eid)).map(eid=>`<div class="subj" style="--c:${esc(examById(eid).color||'#888')}">${exDot(examById(eid))}${esc(examById(eid).name)}</div>${whyLine(eid,0)}`).join('')}`
  :`<h2>Niente da spuntare oggi</h2><p class="mut">Guarda il <a href="#calendario">Calendario</a> per i prossimi giorni.</p>`}
  </section>
  <aside class="c5 stack">
+ ${heavyBox()}
  ${rv.length?`<div class="pan" style="padding:6px">${optBox(rv)}</div>`:''}
+ ${progBox()}
  <div class="pan streak"><div class="row">${FLAME}<div><b class="sn">${s.streak}</b> <span>${s.streak===1?'giorno':'giorni'} di fila</span></div><span class="sp"></span><span class="pill ${s.delta>=0?'ok':'no'}">${s.delta>=0?'+':''}${s.delta} pag. sul piano</span></div>
  <div class="wk7">${week.map(d=>`<div class="${s.byDay[d]?'on':''} ${d===t?'td':''}"><i></i><span>${WD[wdi(d)].slice(0,1)}</span></div>`).join('')}</div></div>
  <div class="pan"><h3>Sessione</h3><div class="timer" id="tmr" data-tmr>${tm?'00:00':'Pronto'}</div><p class="sm mut">${tm?'Cronometro avviato: fermalo quando finisci.':'Avvia il cronometro mentre studi, o registra a mano.'}</p>
@@ -1206,7 +1259,8 @@ function openFlash(cards,title){const Q=qOrder(cards).sort((a,b)=>(cardDue(b)-ca
   d.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>rate(+b.dataset.fr));
   const fe=$('#fce');if(fe)fe.onclick=()=>{edit=true;draw()};
   if(edit){$('#fcn').onclick=()=>{edit=false;draw()};$('#fcs').onclick=()=>{const a=$('#fcq').value.trim();if(a.length>=3)q.q=a.slice(0,240);q.a=$('#fca').value.trim().slice(0,1200);save('core');edit=false;draw()};
-   $('#fcd').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='Conferma';return}S.core.questions=S.core.questions.filter(x=>x!==q);save('core');Q.splice(i,1);edit=false;flip=false;draw()}}};
+   $('#fcd').onclick=()=>{const at=S.core.questions.indexOf(q);S.core.questions=S.core.questions.filter(x=>x!==q);save('core');Q.splice(i,1);edit=false;flip=false;draw();
+    toastAct('Carta eliminata','Annulla',()=>{if(!S.core.questions.includes(q)){S.core.questions.splice(Math.max(0,at),0,q);save('core')}Q.splice(i,0,q);flip=false;if($('#dlg .fc'))draw();else render();toast('Carta rimessa')})}}};
  const rate=r=>{const q=Q[i];rateCard(q,r);st[r]++;save('core');if(r===0&&!again.has(q)){again.add(q);Q.splice(Math.min(Q.length,i+4),0,q)}i++;flip=false;draw()};
  $('#ov').classList.add('on');draw();
  const key=e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .fc')){document.removeEventListener('keydown',key);return}if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
@@ -1232,10 +1286,10 @@ function vFlash(){const t=today(),ex=upcoming().filter(e=>filesOf(e.id).length);
 const chOpen=new Set();
 function chSection(f,ri){const cs=chapters(f),r=ri[f.id];if(!cs.length)return'';const rows=cs.map(c=>({c,...chState(c,r)}));
  const nq=(S.core.questions||[]).filter(q=>q.fileId===f.id).length,weak=rows.filter(x=>x.st==='debole'||x.unc).length;
- return `<details class="chd" data-chd="${esc(f.id)}" ${chOpen.has(f.id)?'open':''} style="grid-column:1/-1"><summary class="sm">Capitoli e domande · ${cs.length} ${cs.toc?'capitoli':'blocchi'}${nq?` · ${nq} ${nq>1?'domande':'domanda'}`:''}${weak?` · <span class="unc">${weak} da rinforzare</span>`:''}</summary>
+ return `<details class="chd" data-chd="${esc(f.id)}" ${chOpen.has(f.id)?'open':''} style="grid-column:1/-1"><summary class="sm">Capitoli e domande · ${cs.length} ${cs.toc?'capitoli':'parti'}${nq?` · ${nq} ${nq>1?'domande':'domanda'}`:''}${weak?` · <span class="unc">${weak} da rinforzare</span>`:''}</summary>
  <div class="chs">${rows.map(({c,st,lab,due,unc})=>{const n=qsOf(c.k).length;return `<div class="chr"><span class="cht" title="${esc(c.t)}">${esc(c.t)}</span><span class="sm mut">p. ${c.a}–${c.b}</span><span class="str s-${st}">${lab}</span>
   <div class="chb">${due?`<span class="sm mut">ripasso breve ${tra(diffD(today(),due))}</span>`:''}${unc?'<span class="unc">non chiaro</span>':''}<span class="sp"></span>${st!=='new'||unc?`<button class="ghost sm" data-unc="${esc(c.k)}">${unc?'Togli «non chiaro»':'Non chiaro'}</button>`:''}<button class="ghost sm" data-qs="${esc(f.id)}|${esc(c.k)}">${n?`${n} ${n>1?'domande':'domanda'}`:'+ Domande'}</button></div></div>`}).join('')}</div>
- <p class="sm mut" style="margin:8px 0 0">${cs.toc?'Capitoli presi dall\'indice del PDF.':'Senza indice il materiale è diviso in blocchi da 20 pagine.'} Ogni capitolo letto torna come ripasso breve: prima se lo ricordavi poco, più tardi se lo ricordavi bene.</p></details>`}
+ <p class="sm mut" style="margin:8px 0 0">${cs.toc?'Capitoli presi dall\'indice del PDF.':'Senza indice il materiale è diviso in parti da 20 pagine.'} Ogni capitolo letto torna come ripasso breve: prima se lo ricordavi poco, più tardi se lo ricordavi bene.</p></details>`}
 
 /* allenamento sulle domande: una alla volta, prima quelle sbagliate e quelle mai provate */
 const cardDue=q=>!q.due||q.due<=today();
@@ -1303,8 +1357,8 @@ function openQuestions(fid,k){const f=fileById(fid),c=f?chapters(f).find(x=>x.k=
  <div class="row">${L.length?'<button type="button" class="hl" id="qtr">Allenati su questo capitolo</button>':''}${f.local?'<button type="button" id="qgen">Crea dal PDF</button>':''}<button type="button" class="ghost" id="qcl">Chiudi</button></div>`;
  $('#ov').classList.add('on');$('#qadd [name=q]').focus();
  $('#qadd').onsubmit=ev=>{ev.preventDefault();if(qAdd(ev.target,fid,k)){render();openQuestions(fid,k);toast('Domanda aggiunta')}};
- $('#dlg').querySelectorAll('[data-delq]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma';return}
-  S.core.questions=S.core.questions.filter(q=>q.id!==b.dataset.delq);save('core');render();openQuestions(fid,k)});
+ $('#dlg').querySelectorAll('[data-delq]').forEach(b=>b.onclick=()=>{const at=S.core.questions.findIndex(q=>q.id===b.dataset.delq);if(at<0)return;const [q]=S.core.questions.splice(at,1);save('core');render();openQuestions(fid,k);
+  toastAct('Domanda eliminata','Annulla',()=>{if(!S.core.questions.includes(q)){S.core.questions.splice(at,0,q);save('core')}render();if($('#ov').classList.contains('on')&&$('#dlg [data-delq]'))openQuestions(fid,k);toast('Domanda rimessa')})});
  $('#qcl').onclick=closeDlg;const tr=$('#qtr');if(tr)tr.onclick=()=>openFlash(qsOf(k),c.t);const qg=$('#qgen');if(qg)qg.onclick=()=>openGen(fid,k)}
 
 function vPiano(){
@@ -1362,7 +1416,7 @@ function vPiano(){
  <p class="sm mut">Con meno materie al giorno fai più pagine di ciascuna e le alterni nei giorni, dando precedenza all'esame più vicino o più indietro.</p>
  <h3 style="font-size:19px;margin:16px 0 6px">Velocità dei ripassi</h3>
  <div class="fg"><label class="f"><span>Ripasso completo</span><select name="revSpeed" form="hf">${[1.5,2,2.5,3,4].map(v=>`<option value="${v}" ${(+st.revSpeed||2)===v?'selected':''}>${String(v).replace('.',',')}× · ≈ ${Math.round(effPph()*v)} pag./ora</option>`).join('')}</select></label>
- <label class="f"><span>2° giro rapido</span><select name="fastSpeed" form="hf">${[[0,'Non farlo'],[3],[4],[5],[6],[8]].map(([v,l])=>`<option value="${v}" ${(+(st.fastSpeed??5))===v?'selected':''}>${l||`${v}× · ≈ ${Math.round(effPph()*v)} pag./ora`}</option>`).join('')}</select></label></div>
+ <label class="f"><span>Ripasso veloce</span><select name="fastSpeed" form="hf">${[[0,'Non farlo'],[3],[4],[5],[6],[8]].map(([v,l])=>`<option value="${v}" ${(+(st.fastSpeed??5))===v?'selected':''}>${l||`${v}× · ≈ ${Math.round(effPph()*v)} pag./ora`}</option>`).join('')}</select></label></div>
  <p class="sm mut">Quante volte più veloce della prima lettura. Se i ripassi ti richiedono più tempo, scegli un numero più basso.</p>
  <label class="f" style="margin-top:10px"><span>Ripassi brevi per capitolo</span><select name="srs" form="hf">${[[0,'Non farli'],[2,'Fino a 2 al giorno'],[3,'Fino a 3 al giorno'],[4,'Fino a 4 al giorno'],[6,'Fino a 6 al giorno']].map(([v,l])=>`<option value="${v}" ${(st.srsOn===false?0:+st.srsMax||4)===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <p class="sm mut">Ogni capitolo letto torna per 10–15 minuti dopo 1, 3, 7, 14 e 30 giorni. Vicino all'esame tornano solo quelli deboli.</p>
@@ -1383,7 +1437,7 @@ function askHelp(){const a=upcoming(),n1=a[0]?.name||'Fisiologia',n2=a[1]?.name|
  const G=[
   ['Mettere in pausa una materia',[`Non voglio studiare ${n2} fino al 20 dicembre`,`Niente ${n2} per una settimana`,`${n2} in pausa dal 10 al 15 gennaio`,`Questa settimana lascio stare ${n2}`,`Non ripassare ${n1} fino a Natale`,`Domani niente ${n2}`,`Il sabato niente ${n2}`]],
   ['Riprendere una materia',[`Riprendo ${n2}`,`Riprendo ${n2} dal 20`,`Togli la pausa di ${n2}`]],
-  ['Scadenze (data esatta di fine)',[`Voglio finire ${n1} entro il 23 dicembre`,`Ripasso di ${n1} entro il 10 gennaio`,`2° giro rapido di ${n1} entro il 15 gennaio`,`Togli gli obiettivi di ${n1}`]],
+  ['Scadenze (data esatta di fine)',[`Voglio finire ${n1} entro il 23 dicembre`,`Ripasso di ${n1} entro il 10 gennaio`,`Ripasso veloce di ${n1} entro il 15 gennaio`,`Togli gli obiettivi di ${n1}`]],
   ['Quando iniziare una materia',[`Inizia ${n2} dal 30 gennaio`,`Comincia ${n2} da subito`]],
   ['Giorni senza studio (tutte le materie)',['Dal 24 al 26 dicembre sono via','Il 31 non studio','Togli la pausa del 24']],
   ['Ore di studio',['Il sabato massimo 2 ore','Domani posso solo 3 ore','Togli i limiti di ore']],
@@ -1411,7 +1465,7 @@ function vCal(){
  const examBy={};for(const e of S.core.exams)(examBy[e.date]=examBy[e.date]||[]).push(e);
  const pz=new Set(S.core.settings.pause||[]);
  const dlBy={};for(const r of S.core.rules||[])if(r.kind==='deadline')(dlBy[r.by]=dlBy[r.by]||[]).push(r);
- /* pagine previste e pagine registrate in un giorno (prima lettura, ripasso, giro rapido) */
+ /* pagine previste e pagine registrate in un giorno (prima lettura, ripasso, ripasso veloce) */
  const dayPages=d=>{const pl=planBy[d];const need=pl?pl.tasks.filter(k=>k.type!=='simulazione'&&k.type!=='richiamo').reduce((a,k)=>a+k.to-k.from+1,0):0;
   const got=S.logs.logs.filter(l=>l.date===d&&l.type!=='simulazione'&&l.type!=='richiamo').reduce((a,l)=>a+(+l.pages||0),0);return{need,got}};
  /* «fatto» solo se le pagine registrate arrivano a quelle previste: spuntare non basta */
@@ -1436,6 +1490,7 @@ function vCal(){
  <div class="row"><button class="sm" data-dd="-1" aria-label="Giorno precedente">←</button><h2 style="margin:0 6px;text-transform:capitalize">${esc(fmtD(d,{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="sm" data-dd="1" aria-label="Giorno successivo">→</button>${d===t?'<span class="pill">oggi</span>':''}${badge}<span class="sp"></span>
  <span class="sm mut">${pl?`${pp?pp+' pagine nuove · ':''}${fmtMin(mins)}`:pz.has(d)?'giorno di pausa':availMin(d)?'libero':'nessuna ora disponibile'}</span></div>
  ${exs.map(e=>`<p class="exday" style="background:${esc(e.color)}">Esame di ${esc(e.name)}</p>`).join('')}
+ ${d>=t&&mins>HEAVY?`<div class="hvc"><span>Giornata pesante: ${fmtMin(mins)} di studio. Oltre le 6 ore si rende meno.</span><button type="button" class="sm" data-lim="${d}">Massimo 5 ore</button></div>`:''}
  ${pl?`<div class="${rT.length?'dsplit':''}"><div>${mT.length?groupByExam(mT).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true,d)).join('')}`}).join(''):'<p class="mut" style="margin-top:10px">Niente di obbligatorio per questo giorno.</p>'}</div>${optBox(rT,d)}</div>`
   :`<p class="mut" style="margin-top:10px">${pz.has(d)?'Hai segnato questo giorno come pausa: niente studio.':'Niente in programma per questo giorno.'}</p>`}
  ${ls.length?`<details class="logs"><summary class="sm">Studiato: ${ls.length} ${ls.length>1?'sessioni':'sessione'} · ${fmtMin(ls.reduce((a,l)=>a+l.min,0))}</summary>${ls.map(l=>`<p class="sm" style="margin:6px 0"><span class="tag t-${esc(l.type)}">${esc(LBL[l.type]||l.type)}</span>${esc(fileById(l.fileId)?.name||'?')} · ${l.type==='richiamo'?`ricordavi: ${['poco','abbastanza','bene'][l.q]??'–'}`:l.from?`pagine ${l.from}–${l.to} (${l.pages})`:l.pages+' pag.'} · ${fmtMin(l.min)}${l.type==='richiamo'?'':` · concentrazione ${l.focus}/5 · comprensione ${l.comp}/5`}${l.note?' · '+esc(l.note):''} <button class="ghost sm" data-dellog="${esc(l.id)}">Elimina</button></p>`).join('')}</details>`:''}
@@ -1450,7 +1505,7 @@ function vCal(){
  <div class="leg2">
  <span><i class="ch ch-studio" style="--c:var(--brand)"></i>Prima lettura (studio da zero)</span>
  <span><i class="ch ch-ripasso" style="--c:var(--brand)"></i>Ripasso</span>
- <span><i class="ch ch-rapido" style="--c:var(--brand)"></i>2° giro rapido</span>
+ <span><i class="ch ch-rapido" style="--c:var(--brand)"></i>ripasso veloce</span>
  <span><i class="ch ch-simulazione" style="--c:var(--brand)"></i>Domande d'esame</span>
  <span><span class="tag t-richiamo" style="margin:0">ripasso breve</span>capitolo da rivedere</span>
  <span><span class="dlb" style="--c:var(--brand)">⚑</span>Tuo obiettivo</span>
@@ -1584,6 +1639,7 @@ function render(){
  try{$('#view').innerHTML=safWarn()+(isDemo()?`<div class="demob"><span>👀 <b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
  cumRO.disconnect();if(k==='andamento'){const c=$('#cum');if(c){cumRO.observe(c);drawCum()}}
  clearInterval(tInt);if(S.core.timer&&$('[data-tmr]')){const up=()=>{if(!S.core.timer)return;const s=Math.floor((Date.now()-S.core.timer.t)/1000);document.querySelectorAll('[data-tmr]').forEach(x=>x.textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`)};up();tInt=setInterval(up,1000)}
+ document.querySelectorAll('#view .tag').forEach(x=>{const k=[...x.classList].find(c=>c.startsWith('t-'))?.slice(2);if(GLOSS[k]&&!x.title)x.title=GLOSS[k]});
  bind(k)}
  catch(e){$('#view').innerHTML=`<div class="pan empty"><h2>Questa pagina non si è caricata</h2><p class="mut">I tuoi dati sono salvati. Prova un'altra pagina dal menu o ricarica l'app.</p></div>`;showErr(e?.message||e,e?.stack)}
 }
@@ -1621,8 +1677,9 @@ function bind(k){
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editEx=editEx===b.dataset.edit?null:b.dataset.edit;render()});
   v.querySelectorAll('[data-exf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const ex=examById(f.dataset.exf),fd=new FormData(f);
    ex.name=String(fd.get('name')).trim().slice(0,80)||ex.name;ex.date=fd.get('date')||ex.date;ex.pph=+fd.get('pph')||null;ex.start=fd.get('start')||null;ex.color=fd.get('color')||ex.color;editEx=null;changed();toast('Esame aggiornato')});
-  v.querySelectorAll('[data-delex]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma: elimina esame e materiali';return}
-   const id=b.dataset.delex;S.core.exams=S.core.exams.filter(e=>e.id!==id);S.core.files=S.core.files.filter(f=>f.examId!==id);setTimeout(pdfClean,500);editEx=null;changed()});
+  v.querySelectorAll('[data-delex]').forEach(b=>b.onclick=()=>{const id=b.dataset.delex,n=examById(id)?.name||'Esame';
+   /* i PDF restano finché non riapri l'app (pdfClean), così «Annulla» li ritrova */
+   withUndo(`${n} eliminato con i suoi materiali`,()=>{S.core.exams=S.core.exams.filter(e=>e.id!==id);S.core.files=S.core.files.filter(f=>f.examId!==id);editEx=null;changed()})});
   v.querySelectorAll('[data-up]').forEach(i=>i.onchange=()=>{addFiles([...i.files],i.dataset.up);i.value=''});
   v.querySelectorAll('[data-drop]').forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add('ov')};d.ondragleave=()=>d.classList.remove('ov');
    d.ondrop=e=>{e.preventDefault();d.classList.remove('ov');addFiles([...e.dataTransfer.files],d.dataset.drop)}});
@@ -1631,8 +1688,8 @@ function bind(k){
   v.querySelectorAll('[data-pre]').forEach(s=>s.onchange=()=>{const f=fileById(s.dataset.pre);f.pre=clamp(Math.round(+s.value||0),0,f.pages);changed();toast(f.pre?`${f.name}: si riparte da pagina ${Math.min(f.pages,f.pre+1)}`:'Aggiornato')});
   v.querySelectorAll('[data-diff]').forEach(s=>s.onchange=()=>{fileById(s.dataset.diff).diff=+s.value;changed()});
   v.querySelectorAll('[data-pg]').forEach(s=>s.onchange=()=>{fileById(s.dataset.pg).pages=Math.max(1,+s.value||1);changed()});
-  v.querySelectorAll('[data-delf]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma';return}
-   const fid=b.dataset.delf;S.core.files=S.core.files.filter(f=>f.id!==fid);pdfDel(fid).catch(()=>{});changed()});
+  v.querySelectorAll('[data-delf]').forEach(b=>b.onclick=()=>{const fid=b.dataset.delf;
+   withUndo(`«${fileById(fid)?.name||'Materiale'}» eliminato`,()=>{S.core.files=S.core.files.filter(f=>f.id!==fid);changed()})});
   v.querySelectorAll('[data-chd]').forEach(d=>d.ontoggle=()=>{d.open?chOpen.add(d.dataset.chd):chOpen.delete(d.dataset.chd)});
   v.querySelectorAll('[data-unc]').forEach(b=>b.onclick=()=>{const k=b.dataset.unc,all=S.core.srs=S.core.srs||{};all[k]={...(all[k]||{}),unclear:!all[k]?.unclear};
    if(all[k].unclear&&all[k].due&&all[k].due>addD(today(),1))all[k].due=addD(today(),1);changed();toast(all[k].unclear?'Segnato come non chiaro: tornerà più spesso':'Tolto «non chiaro»')});
@@ -1655,8 +1712,8 @@ function bind(k){
   v.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{calSel=addD(calSel,+b.dataset.dd);calM=calSel.slice(0,8)+'01';render()});
   v.querySelectorAll('[data-logday]').forEach(b=>b.onclick=()=>openLog({date:b.dataset.logday}));
   v.querySelectorAll('[data-pause]').forEach(b=>b.onclick=()=>{togglePause(b.dataset.pause);changed();toast((S.core.settings.pause||[]).includes(b.dataset.pause)?'Giorno segnato come pausa: pagine spostate':'Pausa tolta')});
-  v.querySelectorAll('[data-dellog]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma';return}
-   const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0){const l=S.logs.logs[i];if(l.taskId){undoReview(l.taskId);setTaskDone(l.taskId,false)}S.logs.logs.splice(i,1);save('logs');replanAfter(l.date);render()}});
+  v.querySelectorAll('[data-dellog]').forEach(b=>b.onclick=()=>{
+   const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0)withUndo('Sessione eliminata',()=>{const l=S.logs.logs[i];if(l.taskId){undoReview(l.taskId);setTaskDone(l.taskId,false)}S.logs.logs.splice(i,1);save('logs');replanAfter(l.date);render()})});
   if(calScroll){calScroll=false;const el=$('#daydet');if(el&&el.getBoundingClientRect().top>innerHeight*.6)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
  if(k==='flashcard'){
   v.querySelectorAll('[data-fco]').forEach(d=>d.ontoggle=()=>{const id=d.dataset.fco;if(d.open){fcOpen.add(id);fcShut.delete(id)}else{fcOpen.delete(id);fcShut.add(id)}});
@@ -1715,11 +1772,14 @@ function clearDemo(){const ex=new Set(S.core.exams.filter(e=>String(e.id).starts
  S.core.questions=(S.core.questions||[]).filter(q=>!fs.has(q.fileId));for(const k of Object.keys(S.core.srs||{}))if(fs.has(k.split(':')[0]))delete S.core.srs[k];
  if(!S.core.exams.length){S.core.settings.pause=[];S.core.settings.hoursOverride={};S.core.settings.hours=[null,null,null,null,null,null,null]}
  save('logs');changed();setTimeout(pdfClean,500);location.hash='#piano';toast('Esempio cancellato: ora aggiungi il tuo primo esame')}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[data-gp],[data-gx],[data-gend],[data-demo],[data-cleardemo]');if(!g)return;e.preventDefault();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[data-gp],[data-gx],[data-gend],[data-demo],[data-cleardemo],[data-gloss],[data-lim],[data-unpause]');if(!g)return;e.preventDefault();
  if(g.dataset.guide!=null)openGuide(0);else if(g.dataset.gp!=null)openGuide(+g.dataset.gp);else if(g.dataset.gx!=null)closeDlg();
  else if(g.dataset.gend!=null){closeDlg();if(!S.core.exams.length)location.hash='#piano'}
  else if(g.dataset.demo!=null)loadDemo();
- else if(g.dataset.cleardemo!=null){if(g.dataset.c!=='1'){g.dataset.c='1';g.textContent='Conferma: cancella l\'esempio';return}clearDemo()}});
+ else if(g.dataset.cleardemo!=null)withUndo('Esempio cancellato',clearDemo);
+ else if(g.dataset.gloss!=null)openGloss();
+ else if(g.dataset.lim!=null){S.core.settings.hoursOverride=S.core.settings.hoursOverride||{};const d=g.dataset.lim;withUndo(`${fmtD(d,{weekday:'long',day:'numeric'})}: massimo 5 ore, il resto passa agli altri giorni`,()=>{S.core.settings.hoursOverride[d]=5;changed()})}
+ else if(g.dataset.unpause!=null){const d=g.dataset.unpause;withUndo(`Tolta la pausa di ${fmtD(d,{weekday:'long',day:'numeric'})}`,()=>{S.core.settings.pause=(S.core.settings.pause||[]).filter(x=>x!==d);changed()})}});
 document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .guide'))return;const on=[...document.querySelectorAll('.gdots i')].findIndex(x=>x.classList.contains('on'));
  if(e.key==='ArrowRight'&&on<GUIDE.length-1)openGuide(on+1);if(e.key==='ArrowLeft'&&on>0)openGuide(on-1)});
 

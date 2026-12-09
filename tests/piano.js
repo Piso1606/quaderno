@@ -12,7 +12,7 @@ function run(argv) {
   const html = $.NSString.stringWithContentsOfFileEncodingError(path, 4, null).js;
   if (!html) return 'Non trovo index.html: avvia la prova dalla cartella del progetto';
   const a = html.lastIndexOf('<script>\n{'), b = html.lastIndexOf('}\n</script>');
-  const code = html.slice(a + 8, b) + 'globalThis.__api={S,today,addD,diffD,wdi,regen,buildPlan,chapters,readInfo,readOn,doneByFile,parseLocal,applyActions,rateChapter,loadDemo,clearDemo,isDemo,migrate,mainT,optT,availMin,COLS,NOLIM,makeCards};\n}';
+  const code = html.slice(a + 8, b) + 'globalThis.__api={S,today,addD,diffD,wdi,regen,buildPlan,chapters,readInfo,readOn,doneByFile,parseLocal,applyActions,rateChapter,loadDemo,clearDemo,isDemo,migrate,mainT,optT,availMin,COLS,NOLIM,makeCards,whyLine,examProg,withUndo};\n}';
 
   /* ---------- ambiente finto: una pagina che accetta tutto e non fa niente ---------- */
   const dummy = () => {
@@ -240,6 +240,36 @@ function run(argv) {
   S.core.settings.maxSubj = 1;
   try { api.regen(); invariants('12 casi limite'); } catch (e) { ok(false, '12: il piano si rompe con esami oggi, domani o passati: ' + e); }
   ok(S.plan.plan.days.every(d => d.date < T || new Set(api.mainT(d.tasks).filter(k => k.type !== 'simulazione').map(k => k.examId)).size <= 1), '12: «una materia al giorno» non rispettato');
+
+  /* ---------- 13. «Rispetto a ieri» e «A che punto sei» ---------- */
+  reset();
+  S.core.exams = [ex('F', 'Fisiologia', 30)]; S.core.files = [file('f1', 'F', 300, 0)];
+  api.regen();
+  {
+    /* faccio finta che il piano sia di ieri: ieri 20 pagine previste, fatte solo 5 */
+    const Y = addD(T, -1), P = S.plan.plan;
+    P.genOn = Y; P.days.unshift({ date: Y, tasks: [{ id: 'y1', type: 'studio', examId: 'F', fileId: 'f1', from: 1, to: 20, min: 150 }] });
+    const td = P.days.find(d => d.date === T); for (const k of td.tasks) if (k.type === 'studio') { k.from += 20; k.to += 20; }
+    S.logs.logs.push({ id: 'l', date: Y, type: 'studio', fileId: 'f1', pages: 5, from: 1, to: 5, min: 40 });
+    api.regen(); invariants('13 giorno nuovo');
+    const W = S.plan.plan.why;
+    ok(W && W.date === T && W.pl.F === 20 && W.dn.F === 5, '13: il confronto con ieri non trova 20 pagine previste e 5 fatte');
+    const now = S.plan.plan.days.find(d => d.date === T).tasks.filter(k => k.type === 'studio').reduce((a, k) => a + k.to - k.from + 1, 0);
+    const line = api.whyLine('F', now);
+    ok(now === (W.was.F || 0) || line.includes('5 su 20'), '13: la riga «rispetto a ieri» non spiega le 5 pagine su 20: ' + line);
+    api.regen(); ok(S.plan.plan.why && S.plan.plan.why.pl.F === 20, '13: rifacendo il piano in giornata il confronto con ieri si perde');
+    const pr = api.examProg(S.core.exams[0]);
+    ok(pr.st[1] === 'indietro di 15 pagine', '13: «A che punto sei» non dice indietro di 15 pagine (dice: ' + pr.st[1] + ')');
+  }
+
+  /* ---------- 14. eliminare con «Annulla» ---------- */
+  reset();
+  S.core.exams = [ex('F', 'Fisiologia', 30)]; S.core.files = [file('f1', 'F', 300, 0)]; api.regen();
+  {
+    let undo = null; const t = globalThis.document.querySelector('#toast');
+    api.withUndo('x', () => { S.core.exams = []; S.core.files = []; api.regen(); });
+    ok(!S.core.exams.length, '14: l\'eliminazione non avviene');
+  }
 
   return fails.length ? `PROBLEMI (${fails.length} su ${checks} controlli):\n- ` + [...new Set(fails)].slice(0, 40).join('\n- ') : `TUTTO OK: ${checks} controlli superati`;
 }

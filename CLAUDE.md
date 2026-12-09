@@ -32,6 +32,9 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Oggi: riquadro «Ora» (`nowBox`) con Inizia/Ho finito; il cronometro ricorda il compito (`timer.taskId`), `stopTimer()` apre la registrazione già compilata. I compiti dei giorni futuri non si spuntano.
 
 - Copie automatiche (`cpDaily`, `cpSave`, `cpView`): IndexedDB `quaderno-copie`, una al giorno (chiave `g-data`, le ultime 7) e una prima di importare un backup (`i-…`) o di ripristinare (`r-…`, le ultime 5). Si ripristinano da Backup › Copie automatiche.
+- Oggi, chiarezza: «Rispetto a ieri» (`planWhy` salva in `plan.why` cosa prevedeva il piano dell'ultima apertura, `whyLine` lo spiega), «A che punto sei» (`examProg`/`progBox`: pagine lette e avanti/indietro rispetto al piano), «Giornate pesanti» oltre 6 ore (`heavyBox`, `HEAVY`; «Massimo 5 ore» mette `hoursOverride`), anche nel dettaglio del Calendario.
+- Nomi: «compito» (riga da spuntare), «sessione» (quello che si registra), «ripasso veloce» (ex «2° giro rapido», tipo interno ancora `rapido`). Spiegazioni in `GLOSS`/`openGloss` e come suggerimento sulle etichette.
+- Eliminare non chiede conferma: `withUndo` elimina subito e mostra «Annulla» per 8 secondi (`toastAct`). I PDF dei materiali eliminati si cancellano solo alla riapertura (`pdfClean`).
 
 ## Test
 - Prove automatiche del piano, senza browser: `osascript -l JavaScript tests/piano.js` (dalla cartella del progetto). Devono dire «TUTTO OK» prima di ogni pubblicazione; se cambi il piano o le frasi, aggiungi lì i casi nuovi.
