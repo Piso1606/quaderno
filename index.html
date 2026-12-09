@@ -186,7 +186,7 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .ai{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px}
 .empty{text-align:center;padding:40px 16px}
-.exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exc .exhead{cursor:pointer}.exc:not(.open){padding-top:16px;padding-bottom:16px}.exc:not(.open):hover{border-color:color-mix(in srgb,var(--hl) 35%,var(--line))}.exchev{min-width:34px;justify-content:center;font-size:14px}@media(max-width:560px){.exc .exhead{gap:8px 10px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
 .exhead .dot{width:18px;height:18px}
 .exdot{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:1px solid transparent;flex:none}.exdot:hover{border-color:var(--line);background:var(--soft)}.exdot i{width:18px;height:18px;border-radius:50%}
 .exg{display:grid;grid-template-columns:repeat(5,34px);gap:6px;padding:4px}.exg button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:2px solid transparent}.exg button.on{border-color:var(--ink)}.exg button:hover{background:var(--soft)}.exg i{width:22px;height:22px;border-radius:50%}
@@ -374,7 +374,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.13';
+const APPV='2026-12-09.14';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1309,9 +1309,11 @@ function vPiano(){
  const ex=examsSorted(),fut=ex.filter(e=>e.date>=t),past=ex.filter(e=>e.date<t);
  const strat=S.core.strategy,P=S.plan.plan;
  const card=e=>{const fs=filesOf(e.id),es=examStats(e,s),tip=strat?.exams?.find(x=>x.examId===e.id)?.tip;
-  return `<article class="pan" data-exam="${esc(e.id)}">
-  <div class="exhead"><button type="button" class="exdot" data-excol="${esc(e.id)}" title="Cambia colore" aria-label="Cambia il colore di ${esc(e.name)}" aria-haspopup="true"><i style="background:${esc(e.color||'#888')}"></i></button><h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span>${e.start&&e.start>t?`<span class="pill">si inizia ${esc(fmtD(e.start,{day:'numeric',month:'short'}))}</span>`:''}<span class="pill">${esc(fmtD(e.date,{weekday:'short',day:'numeric',month:'long'}))} · ${tra(es.days)}</span>
-  <button class="ghost sm" data-edit="${esc(e.id)}">${editEx===e.id?'Chiudi':'Modifica'}</button></div>
+  /* chiusa: una riga con nome, data e avanzamento; aperta (clic sulla riga): materiali, capitoli, aggiungi */
+  const open=!fs.length||KEEP.has('ex-'+e.id)||editEx===e.id;
+  return `<article class="pan exc ${open?'open':''}" data-exam="${esc(e.id)}">
+  <div class="exhead" data-exopen="${esc(e.id)}"><button type="button" class="exdot" data-excol="${esc(e.id)}" title="Cambia colore" aria-label="Cambia il colore di ${esc(e.name)}" aria-haspopup="true"><i style="background:${esc(e.color||'#888')}"></i></button><h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span>${e.start&&e.start>t?`<span class="pill">si inizia ${esc(fmtD(e.start,{day:'numeric',month:'short'}))}</span>`:''}<span class="pill">${esc(fmtD(e.date,{weekday:'short',day:'numeric',month:'long'}))} · ${tra(es.days)}</span>
+  <button class="ghost sm" data-edit="${esc(e.id)}">${editEx===e.id?'Chiudi':'Modifica'}</button>${fs.length?`<button type="button" class="ghost sm exchev" data-exopen="${esc(e.id)}" aria-expanded="${open}" aria-label="${open?'Chiudi':'Apri'} ${esc(e.name)}">${open?'▴':'▾'}</button>`:''}</div>
   ${editEx===e.id?`<form class="fg" data-exf="${esc(e.id)}" style="margin-top:14px">
    <label class="f"><span>Nome</span><input name="name" value="${esc(e.name)}" required></label>
    <label class="f"><span>Data esame</span><input type="date" name="date" value="${esc(e.date)}" required></label>
@@ -1321,7 +1323,7 @@ function vPiano(){
    <div class="row"><button class="pri" type="submit">Salva</button><button type="button" class="ghost" data-delex="${esc(e.id)}">Elimina esame</button></div></form>`:''}
   <p class="sm mut" style="margin-top:8px">${fs.length?`${fs.length} ${fs.length>1?'materiali':'materiale'} · ${es.tot} pagine · ${es.done} studiate${es.need!=null&&es.left>0?` · servono circa <b>${es.need} pag./giorno</b>`:es.left<=0&&es.tot?' · tutto studiato, ora ripassi':''}`:'Nessun materiale: aggiungine uno qui sotto.'}</p>
   ${es.tot?`<div class="bar" style="height:8px;margin-top:6px"><i style="width:${es.done/es.tot*100}%;background:${esc(e.color)}"></i></div>`:''}
-  ${tip?`<p class="sm" style="margin-top:8px"><b>Consiglio:</b> ${esc(words(tip,18))}</p>`:''}
+  ${open?`${tip?`<p class="sm" style="margin-top:8px"><b>Consiglio:</b> ${esc(words(tip,18))}</p>`:''}
   ${qsOfExam(e.id).length?`<div class="row" style="margin-top:10px"><button class="sm" data-quiz="${esc(e.id)}">Allenati con le domande (${qsOfExam(e.id).length})</button></div>`:''}
   <div class="mats">${fs.map(f=>`<div class="fl"><div><div class="tt">${esc(f.name)}</div>
    <div class="sm mut">${f.pages} pagine · ${s.dbf[f.id]||0} studiate${f.outline?.length?` · ${f.outline.length} capitoli`:''}${f.local?` · <a href="#" class="lnk" data-openpdf="${esc(f.id)}">apri PDF</a>`:f.asset?` · <label class="lnk">allega il PDF<input type="file" accept=".pdf,application/pdf" data-attpdf="${esc(f.id)}" hidden></label>`:''}</div>
@@ -1334,18 +1336,18 @@ function vPiano(){
   <div class="addm"><label class="drop" data-drop="${esc(e.id)}"><input type="file" accept="application/pdf,.pdf" multiple data-up="${esc(e.id)}">${MOBILE?'Scegli un PDF':'Carica o trascina PDF'}</label>
   <form class="book" data-book="${esc(e.id)}"><input name="name" placeholder="Oppure libro cartaceo: titolo" required aria-label="Titolo libro"><input name="pages" type="number" min="1" placeholder="Pagine" required aria-label="Pagine totali" inputmode="numeric"><input name="pre" type="number" min="0" placeholder="Già studiate" aria-label="Pagine già studiate" inputmode="numeric"><button type="submit">Aggiungi</button></form></div>
   <p class="sm mut" style="margin:6px 0 0">«Studiate prima»: quante pagine iniziali avevi già fatto prima di usare l'app. Il piano parte dalla pagina successiva.</p></details>
-  <p class="sm mut" data-upst="${esc(e.id)}" style="min-height:1.4em;margin:6px 0 0"></p>
+  <p class="sm mut" data-upst="${esc(e.id)}" style="min-height:1.4em;margin:6px 0 0"></p>`:''}
   </article>`};
  const lims=hourLimits();const fd=(P?.days||[]).filter(d=>d.date>=t).map(d=>mainT(d.tasks).reduce((a,k)=>a+k.min,0)).filter(m=>m>0);
  const load=fd.length?{avg:fd.reduce((a,b)=>a+b,0)/fd.length,max:Math.max(...fd)}:null;
  return `<div class="grid">
  <section class="c8 stack">
- <div class="pan"><h2 style="margin-bottom:12px">Aggiungi un esame</h2>
- <form id="nex" class="fg"><label class="f"><span>Materia</span><input name="name" required placeholder="es. Diritto privato"></label>
+ <div class="pan"><div class="row"><h2 style="margin:0">Le tue materie</h2>${fut.length?`<span class="sm mut">${fut.length} ${fut.length>1?'esami':'esame'} · tocca una materia per aprirla</span>`:''}<span class="sp"></span>${fut.length?`<button type="button" class="${KEEP.has('newex')?'ghost':'pri'}" data-newex>${KEEP.has('newex')?'Chiudi':'+ Nuovo esame'}</button>`:''}</div>
+ ${!fut.length||KEEP.has('newex')?`<form id="nex" class="fg" style="margin-top:14px"><label class="f"><span>Materia</span><input name="name" required placeholder="es. Diritto privato"></label>
  <label class="f"><span>Data esame</span><input type="date" name="date" required min="${addD(t,1)}"></label>
  <label class="f"><span>Inizio a studiarlo dal <small class="mut">(facoltativo)</small></span><input type="date" name="start" min="${t}"></label>
  <div><button class="pri" type="submit">Aggiungi esame</button></div></form>
- <p class="sm mut">Poi aggiungi i materiali nel riquadro dell'esame: il calendario si aggiorna da solo.</p></div>
+ <p class="sm mut">Poi aggiungi i materiali nel riquadro dell'esame: il calendario si aggiorna da solo.</p>`:''}</div>
  ${fut.map(card).join('')}
  ${past.length?`<details class="pan"><summary><b>Esami passati (${past.length})</b></summary>${past.map(e=>`<p class="row" style="margin-top:10px">${exDot(e)}${esc(e.name)} <span class="mut sm">${esc(fmtD(e.date,{day:'numeric',month:'long',year:'numeric'}))}</span><span class="sp"></span><button class="ghost sm" data-delex="${esc(e.id)}">Elimina</button></p>`).join('')}</details>`:''}
  </section>
@@ -1620,10 +1622,13 @@ function bind(k){
   v.querySelectorAll('[data-nowx]').forEach(b=>b.onclick=()=>{S.core.timer=null;save('core');render()});
   const lb=$('#logb');if(lb)lb.onclick=()=>openLog({})}
  if(k==='piano'){
-  $('#nex').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const date=fd.get('date');if(!date||date<=today()){toast('Scegli una data futura');return}
+  v.querySelectorAll('[data-exopen]').forEach(h=>h.onclick=ev=>{if(ev.target.closest('button,a,input,select,label')&&!ev.target.closest('.exchev'))return;ev.stopPropagation();const k='ex-'+h.dataset.exopen;
+   if(KEEP.has(k)||(!filesOf(h.dataset.exopen).length)){KEEP.delete(k);if(editEx===h.dataset.exopen)editEx=null}else KEEP.add(k);render()});
+  v.querySelector('[data-newex]')?.addEventListener('click',()=>{KEEP.has('newex')?KEEP.delete('newex'):KEEP.add('newex');render();$('#nex [name=name]')?.focus()});
+  if($('#nex'))$('#nex').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const date=fd.get('date');if(!date||date<=today()){toast('Scegli una data futura');return}
    const used=new Set(S.core.exams.filter(x=>x.date>=today()).map(x=>x.color));
    const ex={id:uid(),name:String(fd.get('name')).trim().slice(0,80),date,start:fd.get('start')&&fd.get('start')<date?fd.get('start'):null,color:COLS.find(c=>!used.has(c))||COLS[S.core.exams.length%COLS.length],pph:null};
-   S.core.exams.push(ex);changed();toast(ex.name+' aggiunto: ora carica i materiali');document.querySelector(`[data-exam="${ex.id}"]`)?.scrollIntoView({block:'center'})};
+   S.core.exams.push(ex);KEEP.delete('newex');changed();toast(ex.name+' aggiunto: ora carica i materiali');document.querySelector(`[data-exam="${ex.id}"]`)?.scrollIntoView({block:'center'})};
   const hf=$('#hf');hf.onchange=()=>{const fd=new FormData(hf),st=S.core.settings;st.pph=Math.max(1,+fd.get('pph')||8);st.maxSubj=+fd.get('maxSubj')||0;st.revSpeed=+fd.get('revSpeed')||2;st.fastSpeed=+fd.get('fastSpeed')||0;const sv=+fd.get('srs');st.srsOn=sv>0;if(sv)st.srsMax=sv;changed()};
   v.querySelectorAll('[form=hf]').forEach(x=>x.onchange=hf.onchange);
   v.querySelectorAll('[data-dellim]').forEach(b=>b.onclick=()=>{const k=b.dataset.dellim,st=S.core.settings;if(k[0]==='w')st.hours[+k.slice(1)]=null;else delete st.hoursOverride[k.slice(1)];changed();toast('Limite tolto')});
