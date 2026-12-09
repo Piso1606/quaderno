@@ -93,6 +93,8 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .t-studio{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
 .t-ripasso{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
 .t-simulazione{background:#fff;color:#0a0a0b}
+.dsplit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}@media(max-width:900px){.dsplit{grid-template-columns:minmax(0,1fr)}}
+.optb{border:1px dashed color-mix(in srgb,var(--red) 45%,var(--line));border-radius:14px;padding:14px;background:color-mix(in srgb,var(--red) 4%,transparent)}.optb .task .tt{font-size:15px}
 .t-richiamo{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .chs{margin-top:8px;display:grid;gap:0}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .chr .cht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -495,11 +497,11 @@ function buildPlan(from,boost=1,skipT=new Set(),plus={}){
   if(sim.size){/* al massimo srsMax capitoli e metà della giornata; vicino all'esame solo i capitoli deboli */
    const due=[...sim.values()].filter(r=>r.due<=d&&d<r.x.e.date&&(!r.x.e.start||d>=r.x.e.start)&&!held(r.x,d,'richiamo')&&(r.weak||(r.x.items.length&&r.x.items[0].type==='studio')))
     .sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(b.un-a.un)||(a.lvl-b.lvl)||(a.c.a-b.c.a));
-   let used=0;for(const r of due){if(rTasks.length>=srsMax)break;const m=revMin(r.c,r.nq);if(used+m>cap*.5&&rTasks.length)break;used+=m;
+   let used=0;for(const r of due){if(rTasks.length>=srsMax)break;const m=revMin(r.c,r.nq);used+=m;
     rTasks.push({id:uid(),examId:r.x.e.id,fileId:r.f.id,type:'richiamo',ck:r.c.k,from:r.c.a,to:r.c.b,min:m,note:r.c.t});
     /* per i giorni futuri immagino «abbastanza»: il voto vero arriverà quando lo fai */
     r.lvl=Math.min(INT.length-1,r.lvl+1);let iv=INT[r.lvl];if(r.un)iv=Math.max(1,Math.round(iv/2));r.due=addD(d,iv);r.weak=r.un}
-   cap-=used}
+   /* facoltativi: non tolgono tempo allo studio */}
   const act=ex.filter(x=>d<x.e.date&&x.files.length);
   let slots=maxS||99;
   const skip=x=>d===t&&skipT.has(x.e.id);/* materia già fatta oggi: niente altro oggi */
@@ -551,7 +553,7 @@ function regen(from=today()){
  let r=buildPlan(from,1,skipT,plus);for(let b=1.12;r.short&&r.lvl<NOLIM&&b<4;b*=1.12)r=buildPlan(from,b,skipT,plus);
  const days=r.days;
  if(doneT.length){const td=days.find(d=>d.date===t);if(td)td.tasks=[...doneT,...td.tasks];else days.unshift({date:t,tasks:doneT})}
- S.plan.plan={v:8,genOn:t,days:[...keep,...days],warns:r.warns};save('plan');
+ S.plan.plan={v:9,genOn:t,days:[...keep,...days],warns:r.warns};save('plan');
 }
 /* dopo aver registrato o tolto una sessione: se riguarda un giorno passato va rifatto anche oggi */
 const replanAfter=date=>regen(date<today()?today():addD(today(),1));
@@ -562,7 +564,7 @@ function stats(){
  const total=files.reduce((a,f)=>a+f.pages,0),done=files.reduce((a,f)=>a+(dbf[f.id]||0),0);
  const rp=realPph(),totMin=L.reduce((a,l)=>a+(+l.min||0),0);
  let plannedToDate=0,pastTasks=0,pastDone=0;
- for(const d of P?.days||[]){if(d.date>t)continue;for(const k of d.tasks){if(k.type==='studio'&&(d.date<t||k.done))plannedToDate+=k.to-k.from+1;/* oggi contano solo i compiti già fatti */if(d.date<t){pastTasks++;if(k.done)pastDone++}}}
+ for(const d of P?.days||[]){if(d.date>t)continue;for(const k of mainT(d.tasks)){if(k.type==='studio'&&(d.date<t||k.done))plannedToDate+=k.to-k.from+1;/* oggi contano solo i compiti già fatti */if(d.date<t){pastTasks++;if(k.done)pastDone++}}}
  const doneToDate=L.filter(l=>l.type==='studio'&&l.date<=t).reduce((a,l)=>a+ +l.pages,0);
  const byDay={};for(const l of L){const b=byDay[l.date]=byDay[l.date]||{pages:0,min:0,n:0,ex:{}};b.pages+=l.type==='studio'?+l.pages||0:0;b.min+= +l.min||0;b.n++;const e=fileById(l.fileId)?.examId;if(e)b.ex[e]=(b.ex[e]||0)+(+l.pages||0)}
  let streak=0,d=byDay[t]?t:addD(t,-1);while(byDay[d]){streak++;d=addD(d,-1)}
@@ -780,7 +782,7 @@ function aiStrategy(){
  const ex=upcoming();if(!ex.length){toast('Aggiungi prima un esame');return}
  const s=stats(),t=today(),P=S.plan.plan,base=effPph();
  const rows=ex.map(e=>{const es=examStats(e,s);const fs=filesOf(e.id);
-  const tasks=(P?.days||[]).filter(d=>d.date>=t).flatMap(d=>d.tasks.filter(k=>k.examId===e.id).map(k=>({...k,date:d.date})));
+  const tasks=(P?.days||[]).filter(d=>d.date>=t).flatMap(d=>mainT(d.tasks).filter(k=>k.examId===e.id).map(k=>({...k,date:d.date})));
   const work=tasks.reduce((a,k)=>a+k.min,0),days=new Set(tasks.map(k=>k.date)).size;
   const rp=realPph(e.id);const speed=rp?clamp(rp/(+e.pph||base),.6,1.4):1;
   const stEnd=tasks.filter(k=>k.type==='studio').map(k=>k.date).pop();const cur=tasks.find(k=>k.type!=='richiamo');
@@ -906,7 +908,7 @@ function openLog(pre={}){
   S.logs.logs.push(l);save('logs');
   if(pre.taskId)setTaskDone(pre.taskId,true);
   replanAfter(l.date);
-  closeDlg();const dd=S.plan.plan?.days.find(x=>x.date===l.date);const all=pre.taskId&&dd&&dd.tasks.every(k=>k.done);
+  closeDlg();const dd=S.plan.plan?.days.find(x=>x.date===l.date);const all=pre.taskId&&dd&&mainT(dd.tasks).every(k=>k.done);
   toast(all?'Giornata completata! Ottimo lavoro':'Sessione salvata: i prossimi giorni si adattano');render();celebrate(all)};
 }
 const closeDlg=()=>$('#ov').classList.remove('on');
@@ -924,7 +926,7 @@ function bkImport(txt){
  if(!confirm(`Importare il backup del ${new Date(o.at).toLocaleString('it-IT')} (${n} esam${n===1?'e':'i'})? I dati attuali verranno sostituiti.`))return;
  for(const k of ['core','plan','logs'])S[k]=Object.assign(structuredClone(DEF[k]),structuredClone(d[k]||DEF[k]));
  migrate();['core','plan','logs'].forEach(k=>save(k));closeDlg();
- const P=S.plan.plan;if(!P||P.v!==8)regen();render();toast('Backup importato');
+ const P=S.plan.plan;if(!P||P.v!==9)regen();render();toast('Backup importato');
  if(typeof bkMark==='function')bkMark();
 }
 function bkDialog(){
@@ -958,13 +960,13 @@ function setTaskDone(id,v){const[t]=findTask(id);if(t){t.done=v;save('plan')}}
 /* ---------- viste ---------- */
 const exDot=e=>`<span class="dot" style="background:${esc(e?.color||'#888')}"></span>`;
 /* avanzamento di un compito: pagine registrate rispetto a quelle previste */
-const taskProg=(t,date)=>{if(t.type==='simulazione'||t.type==='richiamo')return t.done?{st:'full'}:date<today()?{st:'zero',pct:0}:{st:'todo'};
+const taskProg=(t,date)=>{if(t.type==='richiamo')return t.done?{st:'full'}:{st:'todo'};if(t.type==='simulazione')return t.done?{st:'full'}:date<today()?{st:'zero',pct:0}:{st:'todo'};
  const need=t.to-t.from+1,ls=S.logs.logs.filter(l=>l.taskId===t.id),got=ls.reduce((a,l)=>a+(+l.pages||0),0);
  if(t.done)return !ls.length||got>=need?{st:'full'}:{st:'part',pct:Math.min(99,Math.round(got/need*100)),got,need};
  return date<today()?{st:'zero',pct:0}:{st:'todo'}};
 const taskLine=(t,withTick,date=today())=>{const f=fileById(t.fileId);const n=t.to-t.from+1;const pg=taskProg(t,date);
  if(t.type==='richiamo'){const s=srsOf(t.ck),nq=qsOf(t.ck).length;const lab=pg.st==='full'?'Fatto: segna da fare':'Fai il ripasso breve';
-  return `<div class="task ${pg.st==='full'?'done':pg.st}">${withTick?`<button class="tick" data-tick="${esc(t.id)}" aria-label="${lab}" title="${lab}">${pg.st==='full'?'✓':pg.st==='zero'?'0%':''}</button>`:'<span></span>'}
+  return `<div class="task ${pg.st==='full'?'done':pg.st}">${withTick?`<button class="tick" data-tick="${esc(t.id)}" aria-label="${lab}" title="${lab}">${pg.st==='full'?'✓':''}</button>`:'<span></span>'}
   <div><div class="tt"><span class="tag t-richiamo">${LBL.richiamo}</span>${esc(t.note||'Capitolo')}</div>
   <div class="sm mut">${esc(f?.name||'Materiale rimosso')} · pagine ${t.from}–${t.to} · ${fmtMin(t.min)}${nq?` · ${nq} ${nq>1?'domande':'domanda'}`:''}${s?.n?` · ${s.n+(t.done?0:1)}° ripasso`:' · 1° ripasso'}${s?.unclear?' · <span class="unc">non chiaro</span>':''}</div></div></div>`}
  const face=pg.st==='full'?'✓':pg.st==='part'||pg.st==='zero'?pg.pct+'%':'';
@@ -972,7 +974,13 @@ const taskLine=(t,withTick,date=today())=>{const f=fileById(t.fileId);const n=t.
  return `<div class="task ${pg.st==='full'?'done':pg.st}">${withTick?`<button class="tick" data-tick="${esc(t.id)}" aria-label="${lab}" title="${lab}" style="--p:${pg.pct||0}%">${face}</button>`:'<span></span>'}
  <div><div class="tt"><span class="tag t-${esc(t.type)}">${esc(LBL[t.type]||t.type)}</span>${t.type==='simulazione'?'tutto il programma':esc(f?.name||'Materiale rimosso')}</div>
  <div class="sm mut">${t.type==='simulazione'?'':t.type==='ripasso'&&t.from===1&&t.to===f?.pages?'tutto il materiale · ':`pagine ${t.from}–${t.to} · ${n} pag. · `}${fmtMin(t.min)}${t.note?' · '+esc(t.note):''}</div></div></div>`};
+/* ripassi brevi: colonna a parte, facoltativi */
+const optBox=(rv,date=today(),withTick=true)=>{if(!rv.length)return'';const n=rv.filter(k=>k.done).length;
+ return `<div class="optb"><div class="row" style="gap:8px"><h3 style="margin:0">Ripassi brevi</h3><span class="pill">facoltativi</span><span class="sp"></span><span class="sm mut">${n?`${n} di ${rv.length} · `:''}${fmtMin(rv.reduce((a,k)=>a+k.min,0))}</span></div>
+ <p class="sm mut" style="margin:4px 0 2px">Se hai tempo: 10–15 minuti per capitolo. Non contano per la giornata e, se li salti, tornano nei giorni dopo.</p>
+ ${groupByExam(rv).map(([eid,ts])=>{const e=examById(eid);return `<div class="sm" style="margin-top:10px;font-weight:700;display:flex;align-items:center;gap:6px">${exDot(e)}${esc(e?.name||'')}</div>${ts.map(k=>taskLine(k,withTick,date)).join('')}`}).join('')}</div>`};
 const groupByExam=tasks=>{const g=new Map();for(const t of tasks){if(!g.has(t.examId))g.set(t.examId,[]);g.get(t.examId).push(t)}return[...g.entries()]};
+const isOpt=k=>k.type==='richiamo',mainT=ts=>ts.filter(k=>!isOpt(k)),optT=ts=>ts.filter(isOpt);
 const studyPages=ts=>ts.filter(k=>k.type==='studio').reduce((a,k)=>a+k.to-k.from+1,0);
 
 const FLAME=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-4 1-7 1-9.5z" fill="#ff8a00"/><path d="M12 12c.6 2 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6 0 .9.5 1.4 1 1.5-.3-1.4-.2-2.4 0-3.5z" fill="#ffd23f"/></svg>`;
@@ -980,7 +988,7 @@ function ring(p,size=132){const r=size/2-10,c=2*Math.PI*r;return `<svg class="ri
 function vOggi(){
  const P=S.plan.plan,t=today(),s=stats();
  if(!S.core.exams.length)return `<div class="hero empty"><h1>Inizia aggiungendo un esame</h1><p>In Piano aggiungi ogni esame con la sua data e i materiali da cui studi.<br>Il calendario con le pagine al giorno per ogni materia si crea da solo.</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn hlb" href="#piano">Aggiungi il primo esame</a><button type="button" data-demo>Prova con un esempio</button><button type="button" data-guide>Guida in 1 minuto</button></p></div>`;
- const day=P?.days.find(d=>d.date===t);const tasks=day?.tasks||[];
+ const day=P?.days.find(d=>d.date===t);const tasks=mainT(day?.tasks||[]),rv=optT(day?.tasks||[]);
  const studyP=studyPages(tasks),nDone=tasks.filter(k=>k.done).length;
  const mins=tasks.reduce((a,k)=>a+k.min,0),doneMin=S.logs.logs.filter(l=>l.date===t).reduce((a,l)=>a+l.min,0);
  const next=P?.days.find(d=>d.date>t);const up=upcoming();
@@ -1002,6 +1010,7 @@ function vOggi(){
  :`<h2>Niente da spuntare oggi</h2><p class="mut">Guarda il <a href="#calendario">Calendario</a> per i prossimi giorni.</p>`}
  </section>
  <aside class="c5 stack">
+ ${rv.length?`<div class="pan" style="padding:6px">${optBox(rv)}</div>`:''}
  <div class="pan streak"><div class="row">${FLAME}<div><b class="sn">${s.streak}</b> <span>${s.streak===1?'giorno':'giorni'} di fila</span></div><span class="sp"></span><span class="pill ${s.delta>=0?'ok':'no'}">${s.delta>=0?'+':''}${s.delta} pag. sul piano</span></div>
  <div class="wk7">${week.map(d=>`<div class="${s.byDay[d]?'on':''} ${d===t?'td':''}"><i></i><span>${WD[wdi(d)].slice(0,1)}</span></div>`).join('')}</div></div>
  <div class="pan"><h3>Sessione</h3><div class="timer" id="tmr">${tm?'00:00':'Pronto'}</div><p class="sm mut">${tm?'Cronometro avviato: fermalo quando finisci.':'Avvia il cronometro mentre studi, o registra a mano.'}</p>
@@ -1069,8 +1078,7 @@ function openReview(t,date){const f=fileById(t.fileId),e=examById(t.examId),s=sr
   const{prev,iv}=rateChapter(t.ck,q,un,base);const[tk]=findTask(t.id);if(tk){tk.done=true;tk.prev=prev||'none'}
   S.logs.logs.push({id:uid(),date:base,type:'richiamo',fileId:t.fileId,pages:0,min:Math.max(1,+$('#rvmin').value||t.min),focus:3,comp:[2,3,5][q],q,note:String(t.note||'').slice(0,200),hour:new Date().getHours(),taskId:t.id});
   save('core');save('logs');save('plan');replanAfter(base);closeDlg();
-  const dd=S.plan.plan?.days.find(x=>x.date===base),all=dd&&dd.tasks.every(k=>k.done);
-  toast(`${t.note||'Capitolo'}: prossimo ripasso ${iv===1?'domani':`tra ${iv} giorni`}`);render();celebrate(all)})}
+  toast(`${t.note||'Capitolo'}: prossimo ripasso ${iv===1?'domani':`tra ${iv} giorni`}`);render();celebrate(false)})}
 /* togliere la spunta a un ripasso breve rimette il capitolo com'era */
 function undoReview(id){const[t]=findTask(id);if(!t||t.type!=='richiamo'||!t.prev)return;const all=S.core.srs=S.core.srs||{};
  if(t.prev==='none')delete all[t.ck];else all[t.ck]=t.prev;delete t.prev;save('core')}
@@ -1127,7 +1135,7 @@ function vPiano(){
   <p class="sm mut" style="margin:6px 0 0">«Già studiate»: quante pagine iniziali hai già fatto. Il piano parte dalla pagina successiva.</p>
   <p class="sm mut" data-upst="${esc(e.id)}" style="min-height:1.4em;margin:6px 0 0"></p>
   </article>`};
- const lims=hourLimits();const fd=(P?.days||[]).filter(d=>d.date>=t).map(d=>d.tasks.reduce((a,k)=>a+k.min,0)).filter(m=>m>0);
+ const lims=hourLimits();const fd=(P?.days||[]).filter(d=>d.date>=t).map(d=>mainT(d.tasks).reduce((a,k)=>a+k.min,0)).filter(m=>m>0);
  const load=fd.length?{avg:fd.reduce((a,b)=>a+b,0)/fd.length,max:Math.max(...fd)}:null;
  return `<div class="grid">
  <section class="c8 stack">
@@ -1204,13 +1212,13 @@ function vCal(){
  const dayPages=d=>{const pl=planBy[d];const need=pl?pl.tasks.filter(k=>k.type!=='simulazione'&&k.type!=='richiamo').reduce((a,k)=>a+k.to-k.from+1,0):0;
   const got=S.logs.logs.filter(l=>l.date===d&&l.type!=='simulazione'&&l.type!=='richiamo').reduce((a,l)=>a+(+l.pages||0),0);return{need,got}};
  /* «fatto» solo se le pagine registrate arrivano a quelle previste: spuntare non basta */
- const status=d=>{const pl=planBy[d],lg=s.byDay[d];if(pl&&d<=t){const{need,got}=dayPages(d),all=pl.tasks.every(k=>k.done);
+ const status=d=>{const pl0=planBy[d],lg=s.byDay[d],pl=pl0&&mainT(pl0.tasks).length?{tasks:mainT(pl0.tasks)}:null;if(pl&&d<=t){const{need,got}=dayPages(d),all=pl.tasks.every(k=>k.done);
    if(got>=need&&(all||need>0))return 'full';if(all||lg||pl.tasks.some(k=>k.done))return 'part';return d<t?'miss':''}return !pl&&lg?'extra':''};
  const first=pd(calM),y=first.getFullYear(),m=first.getMonth(),start=addD(calM,-wdi(calM));
  const cells=[];for(let i=0;i<42;i++){const d=addD(start,i);if(i>=35&&pd(d).getMonth()!==m)break;cells.push(d)}
  const MK={full:'✓',part:'½',miss:'!'};
  const cell=d=>{const pl=planBy[d],st=status(d),exs=examBy[d]||[];
-  const chips=pl?groupByExam(pl.tasks).map(([eid,ts])=>{const e=examById(eid);const ty=mainType(ts);return `<span class="ch ch-${ty}" style="--c:${esc(e?.color||'#888')}">${esc(e?.name||'')}</span>`}).join(''):'';
+  const chips=pl?groupByExam(mainT(pl.tasks)).map(([eid,ts])=>{const e=examById(eid);const ty=mainType(ts);return `<span class="ch ch-${ty}" style="--c:${esc(e?.color||'#888')}">${esc(e?.name||'')}</span>`}).join(''):'';
   return `<button class="cc ${pd(d).getMonth()!==m?'out':''} ${d===t?'tod':''} ${d===calSel&&!pauseMode?'sel':''} ${pz.has(d)?'pz':''} ${pauseMode?'pm':''}" data-day="${d}" aria-label="${esc(fmtD(d,{weekday:'long',day:'numeric',month:'long'}))}${pz.has(d)?', pausa':''}">
   <span class="n"><span>${pd(d).getDate()}</span>${MK[st]?`<span class="mk ${st}">${MK[st]}</span>`:''}</span>
   ${exs.map(e=>`<span class="exb" style="background:${esc(e.color)}">Esame ${esc(e.name)}</span>`).join('')}
@@ -1218,14 +1226,14 @@ function vCal(){
   ${pz.has(d)?'<span class="pzl">Pausa</span>':''}${chips}</button>`};
  // dettaglio giorno selezionato
  const d=calSel,pl=planBy[d],ls=S.logs.logs.filter(l=>l.date===d),exs=examBy[d]||[],st=status(d);
- const mins=pl?pl.tasks.reduce((a,k)=>a+k.min,0):0,pp=pl?studyPages(pl.tasks):0;
+ const mT=pl?mainT(pl.tasks):[],rT=pl?optT(pl.tasks):[];const mins=mT.reduce((a,k)=>a+k.min,0),pp=studyPages(mT);
  const badge=st==='full'?'<span class="pill ok">fatto</span>':st==='part'?(()=>{const{need,got}=dayPages(d);return `<span class="pill part">in parte${need?` · ${got}/${need} pag.`:''}</span>`})():st==='miss'?'<span class="pill no">saltato</span>':'';
  const canPause=d>=t&&!exs.length;
  const detail=`<section class="pan" id="daydet" style="margin-top:18px">
  <div class="row"><button class="sm" data-dd="-1" aria-label="Giorno precedente">←</button><h2 style="margin:0 6px;text-transform:capitalize">${esc(fmtD(d,{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="sm" data-dd="1" aria-label="Giorno successivo">→</button>${d===t?'<span class="pill">oggi</span>':''}${badge}<span class="sp"></span>
  <span class="sm mut">${pl?`${pp?pp+' pagine nuove · ':''}${fmtMin(mins)}`:pz.has(d)?'giorno di pausa':availMin(d)?'libero':'nessuna ora disponibile'}</span></div>
  ${exs.map(e=>`<p class="exday" style="background:${esc(e.color)}">Esame di ${esc(e.name)}</p>`).join('')}
- ${pl?groupByExam(pl.tasks).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true,d)).join('')}`}).join('')
+ ${pl?`<div class="${rT.length?'dsplit':''}"><div>${mT.length?groupByExam(mT).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true,d)).join('')}`}).join(''):'<p class="mut" style="margin-top:10px">Niente di obbligatorio per questo giorno.</p>'}</div>${optBox(rT,d)}</div>`
   :`<p class="mut" style="margin-top:10px">${pz.has(d)?'Hai segnato questo giorno come pausa: niente studio.':'Niente in programma per questo giorno.'}</p>`}
  ${ls.length?`<details class="logs"><summary class="sm">Studiato: ${ls.length} ${ls.length>1?'sessioni':'sessione'} · ${fmtMin(ls.reduce((a,l)=>a+l.min,0))}</summary>${ls.map(l=>`<p class="sm" style="margin:6px 0"><span class="tag t-${esc(l.type)}">${esc(LBL[l.type]||l.type)}</span>${esc(fileById(l.fileId)?.name||'?')} · ${l.type==='richiamo'?`ricordavi: ${['poco','abbastanza','bene'][l.q]??'–'}`:l.from?`pagine ${l.from}–${l.to} (${l.pages})`:l.pages+' pag.'} · ${fmtMin(l.min)}${l.type==='richiamo'?'':` · concentrazione ${l.focus}/5 · comprensione ${l.comp}/5`}${l.note?' · '+esc(l.note):''} <button class="ghost sm" data-dellog="${esc(l.id)}">Elimina</button></p>`).join('')}</details>`:''}
  <div class="row" style="margin-top:12px;gap:8px">${d<=t?`<button data-logday="${d}">+ Registra sessione</button>`:''}${canPause?`<button data-pause="${d}">${pz.has(d)?'Togli la pausa':'Segna come pausa'}</button>`:''}</div>
@@ -1455,7 +1463,7 @@ const GUIDE=[
   m:`<div class="row"><b>Fisio finale A</b><span class="sp"></span><span class="chipx">400 pagine</span><span class="chipx">280 già studiate</span></div>`},
  {t:'Ogni giorno: Oggi',b:`<p>Quando finisci un compito toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
   m:`<div class="row"><span class="tk ok">✓</span><span><span class="tag t-studio">prima lettura</span>pagine 281–290</span></div><div class="row"><span class="tk pc">60%</span><span><span class="tag t-studio">prima lettura</span>pagine 194–204</span></div><div class="row"><span class="tk no"></span><span><span class="tag t-studio">prima lettura</span>pagine 1–15</span></div>`},
- {t:'Ripassi brevi e domande',b:`<p>Ogni capitolo che finisci torna come <b>ripasso breve</b> (10–15 minuti) dopo 1, 3, 7, 14 e 30 giorni.</p><ul><li>Alla fine ti chiede <b>quanto ricordavi</b>: «poco» lo fa tornare domani, «bene» lo allontana.</li><li>Scrivi le <b>domande d'esame</b> di ogni capitolo: te le ripropone nei ripassi e nei giorni di domande d'esame.</li></ul><p class="sm mut">In Piano, sotto ogni materiale, vedi quali capitoli sono deboli, medi o solidi.</p>`,
+ {t:'Ripassi brevi e domande',b:`<p>Ogni capitolo che finisci torna come <b>ripasso breve</b> facoltativo (10–15 minuti) dopo 1, 3, 7, 14 e 30 giorni. Li trovi in una colonna a parte: non tolgono tempo allo studio.</p><ul><li>Alla fine ti chiede <b>quanto ricordavi</b>: «poco» lo fa tornare domani, «bene» lo allontana.</li><li>Scrivi le <b>domande d'esame</b> di ogni capitolo: te le ripropone nei ripassi e nei giorni di domande d'esame.</li></ul><p class="sm mut">In Piano, sotto ogni materiale, vedi quali capitoli sono deboli, medi o solidi.</p>`,
   m:`<div class="row"><span class="tk no"></span><span><span class="tag t-richiamo">ripasso breve</span>Cuore · 12 min</span></div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chipx">Poco · domani</span><span class="chipx">Abbastanza · tra 3 giorni</span><span class="chipx">Bene · tra 7 giorni</span></div>`},
  {t:'Dillo al calendario',b:`<p>In <b>Calendario</b> scrivi come parleresti: scadenze, giorni liberi, materie da mettere in pausa, ore massime. Funziona tutto sul dispositivo.</p><p class="sm mut">Sotto il riquadro trovi «Cosa posso scrivere?» con tutti gli esempi.</p>`,
   m:`<div><span class="chipx">Voglio finire Fisiologia entro il 23 dicembre</span></div><div><span class="chipx">Dal 24 al 26 non studio</span></div><div><span class="chipx">Niente Genetica per una settimana</span></div>`},
@@ -1496,7 +1504,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[da
 document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .guide'))return;const on=[...document.querySelectorAll('.gdots i')].findIndex(x=>x.classList.contains('on'));
  if(e.key==='ArrowRight'&&on<GUIDE.length-1)openGuide(on+1);if(e.key==='ArrowLeft'&&on>0)openGuide(on-1)});
 
-function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==8||P.genOn!==today())regen();render();
+function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
  let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
 lsLoad();boot();
