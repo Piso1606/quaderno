@@ -21,6 +21,10 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 
 - Guida al primo avvio: `GUIDE` / `openGuide()`, si apre da sola una volta (chiave `quaderno-guida-vista`) se non ci sono esami; link «Guida» in fondo. «Prova con un esempio» (`loadDemo`/`clearDemo`) usa id che iniziano con `demo_`: se cambi le funzioni principali, aggiorna anche testi e mini-anteprime della guida.
 
+- Ripasso a intervalli: `chapters(f)` divide ogni materiale in capitoli (indice del PDF, oppure blocchi da 20 pagine); lo stato di ogni capitolo è in `core.srs[chiave]` (`lvl`, `q`, `n`, `due`, `unclear`), la chiave è `idFile:paginaIniziale`. Intervalli `INT` = 1, 3, 7, 14, 30, 60 giorni. Nel piano i compiti `type:'richiamo'` («ripasso breve») si aprono con `openReview`; togliere la spunta rimette lo stato precedente (`undoReview`). Impostazioni `srsOn`/`srsMax`.
+- Domande per capitolo: `core.questions` (`fileId`, `ck` = chiave del capitolo, `q`, `a`, `res`, `ok`, `ko`, `last`); allenamento con `quizBox`/`openQuiz`, gestione con `openQuestions`.
+- Versione prima di ripassi brevi e domande: tag git `prima-del-ripasso` (per tornare indietro: `git checkout prima-del-ripasso -- index.html sw.js`, poi commit e push).
+
 ## Test
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
 
