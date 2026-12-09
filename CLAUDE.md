@@ -38,6 +38,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 
 - Impaginazione: `.grid.eq` dà la stessa altezza ai riquadri di una fila, `.stack.grow` allunga l'ultimo riquadro di una colonna, `.tiles` è la fila di riquadri a tutta larghezza (in Oggi: A che punto sei, Giornate pesanti, serie e cronometro).
 
+- Metodo: colonna sinistra «Come studi» (tre parti numerate `.msec`: quando e quanto, tecniche, difficoltà) e sotto «Le tue note» (`memView`); a destra «Cosa dicono i tuoi dati» e «Analisi del metodo». Il vecchio campo «Altro da sapere» (`profile.notes`) non c'è più: il testo si sposta da solo in «Le tue note».
 - Piano: «Impostazioni del piano» e «Aggiungi un materiale» sono riquadri da aprire; `KEEP` ricorda quali sono aperti quando la pagina si ridisegna (`data-keep`).
 
 ## Test

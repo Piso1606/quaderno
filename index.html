@@ -212,6 +212,8 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .meters{display:grid;gap:8px;margin:12px 0}.meter{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:10px;font-size:14px}
 .mbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.mbar i{height:10px;border-radius:4px;background:var(--soft)}
 .mbar i.on{background:var(--brand)}.mbar i.on.hi{background:var(--ok)}.mbar i.on.lo{background:var(--orange)}
+.msec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.msec h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px}.msec h4 i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hl);color:#fff;font-size:12px;font-weight:700}.msec h4 .sm{font-weight:400}
+.mrow{display:grid;gap:12px}.mrow .f{margin:0}.msec textarea{min-height:64px}
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.twocol{grid-template-columns:1fr}}
 .twocol h4,.acts+h4{margin:6px 0}h4.ok{color:var(--ok)}h4.dn{color:var(--red)}
 .acts{list-style:none;counter-reset:a;padding:0;margin:0;display:grid;gap:8px}
@@ -372,7 +374,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.12';
+const APPV='2026-12-09.13';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1510,12 +1512,18 @@ const cumRO=new ResizeObserver(()=>drawCum());
 function vMet(){
  const p=S.core.profile,s=stats(),I=S.core.insights;
  const TECH=['Sottolineare','Riassunti','Mappe concettuali','Schemi','Ripetere a voce','Flashcard','Esercizi','Spiegare a qualcuno','Audio/video'];
- return `<div class="grid eq"><section class="pan c6"><h2 style="margin-bottom:6px">Come studi</h2><p class="mut sm" style="margin-bottom:14px">Queste risposte e i dati delle sessioni guidano ripassi e carichi del calendario.</p>
- <form id="mtf"><label class="f"><span>Tecniche che usi</span><div class="chips">${TECH.map(t=>`<label class="chip"><input type="checkbox" name="tech" value="${t}" ${p.tech.includes(t)?'checked':''}>${t}</label>`).join('')}</div></label>
- <label class="f"><span>Quando ti concentri meglio</span><div class="chips">${['Mattina','Pomeriggio','Sera','Notte'].map(t=>`<label class="chip"><input type="radio" name="best" value="${t}" ${p.best===t?'checked':''}>${t}</label>`).join('')}</div></label>
- <div class="fg"><label class="f"><span>Sessione ideale</span><select name="sess">${[25,45,60,90,120].map(m=>`<option value="${m}" ${+p.sess===m?'selected':''}>${m} minuti</option>`).join('')}</select></label></div>
- <label class="f"><span>Cosa ti mette in difficoltà</span><textarea name="diff" placeholder="es. dimentico in fretta le date, mi distraggo dopo un'ora">${esc(p.diff)}</textarea></label>
- <label class="f"><span>Altro da sapere</span><textarea name="notes" placeholder="es. lavoro il martedì, preferisco ripassare a voce">${esc(p.notes)}</textarea></label></form></section>
+ /* «Altro da sapere» è diventato «Le tue note»: il testo vecchio passa lì, una frase per nota */
+ if(String(p.notes||'').trim()){String(p.notes).split(/\n+|(?<=[.;!?])\s+/).forEach(x=>remember(x,'tu'));p.notes='';save('core')}
+ const ck=(n,v,on,type='radio')=>`<label class="chip"><input type="${type}" name="${n}" value="${v}" ${on?'checked':''}>${v}</label>`;
+ return `<div class="grid eq"><section class="c6 stack grow"><div class="pan"><div class="row"><h2 style="margin:0">Come studi</h2><span class="sp"></span><span class="pill">si salva da solo</span></div>
+ <p class="mut sm" style="margin:6px 0 4px">Rispondi una volta: le risposte guidano l'analisi del metodo e la durata dei compiti.</p>
+ <form id="mtf">
+ <div class="msec"><h4><i>1</i>Quando e quanto</h4><div class="mrow">
+  <div class="f"><span>Momento migliore</span><div class="chips">${['Mattina','Pomeriggio','Sera','Notte'].map(t=>ck('best',t,p.best===t)).join('')}</div></div>
+  <div class="f"><span>Sessione ideale</span><div class="chips">${[25,45,60,90,120].map(m=>`<label class="chip"><input type="radio" name="sess" value="${m}" ${+p.sess===m?'checked':''}>${m} min</label>`).join('')}</div></div></div></div>
+ <div class="msec"><h4><i>2</i>Tecniche che usi <span class="mut sm">tocca tutte quelle che usi</span></h4><div class="chips">${TECH.map(t=>ck('tech',t,p.tech.includes(t),'checkbox')).join('')}</div></div>
+ <div class="msec"><h4><i>3</i>Cosa ti mette in difficoltà</h4><textarea name="diff" rows="2" placeholder="es. dimentico in fretta le date, mi distraggo dopo un'ora">${esc(p.diff)}</textarea></div>
+ </form></div>${memView()}</section>
  <section class="c6 stack grow">
  <div class="pan"><h3>Cosa dicono i tuoi dati</h3>${s.sessions?`<ul style="padding-left:18px;margin:0">
  ${s.realPph?`<li>Studi <b>${r1(s.realPph)} pagine/ora</b> (avevi indicato ${S.core.settings.pph}).</li>`:''}
@@ -1524,7 +1532,7 @@ function vMet(){
  ${s.rate!=null?`<li>Hai completato il <b>${Math.round(s.rate*100)}%</b> dei compiti passati.</li>`:''}</ul>`:'<p class="mut">Registra qualche sessione: qui compariranno ritmo reale, fascia oraria migliore e costanza.</p>'}</div>
  <div class="pan"><div class="row"><h3 style="margin:0">Analisi del metodo</h3><span class="sp"></span><button class="pri" id="anb">${I?'Aggiorna analisi':'Analizza il mio metodo'}</button></div><div id="anst"></div>
  ${I?insightView(I):'<p class="sm mut" style="margin-top:8px">Incrocia questionario, note e sessioni registrate. Più sessioni registri, più è precisa.</p>'}
- </div>${memView()}</section></div>`;
+ </div></section></div>`;
 }
 function analyze(){
  const p=S.core.profile,s=stats(),t=today(),L=S.logs.logs,P=S.plan.plan;
@@ -1569,7 +1577,7 @@ function insightView(I){if(!I)return'';
  <p class="sm mut" style="margin-top:8px">Aggiornata ${esc(fmtD(I.at))}</p>`}
 function memView(){const M=S.core.memory||[];
  return `<div class="pan"><div class="row"><h3 style="margin:0">Le tue note</h3><span class="sp"></span><span class="sm mut">${M.length} ${M.length===1?'cosa':'cose'}</span></div>
- <p class="sm mut" style="margin:4px 0 10px">Preferenze e abitudini tue. L'analisi del metodo ne tiene conto (es. distrazioni, momento migliore). Si aggiungono anche quando le scrivi nel Calendario («ricorda che…», «preferisco…»).</p>
+ <p class="sm mut" style="margin:4px 0 10px">Tutto il resto che conta per come studi (impegni fissi, abitudini, preferenze). Si aggiungono anche scrivendo nel Calendario «ricorda che…» o «preferisco…».</p>
  ${M.length?`<ul class="mem">${M.map(m=>`<li><span class="msrc ${m.src==='AI'?'ai':''}">${m.src==='AI'?'auto':'tu'}</span><span class="mt">${esc(m.text)}</span><button class="ghost sm" data-delmem="${esc(m.id)}" aria-label="Dimentica">×</button></li>`).join('')}</ul>`:'<p class="sm mut">Ancora vuota.</p>'}
  <form id="memf" class="askrow" style="margin-top:10px"><input id="memq" maxlength="220" placeholder="es. il lunedì ho lezione fino alle 14"><button>Aggiungi</button></form></div>`}
 
@@ -1660,7 +1668,7 @@ function bind(k){
   v.querySelectorAll('[data-dellog]').forEach(b=>b.onclick=()=>{
    const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0)withUndo('Sessione eliminata',()=>{const l=S.logs.logs[i];if(l.taskId){undoReview(l.taskId);setTaskDone(l.taskId,false)}S.logs.logs.splice(i,1);save('logs');replanAfter(l.date);render()})});
   if(calScroll){calScroll=false;const el=$('#daydet');if(el&&el.getBoundingClientRect().top>innerHeight*.6)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
- if(k==='metodo'){const f=$('#mtf');f.onchange=f.oninput=e=>{const fd=new FormData(f),p=S.core.profile;p.tech=fd.getAll('tech');p.best=fd.get('best')||'';p.sess=+fd.get('sess');p.diff=String(fd.get('diff')).slice(0,600);p.notes=String(fd.get('notes')).slice(0,600);save('core')};
+ if(k==='metodo'){const f=$('#mtf');f.onchange=f.oninput=e=>{const fd=new FormData(f),p=S.core.profile;p.tech=fd.getAll('tech');p.best=fd.get('best')||'';p.sess=+fd.get('sess');p.diff=String(fd.get('diff')).slice(0,600);save('core')};
   $('#anb').onclick=analyze;
   v.querySelectorAll('[data-delmem]').forEach(b=>b.onclick=()=>{S.core.memory=S.core.memory.filter(m=>m.id!==b.dataset.delmem);save('core');render()});
   $('#memf').onsubmit=e=>{e.preventDefault();if(remember($('#memq').value,'tu')){save('core');render();toast('Nota salvata')}}}
