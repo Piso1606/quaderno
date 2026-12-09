@@ -805,16 +805,19 @@ function openLog(pre={}){
  <label class="f"><span>Giorno</span><input type="date" name="date" value="${esc(pre.date||today())}" required></label>
  <label class="f"><span>Tipo</span><select name="type">${['studio','ripasso','rapido','simulazione'].map(t=>`<option value="${t}" ${pre.type===t?'selected':''}>${LBL[t]}</option>`).join('')}</select></label></div>
  <label class="f"><span>Materiale</span><select name="fileId">${opts}</select></label>
- <div class="fg"><label class="f"><span>Pagine fatte</span><input type="number" name="pages" min="0" inputmode="numeric" value="${esc(pre.pages??'')}" required></label>
+ <div class="fg"><label class="f"><span>Pagine fatte</span><input type="text" name="pages" autocomplete="off" placeholder="es. 210-232 oppure 23" value="${esc(pre.range??pre.pages??'')}" required><small class="mut" id="pgv" style="display:block;margin-top:4px;font-size:12px">numero di pagine o da–a</small></label>
  <label class="f"><span>Minuti</span><input type="number" name="min" min="1" inputmode="numeric" value="${esc(pre.min??'')}" required></label></div>
  <label class="f"><span>Concentrazione (1 = distratto, 5 = al massimo)</span><div class="rate">${rate('focus',pre.focus||3)}</div></label>
  <label class="f"><span>Quanto hai capito (1 = poco, 5 = tutto chiaro)</span><div class="rate">${rate('comp',pre.comp||3)}</div></label>
  <label class="f"><span>Nota (facoltativa)</span><input name="note" placeholder="es. capitolo 3 pesante, rifare esercizi"></label>
  <div class="row"><button type="submit" class="pri">Salva</button><button type="button" id="lc">Annulla</button></div></form>`;
- $('#ov').classList.add('on');$('#lf [name=pages]').focus();
+ $('#ov').classList.add('on');const pgI=$('#lf [name=pages]');pgI.focus();pgI.select();
+ const pgShow=()=>{const r=parsePages(pgI.value);pgI.setCustomValidity(r||!pgI.value.trim()?'':'Scrivi un numero (es. 23) o un intervallo (es. 210-232)');
+  $('#pgv').textContent=r?(r.from?`dalla ${r.from} alla ${r.to} = ${r.pages} ${r.pages===1?'pagina':'pagine'}`:`${r.pages} ${r.pages===1?'pagina':'pagine'}`):'numero di pagine o da–a (es. 210-232)'};
+ pgI.oninput=pgShow;pgShow();
  $('#lc').onclick=closeDlg;
- $('#lf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);
-  const l={id:uid(),date:fd.get('date'),type:fd.get('type'),fileId:fd.get('fileId'),pages:+fd.get('pages')||0,min:+fd.get('min')||0,focus:+fd.get('focus'),comp:+fd.get('comp'),note:String(fd.get('note')||'').slice(0,200),hour:pre.hour??h,taskId:pre.taskId||null};
+ $('#lf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const pr=parsePages(fd.get('pages'));if(!pr){pgI.reportValidity();return}
+  const l={id:uid(),date:fd.get('date'),type:fd.get('type'),fileId:fd.get('fileId'),pages:pr.pages,...(pr.from?{from:pr.from,to:pr.to}:{}),min:+fd.get('min')||0,focus:+fd.get('focus'),comp:+fd.get('comp'),note:String(fd.get('note')||'').slice(0,200),hour:pre.hour??h,taskId:pre.taskId||null};
   S.logs.logs.push(l);save('logs');
   if(pre.taskId)setTaskDone(pre.taskId,true);
   replanAfter(l.date);
@@ -822,6 +825,10 @@ function openLog(pre={}){
   toast(all?'Giornata completata! Ottimo lavoro':'Sessione salvata: i prossimi giorni si adattano');render();celebrate(all)};
 }
 const closeDlg=()=>$('#ov').classList.remove('on');
+/* pagine di una sessione: «23» oppure un intervallo «210-232», «210 – 232», «da 210 a 232», «210/232» */
+function parsePages(v){v=String(v||'').trim().toLowerCase().replace(/^(da|dalla|pag\.?|pagine|pp\.?)\s*/,'');
+ let m=/^(\d{1,5})\s*(?:-|–|—|\/|a|alla|fino a)\s*(\d{1,5})$/.exec(v);if(m){const a=+m[1],b=+m[2];return b>=a?{pages:b-a+1,from:a,to:b}:null}
+ m=/^(\d{1,5})$/.exec(v);return m?{pages:+m[1]}:null}
 
 /* ---------- backup: esporta / importa tutti i dati ---------- */
 const bkData=()=>JSON.stringify({app:'quaderno-di-studio',v:1,at:new Date().toISOString(),data:{core:S.core,plan:S.plan,logs:S.logs}});
@@ -1046,7 +1053,7 @@ function vCal(){
  ${exs.map(e=>`<p class="exday" style="background:${esc(e.color)}">Esame di ${esc(e.name)}</p>`).join('')}
  ${pl?groupByExam(pl.tasks).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true)).join('')}`}).join('')
   :`<p class="mut" style="margin-top:10px">${pz.has(d)?'Hai segnato questo giorno come pausa: niente studio.':'Niente in programma per questo giorno.'}</p>`}
- ${ls.length?`<details class="logs"><summary class="sm">Studiato: ${ls.length} ${ls.length>1?'sessioni':'sessione'} · ${fmtMin(ls.reduce((a,l)=>a+l.min,0))}</summary>${ls.map(l=>`<p class="sm" style="margin:6px 0"><span class="tag t-${esc(l.type)}">${esc(LBL[l.type]||l.type)}</span>${esc(fileById(l.fileId)?.name||'?')} · ${l.pages} pag. · ${fmtMin(l.min)} · concentrazione ${l.focus}/5 · comprensione ${l.comp}/5${l.note?' · '+esc(l.note):''} <button class="ghost sm" data-dellog="${esc(l.id)}">Elimina</button></p>`).join('')}</details>`:''}
+ ${ls.length?`<details class="logs"><summary class="sm">Studiato: ${ls.length} ${ls.length>1?'sessioni':'sessione'} · ${fmtMin(ls.reduce((a,l)=>a+l.min,0))}</summary>${ls.map(l=>`<p class="sm" style="margin:6px 0"><span class="tag t-${esc(l.type)}">${esc(LBL[l.type]||l.type)}</span>${esc(fileById(l.fileId)?.name||'?')} · ${l.from?`pagine ${l.from}–${l.to} (${l.pages})`:l.pages+' pag.'} · ${fmtMin(l.min)} · concentrazione ${l.focus}/5 · comprensione ${l.comp}/5${l.note?' · '+esc(l.note):''} <button class="ghost sm" data-dellog="${esc(l.id)}">Elimina</button></p>`).join('')}</details>`:''}
  <div class="row" style="margin-top:12px;gap:8px">${d<=t?`<button data-logday="${d}">+ Registra sessione</button>`:''}${canPause?`<button data-pause="${d}">${pz.has(d)?'Togli la pausa':'Segna come pausa'}</button>`:''}</div>
  </section>`;
  return `${askView()}<section class="pan">
@@ -1200,7 +1207,7 @@ function bind(k){
  const v=$('#view');
  v.querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{const[t,d]=findTask(b.dataset.tick);if(!t)return;
   if(t.done){setTaskDone(t.id,false);const i=S.logs.logs.findIndex(l=>l.taskId===t.id);if(i>=0){S.logs.logs.splice(i,1);save('logs')}replanAfter(d.date);render();return}
-  openLog({date:d.date,type:t.type,fileId:t.fileId||filesOf(t.examId)[0]?.id,pages:t.type==='simulazione'?0:t.to-t.from+1,min:t.min,taskId:t.id,hour:d.date===today()?new Date().getHours():undefined})});
+  openLog({date:d.date,type:t.type,fileId:t.fileId||filesOf(t.examId)[0]?.id,pages:t.type==='simulazione'?0:t.to-t.from+1,range:t.type==='simulazione'?undefined:`${t.from}-${t.to}`,min:t.min,taskId:t.id,hour:d.date===today()?new Date().getHours():undefined})});
  if(k==='oggi'){const tb=$('#tbtn');if(tb)tb.onclick=()=>{if(S.core.timer){const m=Math.max(1,Math.round((Date.now()-S.core.timer.t)/60000));const h=new Date(S.core.timer.t).getHours();S.core.timer=null;save('core');
    const tk=S.plan.plan?.days.find(d=>d.date===today())?.tasks.find(x=>!x.done);
    openLog(tk?{type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,min:m,taskId:tk.id,hour:h}:{min:m,hour:h});render()}
