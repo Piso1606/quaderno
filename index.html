@@ -1038,9 +1038,9 @@ const BADGES=s=>{const maxStreak=(()=>{const ds=Object.keys(s.byDay).sort();let 
 let editEx=null;
 /* ---------- flashcard dal PDF: tutto sul dispositivo, nessun servizio esterno ---------- */
 /* righe di testo delle pagine a..b, con l'altezza del carattere (per riconoscere i titoli) */
-async function pdfLines(fid,a,b){const blob=await pdfGet(fid);if(!blob)throw new Error('nopdf');const lib=await loadPdf();
+async function pdfLines(fid,a,b,prog){const blob=await pdfGet(fid);if(!blob)throw new Error('nopdf');const lib=await loadPdf();
  const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;const pages=[];
- try{for(let p=Math.max(1,a);p<=Math.min(b,doc.numPages);p++){const tc=await (await doc.getPage(p)).getTextContent();const rows=[];
+ try{for(let p=Math.max(1,a);p<=Math.min(b,doc.numPages);p++){prog?.(p,Math.min(b,doc.numPages));const tc=await (await doc.getPage(p)).getTextContent();const rows=[];
    for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],h=Math.abs(it.transform[3])||it.height||0;
     let r=rows.find(r=>Math.abs(r.y-y)<=Math.max(2,h*.3));if(!r){r={y,its:[]};rows.push(r)}r.its.push({x:it.transform[4],w:it.width||0,s:it.str,h})}
    pages.push(rows.sort((p,q)=>q.y-p.y).map(r=>{r.its.sort((p,q)=>p.x-q.x);let t='',end=null;
@@ -1092,21 +1092,38 @@ function makeCards(pages){const out=[],seen=new Set();
  return{cards:out.slice(0,25),chars}}
 
 async function openGen(fid,k){const f=fileById(fid),c=f?chapters(f).find(x=>x.k===k):null;if(!c)return;
- $('#dlg').innerHTML=`<h2>Crea flashcard dal PDF</h2><p class="sm mut">${esc(f.name)} · ${esc(c.t)} · pagine ${c.a}–${c.b}</p><p class="mut" style="margin:18px 0">Leggo il testo…</p>`;$('#ov').classList.add('on');
- if(!f.local){$('#dlg').innerHTML+=`<p class="warn">Per questo materiale non c'è un PDF su questo ${DEVN}${f.asset?': allegalo in Piano':''}. Puoi scrivere le carte a mano.</p><div class="row"><button type="button" class="ghost" id="gnx">Chiudi</button></div>`;$('#gnx').onclick=closeDlg;return}
+ const head=`<h2>Crea flashcard dal PDF</h2><p class="sm mut">${esc(f.name)} · ${esc(c.t)} · pagine ${c.a}–${c.b}</p>`;
+ if(!genStart(f,head))return;
  let r;try{r=makeCards(await pdfLines(fid,c.a,c.b))}catch(e){r=null}
- const old=new Set(qsOf(k).map(q=>q.q.toLowerCase()));const cards=(r?.cards||[]).filter(x=>!old.has(x.q.toLowerCase()));
+ if(!$('#gnp'))return;
+ genPreview(fid,head,r?[{c,...genNew(c,r)}]:null)}
+/* tutti i capitoli già letti di un materiale, leggendo il PDF una volta sola */
+async function openGenAll(fid){const f=fileById(fid);if(!f)return;const ri=readInfo()[fid],cs=chapters(f).filter(c=>readOn(ri,c.b)!==null);
+ if(!cs.length){toast('Non hai ancora finito nessun capitolo di questo materiale');return}
+ const head=`<h2>Crea flashcard dai capitoli letti</h2><p class="sm mut">${esc(f.name)} · ${cs.length} ${cs.length===1?'capitolo':'capitoli'} · pagine 1–${cs.at(-1).b}</p>`;
+ if(!genStart(f,head))return;
+ let pages=null;try{pages=await pdfLines(fid,1,cs.at(-1).b,(p,n)=>{const e=$('#gnp');if(e)e.textContent=`Leggo pagina ${p} di ${n}…`})}catch{}
+ if(!$('#gnp'))return;
+ genPreview(fid,head,pages?cs.map(c=>({c,...genNew(c,makeCards(pages.slice(c.a-1,c.b)))})):null)}
+const genNew=(c,r)=>{const old=new Set(qsOf(c.k).map(q=>q.q.toLowerCase()));return{chars:r.chars,had:old.size,cards:r.cards.filter(x=>!old.has(x.q.toLowerCase()))}};
+function genStart(f,head){$('#dlg').innerHTML=head+'<p class="mut" id="gnp" style="margin:18px 0">Leggo il testo…</p><div class="row"><button type="button" class="ghost" id="gnx">Annulla</button></div>';$('#ov').classList.add('on');$('#gnx').onclick=closeDlg;
+ if(f.local)return true;
+ $('#gnp').outerHTML=`<p class="warn">Per questo materiale non c'è un PDF su questo ${DEVN}${f.asset?': allegalo in Piano':''}. Puoi scrivere le carte a mano.</p>`;return false}
+function genPreview(fid,head,groups){
  const SRC={definizione:'definizione',titolo:'dal titolo',elenco:'elenco',numero:'numero da ricordare'};
- $('#dlg').innerHTML=`<h2>Crea flashcard dal PDF</h2><p class="sm mut">${esc(f.name)} · ${esc(c.t)} · pagine ${c.a}–${c.b}</p>
- ${!r?`<p class="warn">Non riesco ad aprire il PDF.</p>`:r.chars<200?`<p class="warn">In queste pagine non trovo testo: probabilmente il PDF è una scansione (solo immagini). Puoi scrivere le carte a mano.</p>`:!cards.length?`<p class="mut">Non ho trovato definizioni, titoli o elenchi chiari in queste pagine${old.size?' (o le carte ci sono già)':''}. Puoi scrivere le carte a mano.</p>`
- :`<p class="sm mut">Ho trovato <b>${cards.length}</b> possibili carte cercando definizioni, titoli, elenchi e numeri. Sono create in automatico: controllale, correggi il testo e togli la spunta a quelle che non ti servono.</p>
- <div id="gnl">${cards.map((x,i)=>`<div class="gcard"><input type="checkbox" checked data-gi="${i}" aria-label="Tieni questa carta"><div style="display:grid;gap:4px"><span class="gsrc">${SRC[x.src]||''}</span><input class="gq" value="${esc(x.q)}" aria-label="Domanda"><textarea class="ga" rows="3" aria-label="Risposta">${esc(x.a)}</textarea></div></div>`).join('')}</div>`}
- <div class="row" style="margin-top:12px">${cards.length?`<button type="button" class="pri" id="gna">Aggiungi ${cards.length} flashcard</button>`:''}<button type="button" class="ghost" id="gnx">${cards.length?'Annulla':'Chiudi'}</button></div>`;
- $('#gnx').onclick=closeDlg;if(!cards.length)return;
+ const tot=(groups||[]).reduce((a,g)=>a+g.cards.length,0),chars=(groups||[]).reduce((a,g)=>a+g.chars,0),many=(groups||[]).length>1;
+ const msg=!groups?`<p class="warn">Non riesco ad aprire il PDF.</p>`:chars<200*groups.length?`<p class="warn">In queste pagine non trovo testo: probabilmente il PDF è una scansione (solo immagini). Puoi scrivere le carte a mano.</p>`
+  :!tot?`<p class="mut">Non ho trovato definizioni, titoli o elenchi chiari${groups.some(g=>g.had)?' (o le carte ci sono già)':''}. Puoi scrivere le carte a mano.</p>`
+  :`<p class="sm mut">Ho trovato <b>${tot}</b> possibili carte${many?` in ${groups.filter(g=>g.cards.length).length} capitoli`:''} cercando definizioni, titoli, elenchi e numeri. Sono create in automatico: controllale, correggi il testo e togli la spunta a quelle che non ti servono.</p>`;
+ $('#dlg').innerHTML=`${head}${msg}${tot?`<div id="gnl">${groups.filter(g=>g.cards.length).map(g=>`${many?`<div class="row" style="margin:14px 0 2px;gap:8px"><b>${esc(g.c.t)}</b><span class="sm mut">p. ${g.c.a}–${g.c.b} · ${g.cards.length}</span><span class="sp"></span><button type="button" class="ghost sm" data-gnone="${esc(g.c.k)}">Togli tutte</button></div>`:''}
+  ${g.cards.map(x=>`<div class="gcard" data-gk="${esc(g.c.k)}"><input type="checkbox" checked data-gi aria-label="Tieni questa carta"><div style="display:grid;gap:4px"><span class="gsrc">${SRC[x.src]||''}</span><input class="gq" value="${esc(x.q)}" aria-label="Domanda"><textarea class="ga" rows="${many?2:3}" aria-label="Risposta">${esc(x.a)}</textarea></div></div>`).join('')}`).join('')}</div>`:''}
+ <div class="row" style="margin-top:12px;position:sticky;bottom:-22px;background:var(--card);padding:10px 0">${tot?`<button type="button" class="pri" id="gna">Aggiungi ${tot} flashcard</button>`:''}<button type="button" class="ghost" id="gnx">${tot?'Annulla':'Chiudi'}</button></div>`;
+ $('#gnx').onclick=closeDlg;if(!tot)return;
  const cnt=()=>{const n=$('#dlg').querySelectorAll('[data-gi]:checked').length;$('#gna').textContent=n?`Aggiungi ${n} flashcard`:'Nessuna carta scelta';$('#dlg').querySelectorAll('.gcard').forEach(g=>g.classList.toggle('off',!g.querySelector('[data-gi]').checked))};
  $('#dlg').querySelectorAll('[data-gi]').forEach(x=>x.onchange=cnt);
+ $('#dlg').querySelectorAll('[data-gnone]').forEach(b=>b.onclick=()=>{const on=b.dataset.on!=='1';$('#dlg').querySelectorAll(`.gcard[data-gk="${CSS.escape(b.dataset.gnone)}"] [data-gi]`).forEach(x=>x.checked=!on);b.dataset.on=on?'1':'';b.textContent=on?'Rimetti tutte':'Togli tutte';cnt()});
  $('#gna').onclick=()=>{let n=0;$('#dlg').querySelectorAll('.gcard').forEach(g=>{if(!g.querySelector('[data-gi]').checked)return;const q=g.querySelector('.gq').value.trim(),a=g.querySelector('.ga').value.trim();if(q.length<3)return;
-   S.core.questions.push({id:uid(),fileId:fid,ck:k,q:q.slice(0,240),a:a.slice(0,1200),added:today(),res:null,ok:0,ko:0,src:'auto'});n++});
+   S.core.questions.push({id:uid(),fileId:fid,ck:g.dataset.gk,q:q.slice(0,240),a:a.slice(0,1200),added:today(),res:null,ok:0,ko:0,src:'auto'});n++});
   if(!n){toast('Scegli almeno una carta');return}save('core');closeDlg();render();toast(`${n} flashcard aggiunte`)}}
 
 /* esercizio: una carta alla volta, girala, poi «non la sapevo», «abbastanza» o «bene» */
@@ -1133,7 +1150,7 @@ function openFlash(cards,title){const Q=qOrder(cards).sort((a,b)=>(cardDue(b)-ca
   if(e.key===' '||e.key==='Enter'){if($('#fcf')){e.preventDefault();flip=!flip;draw()}}else if(flip&&['1','2','3'].includes(e.key))rate(+e.key-1)};
  document.addEventListener('keydown',key)}
 
-const fcOpen=new Set();
+const fcOpen=new Set(),fcShut=new Set();
 function vFlash(){const t=today(),ex=upcoming().filter(e=>filesOf(e.id).length);
  if(!ex.length)return `<div class="pan empty"><h2>Flashcard</h2><p class="mut">Aggiungi un esame con i suoi materiali in <a href="#piano">Piano</a>: qui potrai creare le carte dal PDF ed esercitarti.</p></div>`;
  const ri=readInfo(),live=(S.core.questions||[]).filter(q=>ex.some(e=>e.id===fileById(q.fileId)?.examId)),due=live.filter(cardDue);
@@ -1143,7 +1160,9 @@ function vFlash(){const t=today(),ex=upcoming().filter(e=>filesOf(e.id).length);
  <p class="sm mut" style="margin:14px 2px">Per ogni capitolo puoi <b>creare le carte dal PDF</b>: l'app cerca nel testo definizioni, titoli, elenchi e numeri e ti propone domande con risposta da controllare. Funziona tutto su questo ${DEVN}, senza internet. Le carte tornano anche nei ripassi brevi.</p>
  <div class="stack">${ex.map(e=>{const fs=filesOf(e.id),eq=live.filter(q=>fileById(q.fileId)?.examId===e.id),ed=eq.filter(cardDue).length;
   return `<article class="pan"><div class="exhead">${exDot(e)}<h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span><span class="pill">${ed} da ripassare · ${eq.length} in tutto</span>${eq.length?`<button class="sm" data-fst="${esc(e.id)}">Esercitati</button>`:''}</div>
-  ${fs.map(f=>{const cs=chapters(f),fq=eq.filter(q=>q.fileId===f.id);return `<details data-fco="${esc(f.id)}" ${fcOpen.has(f.id)?'open':''} style="margin-top:10px"><summary><b>${esc(f.name)}</b> <span class="sm mut">· ${fq.length} ${fq.length===1?'carta':'carte'}${f.local?'':' · senza PDF su questo '+DEVN}</span></summary>
+  ${fs.map(f=>{const cs=chapters(f),fq=eq.filter(q=>q.fileId===f.id);const nRead=cs.filter(c=>readOn(ri[f.id],c.b)!==null).length;
+   return `<details data-fco="${esc(f.id)}" ${fcOpen.has(f.id)||(!fq.length&&!fcShut.has(f.id))?'open':''} style="margin-top:10px"><summary><b>${esc(f.name)}</b> <span class="sm mut">· ${fq.length} ${fq.length===1?'carta':'carte'}${f.local?'':' · senza PDF su questo '+DEVN}</span></summary>
+   ${f.local&&nRead?`<div class="row" style="margin:10px 0 4px;gap:8px"><button class="hl sm" data-fgall="${esc(f.id)}">Crea per tutti i capitoli già letti</button><span class="sm mut">${nRead} ${nRead===1?'capitolo letto':'capitoli letti'}</span></div>`:''}
    ${cs.map(c=>{const cq=fq.filter(q=>q.ck===c.k),cd=cq.filter(cardDue).length,r=readOn(ri[f.id],c.b);return `<div class="fcr"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.t)}">${esc(c.t)}</span><span class="sm mut">p. ${c.a}–${c.b}</span>
     <div class="chb"><span class="sm mut">${cq.length?`${cq.length} ${cq.length===1?'carta':'carte'}${cd?` · ${cd} da ripassare`:''}`:r===null?'da leggere':'nessuna carta'}</span><span class="sp"></span>${f.local?`<button class="ghost sm" data-fgen="${esc(f.id)}|${esc(c.k)}">Crea dal PDF</button>`:''}<button class="ghost sm" data-qs="${esc(f.id)}|${esc(c.k)}">+ Carta</button>${cq.length?`<button class="sm" data-fstc="${esc(c.k)}">Esercitati</button>`:''}</div></div>`}).join('')}</details>`}).join('')}</article>`}).join('')}</div>`}
 
@@ -1568,7 +1587,8 @@ function bind(k){
    const i=S.logs.logs.findIndex(l=>l.id===b.dataset.dellog);if(i>=0){const l=S.logs.logs[i];if(l.taskId){undoReview(l.taskId);setTaskDone(l.taskId,false)}S.logs.logs.splice(i,1);save('logs');replanAfter(l.date);render()}});
   if(calScroll){calScroll=false;const el=$('#daydet');if(el&&el.getBoundingClientRect().top>innerHeight*.6)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
  if(k==='flashcard'){
-  v.querySelectorAll('[data-fco]').forEach(d=>d.ontoggle=()=>{d.open?fcOpen.add(d.dataset.fco):fcOpen.delete(d.dataset.fco)});
+  v.querySelectorAll('[data-fco]').forEach(d=>d.ontoggle=()=>{const id=d.dataset.fco;if(d.open){fcOpen.add(id);fcShut.delete(id)}else{fcOpen.delete(id);fcShut.add(id)}});
+  v.querySelectorAll('[data-fgall]').forEach(b=>b.onclick=()=>openGenAll(b.dataset.fgall));
   v.querySelectorAll('[data-fgen]').forEach(b=>b.onclick=()=>{const[fid,k]=b.dataset.fgen.split('|');openGen(fid,k)});
   v.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const[fid,k]=b.dataset.qs.split('|');openQuestions(fid,k)});
   v.querySelectorAll('[data-fst]').forEach(b=>b.onclick=()=>{const id=b.dataset.fst,t=today();const L=(S.core.questions||[]).filter(q=>{const e=examById(fileById(q.fileId)?.examId);return e&&e.date>=t&&(!id||e.id===id)});openFlash(id?L:L.filter(cardDue),id?examById(id).name:'Tutte le materie')});
