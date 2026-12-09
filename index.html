@@ -111,6 +111,17 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 #toast.act{display:flex;align-items:center;gap:14px;pointer-events:auto}#toast.act button{background:transparent;color:var(--bg);border:1px solid currentColor;padding:5px 12px;font-weight:700}
 .sets{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.sets>summary,.addd>summary{cursor:pointer;font-weight:700}
 .addd{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 14px}.addd[open]>summary{margin-bottom:10px}
+.hero.h3{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,40px)}
+.hA{display:grid;justify-items:start;gap:6px}.hA .hdate{margin:0 0 4px}.hlab{font-size:clamp(20px,2.2vw,26px);margin:6px 0 0}
+.hB{display:grid;justify-items:center;gap:6px;text-align:center}
+.hC{display:grid;justify-items:center;position:relative;z-index:1}
+.stb{display:grid;justify-items:center;gap:10px;text-align:center;width:100%;max-width:300px}
+.stgo{width:150px;height:150px;border-radius:50%;background:#fff;color:#0a0a0b;border:0;font:800 30px Sora,sans-serif;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);cursor:pointer;transition:transform .15s}
+.stgo:hover{transform:scale(1.04)}.stgo:active{transform:scale(.97)}
+.stt{font:800 clamp(40px,5vw,56px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.std{display:grid;gap:2px}.std b{font:600 16px Sora,sans-serif}.std span{font-size:13.5px;color:rgba(255,255,255,.85)}
+.stb .nowb{background:#fff;color:#0a0a0b;border-color:#fff;font-weight:700}.stb .nowg{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+@media(max-width:700px){.hero.h3{grid-template-columns:1fr auto;gap:14px 12px}.hC{grid-column:1/-1}.hero.h3 .ring{width:104px;height:104px}.stgo{width:auto;height:auto;padding:16px 46px;border-radius:99px;font-size:22px}.stb{max-width:none}.big{font-size:clamp(64px,18vw,96px)}}
 .t-richiamo{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 .chs{margin-top:8px;display:grid;gap:0}.chr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .chr .cht{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr .chb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -307,8 +318,6 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
  #ov{padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
  #dlg{padding:18px;max-height:88vh}
 }
-/* telefono: il cerchio ripete la frase «Ancora N compiti», i compiti salgono */
-@media(max-width:700px){.hero .hl2{display:none}}
 @media(max-width:480px){.logo{font-size:17px;letter-spacing:-.02em}.hd{gap:6px;padding-left:12px;padding-right:12px}#bk,#inst{padding:0 8px}}
 @media(max-width:380px){.logo{font-size:15.5px}nav a{font-size:10.5px}}
 /* numero di oggi: pastiglia bianca arrotondata che segue la larghezza del numero */
@@ -343,7 +352,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.5';
+const APPV='2026-12-09.6';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1081,6 +1090,13 @@ function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math
  render();
  if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:m},date:today()});
  openLog(tk?{date:today(),type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min:m,taskId:tk.id,hour:h}:{min:m,hour:h})}
+/* riquadro rosso, a destra: «Inizia» che diventa il cronometro del compito */
+function startBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
+ const desc=k?`<b>${esc(examById(k.examId)?.name||'')}</b><span>${k.type==='simulazione'?'domande d\'esame':`${LBL[k.type]} · pagine ${k.from}–${k.to}`} · ${fmtMin(k.min)}</span>`:'';
+ if(tm)return `<div class="stb on"><span class="nowl">In corso</span><span class="stt" data-tmr>00:00</span><div class="std">${desc||'<b>Sessione di studio</b>'}</div>
+  <div class="row" style="gap:8px;justify-content:center"><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div></div>`;
+ if(!k)return `<div class="stb"><span class="std"><b>Tutto fatto per oggi</b><span>Se studi ancora, registralo</span></span><button type="button" class="nowg" data-freego>Avvia cronometro</button></div>`;
+ return `<div class="stb"><button type="button" class="stgo" data-nowgo="${esc(k.id)}">Inizia</button><div class="std">${desc}</div></div>`}
 /* «Ora»: il prossimo compito da fare, con un pulsante solo */
 function nowBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
  if(!k)return tm?`<div class="now"><span class="nowl">In corso</span><div class="nowt"><b>Sessione di studio</b><span>Quando finisci, registra pagine e minuti</span></div><span class="nowc" data-tmr>00:00</span><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div>`:'';
@@ -1116,14 +1132,22 @@ function vOggi(){
  const msg=!tasks.length?'':nDone===tasks.length?'Giornata completata. Ottimo lavoro!':nDone?`Ancora ${tasks.length-nDone} ${tasks.length-nDone>1?'compiti':'compito'} e hai finito.`:'Spunta ogni compito quando lo finisci.';
  const week=[...Array(7)].map((_,i)=>addD(t,i-6));
  const isP=(S.core.settings.pause||[]).includes(t);
+ if(tasks.length)return `<section class="hero h3">
+ <div class="hA"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
+ <span class="big"><span class="mark">${studyP||tasks.length}</span></span>
+ <h2 class="hlab">${studyP?'pagine da fare oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</h2>
+ <p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div>
+ <div class="hB">${ring(prog)}<p class="hsub">${nDone===tasks.length?'Giornata completata!':`${nDone} di ${tasks.length} compiti`}</p></div>
+ <div class="hC">${startBox(tasks,tm)}</div>
+ </section>${oggiBody(tasks,rv,t,P,tips,s,week,tm)}`;
  return `<section class="hero">
  <div class="hl1"><p class="hdate">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
- ${tasks.length?`<div class="row" style="align-items:flex-end;gap:14px;margin:8px 0 6px"><span class="big"><span class="mark">${studyP||tasks.length}</span></span><div><h2>${studyP?'pagine nuove oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</h2><p class="hsub">${fmtMin(mins)} in programma${doneMin?` · ${fmtMin(doneMin)} già studiati`:''}</p></div></div><p class="hmsg">${esc(msg)}</p>${nowBox(tasks,tm)}`
- :`<h1 style="margin:10px 0 8px">${isP?'Oggi è giorno di pausa':'Oggi niente in programma'}</h1><p class="hsub">${next?`Prossimo giorno di studio: ${esc(fmtD(next.date,{weekday:'long',day:'numeric',month:'long'}))}.`:up.length?'Aggiungi i materiali agli esami in Piano per riempire il calendario.':'Nessun esame in arrivo.'}</p>${nowBox(tasks,tm)}`}
+ ${`<h1 style="margin:10px 0 8px">${isP?'Oggi è giorno di pausa':'Oggi niente in programma'}</h1><p class="hsub">${next?`Prossimo giorno di studio: ${esc(fmtD(next.date,{weekday:'long',day:'numeric',month:'long'}))}.`:up.length?'Aggiungi i materiali agli esami in Piano per riempire il calendario.':'Nessun esame in arrivo.'}</p>${nowBox(tasks,tm)}`}
  </div>
- ${tasks.length?`<div class="hl2">${ring(prog)}<p class="hsub" style="text-align:center">${nDone} di ${tasks.length} compiti</p></div>`:''}
- </section>
- <div class="grid eq" style="margin-top:18px">
+ </section>${oggiBody(tasks,rv,t,P,tips,s,week,tm)}`}
+/* sotto il riquadro rosso: compiti, ripassi brevi e la fila di riquadri */
+function oggiBody(tasks,rv,t,P,tips,s,week,tm){
+ return `<div class="grid eq" style="margin-top:18px">
  <section class="pan c7">${tasks.length?`<div class="row" style="margin-bottom:6px"><h2>I compiti di oggi</h2><span class="sp"></span><button type="button" class="ghost sm" data-gloss>Cosa vogliono dire le parole?</button><button type="button" class="sm" id="logb" title="Registra pagine e minuti studiati">Registra a mano</button></div>
  ${groupByExam(tasks).map(([eid,ts])=>{const e=examById(eid);const tip=tips.find(x=>x.examId===eid)?.tip;return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'Esame')}<span class="sp"></span>${ts.length>1?`<span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span>`:''}</div>${whyLine(eid,studyPages(ts))}${tip?`<p class="sm mut">💡 ${esc(words(tip,18))}</p>`:''}${ts.map(k=>taskLine(k,true)).join('')}`}).join('')}
  ${Object.keys(P?.why?.date===t?P.why.was:{}).filter(eid=>examById(eid)&&!tasks.some(k=>k.examId===eid)).map(eid=>`<div class="subj" style="--c:${esc(examById(eid).color||'#888')}">${exDot(examById(eid))}${esc(examById(eid).name)}</div>${whyLine(eid,0)}`).join('')}`
@@ -1601,7 +1625,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const GK='quaderno-guida-vista';
 const GUIDE=[
  {t:'Benvenuto nel Quaderno di studio',b:`<p>Inserisci esami e materiali: ogni giorno l'app ti dice <b>quante pagine fare per ogni materia</b>, con ripassi e domande d'esame prima della data.</p><p>Se resti indietro o vai più veloce, il piano si ricalcola da solo.</p>`,
-  m:`<div class="row"><span class="bigN">16</span><div><b>pagine nuove oggi</b><div class="sm mut">Fisiologia 10 · Genetica 6</div></div></div>`},
+  m:`<div class="row"><span class="bigN">16</span><div><b>pagine da fare oggi</b><div class="sm mut">Fisiologia 10 · Genetica 6</div></div></div>`},
  {t:'Aggiungi gli esami',b:`<p>In <b>Piano</b> scrivi la materia e la data dell'esame.</p><p class="sm mut">Facoltativo: da quando vuoi iniziare a studiarla. Se non lo metti, si parte da subito.</p>`,
   m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Fisiologia</b><span class="sp"></span><span class="chipx">mer 20 gennaio · tra 42 giorni</span></div>`},
  {t:'Carica i materiali',b:`<ul><li><b>PDF</b>: l'app legge da sola il numero di pagine e l'indice. Il file resta sul tuo dispositivo.</li><li><b>Libro cartaceo</b>: scrivi titolo e numero di pagine.</li><li><b>Studiate prima</b>: le pagine che hai fatto prima di usare l'app, così il piano parte da quella dopo.</li></ul>`,
