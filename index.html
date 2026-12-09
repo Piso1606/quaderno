@@ -359,7 +359,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.8';
+const APPV='2026-12-09.9';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1121,7 +1121,7 @@ function heavyBox(){const P=S.plan.plan,t=today(),end=addD(t,14),st=S.core.setti
 /* a che punto è la prima lettura di ogni esame, rispetto al piano */
 function examProg(e){const P=S.plan.plan,es=examStats(e,{dbf:doneByFile()}),tot=es.tot,done=es.done,dl=es.delta;
  const risk=(P?.warns||[]).some(w=>w.startsWith(e.name+':'));
- const st=!tot?['','nessun materiale']:done>=tot?['ok','prima lettura finita']:risk?['no','a rischio: guarda in Piano']:dl<=-5?['no',`indietro di ${-dl} pagine`]:dl>=5?['ok',`avanti di ${dl} pagine`]:['ok',dl?`in linea · ${dl>0?'+':'−'}${Math.abs(dl)} ${Math.abs(dl)===1?'pagina':'pagine'}`:'in linea'];
+ const st=!tot?['','nessun materiale']:done>=tot?['ok','prima lettura finita']:risk?['no','a rischio: guarda in Piano']:dl<=-5?['no',`indietro di ${-dl} pagine`]:dl>=5?['ok',`avanti di ${dl} pagine`]:[dl<0?'part':'ok',dl?`in linea · ${dl>0?'+':'−'}${Math.abs(dl)} ${Math.abs(dl)===1?'pagina':'pagine'}`:'in linea'];
  return{tot,done,st}}
 function progBox(){const ex=upcoming().filter(e=>e.date>today());if(!ex.length)return'';
  return `<div class="pan"><h3>A che punto sei</h3>${ex.map(e=>{const p=examProg(e),pc=p.tot?Math.round(p.done/p.tot*100):0,n=diffD(today(),e.date);

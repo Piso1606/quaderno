@@ -261,6 +261,7 @@ function run(argv) {
     P.days.unshift({ date: Y, tasks: [{ id: 'y1', type: 'studio', examId: 'G', fileId: 'g1', from: 1, to: 10, min: 60 }] });
     S.logs.logs.push({ id: 'l', date: Y, type: 'studio', fileId: 'g1', pages: 6, from: 1, to: 6, min: 40 });
     const pr = api.examProg(S.core.exams[0]);
+    ok(pr.st[0] === 'part', '13b: con poche pagine arretrate il colore non è arancio');
     ok(pr.st[1] === 'in linea · −4 pagine', '13b: con 4 pagine indietro Oggi non mostra «in linea · −4 pagine» (dice: ' + pr.st[1] + ')');
   }
 
