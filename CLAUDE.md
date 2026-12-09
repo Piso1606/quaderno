@@ -16,7 +16,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 ## Regole del piano scelte dall'utente
 - Le scadenze («finire X entro il giorno Y») sono la data esatta di fine, non prima.
 - Nessun limite di ore giornaliere: il carico si distribuisce in base a esami e obiettivi.
-- Tema nero e rosso.
+- Tema nero e rosso di base; colore principale a scelta tra 5 temi (Rosso, Blu, Verde, Viola, Arancio) dal pallino accanto a «Backup» (`THEMES`, `applyTheme`, `themeMenu`). Si salva in `settings.theme` (quindi nel backup) e in localStorage `quaderno-tema` (letto nell'`<head>` per non avere il lampo rosso). I colori del tema sono variabili CSS (`--hl`, `--brand`, `--blue`, `--rgb`, `--rgb2`, `--dark`, `--g1..3`): non scrivere rossi a mano. Verde/arancio/rosso degli stati e i colori degli esami non cambiano col tema.
 - Una materia si può mettere in pausa (regola `kind:'hold'`: `from`, `to`, `phase` facoltativa `studio`/`ripasso`, `wd` facoltativo per «ogni sabato»). L'elenco delle frasi capite è in `askHelp()`: se aggiungi frasi nuove in `parseLocal`, aggiorna anche quello.
 
 - Guida al primo avvio: `GUIDE` / `openGuide()`, si apre da sola una volta (chiave `quaderno-guida-vista`) se non ci sono esami; link «Guida» in fondo. «Prova con un esempio» (`loadDemo`/`clearDemo`) usa id che iniziano con `demo_`: se cambi le funzioni principali, aggiorna anche testi e mini-anteprime della guida.

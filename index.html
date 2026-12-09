@@ -6,6 +6,7 @@
 <title>Quaderno di studio</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#09090b">
+<script>try{var T=localStorage.getItem("quaderno-tema");if(T)document.documentElement.dataset.theme=T}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quaderno">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +21,13 @@
    LAYOUT: schede in alto; Piano = colonna larga di esami + colonna stretta con ore e strategia; si impila sotto 900px. */
 :root{color-scheme:dark;
 --bg:#09090b;--card:#141417;--ink:#f6f3f3;--mut:#a59fa2;--line:#2a2629;--blue:#ff4d61;--brand:#e5172f;--red:#ff6b7a;--hl:#ff2d44;--hlink:#fff;
---soft:#1f1c1f;--ok:#3ddc84;--orange:#ff8a3d;--glow:0 10px 30px -12px rgba(229,23,47,.55)}
+--soft:#1f1c1f;--ok:#3ddc84;--orange:#ff8a3d;--glow:0 10px 30px -12px rgba(var(--rgb2),.55);
+--rgb:255,45,68;--rgb2:229,23,47;--dark:#c20f22;--g1:#ff3b50;--g2:#d1132a;--g3:#5c0612}
+/* temi: cambiano solo il colore principale (i colori con un significato, verde/arancio/rosso degli stati, restano) */
+:root[data-theme=blu]{--hl:#3d7bff;--brand:#1f5fe6;--blue:#7aa5ff;--rgb:61,123,255;--rgb2:31,95,230;--dark:#1a47c2;--g1:#4f8cff;--g2:#1f4fd1;--g3:#0b1f5c}
+:root[data-theme=verde]{--hl:#19b864;--brand:#109a52;--blue:#4fdc8e;--rgb:25,184,100;--rgb2:16,154,82;--dark:#0b7a40;--g1:#27c873;--g2:#0f8f4c;--g3:#053d20}
+:root[data-theme=viola]{--hl:#9b5cff;--brand:#7c3aed;--blue:#b892ff;--rgb:155,92,255;--rgb2:124,58,237;--dark:#5b21b6;--g1:#a96bff;--g2:#6d28d9;--g3:#2a0e5c}
+:root[data-theme=arancio]{--hl:#ff7a1a;--brand:#e8620a;--blue:#ffa15c;--rgb:255,122,26;--rgb2:232,98,10;--dark:#b84a06;--g1:#ff8c3a;--g2:#d9580a;--g3:#5a2104}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -28,13 +35,13 @@ h1,h2,h3{font-family:Sora,"Instrument Sans",sans-serif;font-weight:700;letter-sp
 h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:26px}h3{font-size:20px}
 p{margin:.3em 0}
 .mut{color:var(--mut)}.sm{font-size:14px}
-header{position:sticky;top:0;z-index:5;background:rgba(5,5,6,.92);backdrop-filter:blur(10px);color:#fff;border-bottom:2px solid var(--brand);box-shadow:0 6px 24px -10px rgba(229,23,47,.45)}
+header{position:sticky;top:0;z-index:5;background:rgba(5,5,6,.92);backdrop-filter:blur(10px);color:#fff;border-bottom:2px solid var(--brand);box-shadow:0 6px 24px -10px rgba(var(--rgb2),.45)}
 #pdfv{position:fixed;inset:0;z-index:30;background:#09090b;display:none;flex-direction:column}#pdfv.on{display:flex}
 #pdfv .bar2{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}#pdfv .bar2 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pdfv iframe{flex:1;border:0;width:100%;background:#fff}#pdfv iframe[hidden]{display:none}
 #pdfpg{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 0;background:#2a2629}#pdfpg[hidden]{display:none}#pdfpg .pg{margin:0 auto 8px;width:calc(100% - 16px);max-width:1000px;background:#fff;position:relative}#pdfpg canvas{display:block;width:100%;height:auto}#pdfpg .pg span{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:13px}
 #pdfv .bar2{padding-top:max(10px,env(safe-area-inset-top))}
-#bk.due{border-color:var(--hl);box-shadow:0 0 0 2px rgba(255,45,68,.35)}#bk.due::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--hl)}
+#bk.due{border-color:var(--hl);box-shadow:0 0 0 2px rgba(var(--rgb),.35)}#bk.due::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--hl)}
 button.lnk0{background:none;border:0;padding:2px 0;min-height:0;font:inherit;font-weight:400;color:var(--mut);cursor:pointer;text-align:left}button.lnk0:hover{color:var(--ink);text-decoration:underline}
 .askhelp{margin-top:6px}.askhelp summary{cursor:pointer;color:var(--blue)}
 a.lnk,label.lnk{color:var(--blue);cursor:pointer;text-decoration:underline}
@@ -42,10 +49,14 @@ a.lnk,label.lnk{color:var(--blue);cursor:pointer;text-decoration:underline}
 .logo{font:26px Sora,sans-serif;white-space:nowrap}.logo b{background:var(--hl);color:var(--hlink);font-weight:400;padding:0 .15em}
 nav{display:flex;gap:4px;overflow-x:auto;flex:1}
 nav a{flex:none;padding:10px 14px;border-radius:999px;color:#fff;text-decoration:none;font-weight:500;font-size:15px}
-nav a:hover{background:rgba(255,45,68,.16)}nav a.on{background:var(--hl);color:var(--hlink);font-weight:700}
+nav a:hover{background:rgba(var(--rgb),.16)}nav a.on{background:var(--hl);color:var(--hlink);font-weight:700}
+#th{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}#th i{width:16px;height:16px;border-radius:50%;background:var(--hl);box-shadow:0 0 10px rgba(var(--rgb),.7)}
+#thm{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:grid;min-width:170px}
+#thm button{justify-content:flex-start;gap:10px;background:transparent;border:0;padding:9px 12px;border-radius:10px;color:var(--ink);font-weight:600}#thm button:hover{background:var(--soft)}
+#thm button i{width:16px;height:16px;border-radius:50%;flex:none}#thm button .ck{margin-left:auto;opacity:0}#thm button.on .ck{opacity:1}
 #gd{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%;font-size:15px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
 #bk,#inst{min-height:34px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
-#sync{font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap}@media(max-width:900px){#sync{display:none}.hd{gap:10px}}
+#sync{font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap}@media(max-width:1400px){#sync{display:none}}@media(max-width:900px){.hd{gap:10px}}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
@@ -60,7 +71,7 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80p
 .sp{flex:1}
 button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 button:hover,.btn:hover{background:var(--soft)}
-button.pri{background:linear-gradient(135deg,#ff2d44,#c20f22);color:#fff;border-color:transparent;box-shadow:var(--glow)}button.pri:hover{opacity:.88}
+button.pri{background:linear-gradient(135deg,var(--hl),var(--dark));color:#fff;border-color:transparent;box-shadow:var(--glow)}button.pri:hover{opacity:.88}
 button.hl{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 button.ghost{border-color:transparent;background:none}
 button.sm{min-height:36px;padding:0 12px;font-size:14px}
@@ -253,7 +264,7 @@ table.t tr.today td{background:color-mix(in srgb,var(--hl) 25%,transparent)}
 .day .subj{padding-top:10px;margin-top:4px}
 .logs{margin-top:6px}.logs summary{cursor:pointer;color:var(--mut);padding:6px 0}
 
-.hero{--hl:#fff;--hlink:#0a0a0b;background:radial-gradient(120% 140% at 0% 0%,#ff3b50 0%,#d1132a 45%,#5c0612 100%);box-shadow:0 18px 50px -20px rgba(229,23,47,.7);color:#fff;border-radius:22px;padding:clamp(20px,3vw,34px);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden}
+.hero{--hl:#fff;--hlink:#0a0a0b;background:radial-gradient(120% 140% at 0% 0%,var(--g1) 0%,var(--g2) 45%,var(--g3) 100%);box-shadow:0 18px 50px -20px rgba(var(--rgb2),.7);color:#fff;border-radius:22px;padding:clamp(20px,3vw,34px);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
 .hero h1,.hero h2{color:#fff}.hero .mark{color:var(--hlink)}
 .hl1{flex:1 1 380px}.hl2{flex:none;display:grid;justify-items:center;gap:4px}
@@ -317,7 +328,7 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,5,6,.97)}/* altrimenti il menu fisso resta dentro l'intestazione */
  .hd{flex-wrap:nowrap;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
  .logo{font-size:19px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
- #bk,#inst{min-height:32px;padding:0 10px;font-size:12px;flex:none}#gd{min-height:32px;width:32px;flex:none}
+ #bk,#inst{min-height:32px;padding:0 10px;font-size:12px;flex:none}#gd,#th{min-height:32px;width:32px;flex:none}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(5,5,6,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;overflow:visible}
  nav a{flex:1;text-align:center;padding:10px 2px;font-size:12.5px;min-width:0}
  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -325,17 +336,17 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
  #ov{padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
  #dlg{padding:18px;max-height:88vh}
 }
-@media(max-width:480px){.logo{font-size:17px;letter-spacing:-.02em}.hd{gap:6px;padding-left:12px;padding-right:12px}#bk,#inst{padding:0 8px}}
-@media(max-width:380px){.logo{font-size:15.5px}nav a{font-size:10.5px}}
+@media(max-width:480px){.logo{font-size:16px;letter-spacing:-.02em}.hd{gap:5px;padding-left:12px;padding-right:12px}#bk,#inst{padding:0 8px}}
+@media(max-width:380px){.logo{font-size:14.5px}nav a{font-size:10.5px}}
 /* numero di oggi: pastiglia bianca arrotondata che segue la larghezza del numero */
 .hero .big .mark{display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;background:#fff;color:#0a0a0b;border-radius:.24em;padding:.1em .2em .08em;line-height:.9;font-weight:800;letter-spacing:-.03em;box-shadow:0 12px 30px -10px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.06)}
 /* tema nero e rosso */
-body{background:radial-gradient(1000px 460px at 8% -8%,rgba(229,23,47,.20),transparent 62%),radial-gradient(800px 420px at 100% 0%,rgba(229,23,47,.08),transparent 60%),var(--bg);background-attachment:fixed}
+body{background:radial-gradient(1000px 460px at 8% -8%,rgba(var(--rgb2),.20),transparent 62%),radial-gradient(800px 420px at 100% 0%,rgba(var(--rgb2),.08),transparent 60%),var(--bg);background-attachment:fixed}
 .pan{background:linear-gradient(180deg,#18181c,#131316)}
-.logo b{border-radius:6px;box-shadow:0 0 18px rgba(255,45,68,.55)}
-nav a.on{box-shadow:0 0 16px rgba(255,45,68,.5)}
+.logo b{border-radius:6px;box-shadow:0 0 18px rgba(var(--rgb),.55)}
+nav a.on{box-shadow:0 0 16px rgba(var(--rgb),.5)}
 h1,h2{letter-spacing:-.025em}
-::selection{background:#ff2d44;color:#fff}
+::selection{background:var(--hl);color:#fff}
 </style>
 </head>
 <body>
@@ -345,6 +356,7 @@ h1,h2{letter-spacing:-.025em}
 <a href="#oggi">Oggi</a><a href="#piano">Piano</a><a href="#calendario">Calendario</a><a href="#andamento">Andamento</a><a href="#metodo">Metodo</a>
 </nav>
 <button id="inst" hidden>Aggiungi al Dock</button>
+<button id="th" type="button" title="Colore del tema" aria-label="Colore del tema" aria-haspopup="true" aria-expanded="false"><i></i></button>
 <button id="bk" title="Esporta o importa tutti i tuoi dati">Backup</button>
 <button id="gd" data-guide title="Guida: come funziona l'app" aria-label="Guida">?</button>
 <span id="sync">Caricamento…</span>
@@ -359,7 +371,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.9';
+const APPV='2026-12-09.10';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -416,7 +428,7 @@ const LS='quaderno-studio-v1';
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{setSync('Spazio pieno: fai un backup')}}
 function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS));if(v)for(const k of ['core','plan','logs'])if(v[k])S[k]=Object.assign(structuredClone(DEF[k]),v[k])}catch{}}
 function save(k){lsSave()}
-const setSync=t=>{$('#sync').textContent=t};
+const setSync=t=>{$('#sync').textContent=t;/* sotto i 1400px la scritta è nascosta: gli avvisi importanti diventano un messaggio */if(/pieno/i.test(t)&&getComputedStyle($('#sync')).display==='none')toast(t)};
 
 /* versione precedente: un solo esame nelle impostazioni -> lo trasformo in esame */
 function migrate(){
@@ -994,6 +1006,19 @@ function toastAct(m,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</
 /* elimina subito, ma con «Annulla»: rimette tutti i dati com'erano un attimo prima */
 function withUndo(msg,fn){const snap=JSON.stringify({core:S.core,plan:S.plan,logs:S.logs});fn();
  toastAct(msg,'Annulla',()=>{const d=JSON.parse(snap);S.core=d.core;S.plan=d.plan;S.logs=d.logs;lsSave();render();toast('Ripristinato')})}
+/* ---------- tema: cinque colori, salvato nelle impostazioni (e quindi nel backup) e sul dispositivo ---------- */
+const THEMES=[['rosso','Rosso','#ff2d44'],['blu','Blu','#3d7bff'],['verde','Verde','#19b864'],['viola','Viola','#9b5cff'],['arancio','Arancio','#ff7a1a']];
+function applyTheme(){const t=S.core.settings.theme;const v=THEMES.some(x=>x[0]===t)&&t!=='rosso'?t:'';if((document.documentElement.dataset.theme||'')!==v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
+ try{v?localStorage.setItem('quaderno-tema',v):localStorage.removeItem('quaderno-tema')}catch{}const n=THEMES.find(x=>x[0]===(v||'rosso'))[1];$('#th').title=`Colore del tema: ${n}`}
+function themeMenu(){const old=$('#thm');const b=$('#th');if(old){old.remove();b.setAttribute('aria-expanded','false');return}
+ const cur=S.core.settings.theme||'rosso',m=document.createElement('div');m.id='thm';m.setAttribute('role','menu');
+ m.innerHTML=THEMES.map(([k,n,c])=>`<button type="button" role="menuitemradio" aria-checked="${k===cur}" class="${k===cur?'on':''}" data-th="${k}"><i style="background:${c}"></i>${n}<span class="ck">✓</span></button>`).join('');
+ document.body.append(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+'px';b.setAttribute('aria-expanded','true');
+ m.querySelectorAll('[data-th]').forEach(x=>x.onclick=()=>{S.core.settings.theme=x.dataset.th;save('core');applyTheme();m.remove();b.setAttribute('aria-expanded','false');render()});m.querySelector('.on')?.focus()}
+$('#th').onclick=e=>{e.stopPropagation();themeMenu()};
+document.addEventListener('click',e=>{if($('#thm')&&!e.target.closest('#thm,#th')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#thm')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false');$('#th').focus()}});
+addEventListener('resize',()=>{if($('#thm')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false')}});
 /* ---------- copie automatiche: una al giorno (le ultime 7) e una prima di importare o ripristinare, solo su questo dispositivo ---------- */
 let cpP=null;
 const cpDb=()=>cpP||(cpP=new Promise((ok,ko)=>{if(!globalThis.indexedDB)return ko(new Error('no idb'));const r=indexedDB.open('quaderno-copie',1);r.onupgradeneeded=()=>r.result.createObjectStore('copie');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
@@ -1172,7 +1197,7 @@ function oggiBody(tasks,rv,t,P,tips,s,week,tm){
 }
 function celebrate(big){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const box=document.createElement('div');box.className='confetti';const cols=['#ff2d44','#ffffff','#ff8a00','#c20f22','#ff6b7a','#ffd0d5'];
+ const box=document.createElement('div');box.className='confetti';const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const cols=[cv('--hl'),'#ffffff','#ff8a00',cv('--dark'),cv('--blue'),'#ffffff'];
  const n=big?70:26;for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=(big?Math.random()*100:40+Math.random()*20)+'vw';p.style.background=cols[i%cols.length];p.style.setProperty('--dx',(Math.random()*240-120)+'px');p.style.setProperty('--r',(Math.random()*720)+'deg');p.style.animationDelay=(Math.random()*.25)+'s';box.append(p)}
  document.body.append(box);setTimeout(()=>box.remove(),2200)}
 const BADGES=s=>{const maxStreak=(()=>{const ds=Object.keys(s.byDay).sort();let b=0,c=0,p=null;for(const d of ds){c=p&&addD(p,1)===d?c+1:1;b=Math.max(b,c);p=d}return b})();
@@ -1540,6 +1565,7 @@ let tInt=null;
 function render(){
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
+ applyTheme();
  try{$('#view').innerHTML=safWarn()+(isDemo()?`<div class="demob"><span>👀 <b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
  cumRO.disconnect();if(k==='andamento'){const c=$('#cum');if(c){cumRO.observe(c);drawCum()}}
  clearInterval(tInt);if(S.core.timer&&$('[data-tmr]')){const up=()=>{if(!S.core.timer)return;const s=Math.floor((Date.now()-S.core.timer.t)/1000);document.querySelectorAll('[data-tmr]').forEach(x=>x.textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`)};up();tInt=setInterval(up,1000)}
