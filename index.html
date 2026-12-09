@@ -186,7 +186,8 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .ai{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px}
 .empty{text-align:center;padding:40px 16px}
-.exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exc .exhead{cursor:pointer}.exc:not(.open){padding-top:16px;padding-bottom:16px}.exc:not(.open):hover{border-color:color-mix(in srgb,var(--hl) 35%,var(--line))}.exchev{min-width:34px;justify-content:center;font-size:14px}@media(max-width:560px){.exc .exhead{gap:8px 10px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
+.exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exc .exhead{cursor:pointer}.exc:not(.open){padding-top:16px;padding-bottom:16px}.exc:not(.open):hover{border-color:color-mix(in srgb,var(--hl) 35%,var(--line))}.fitl{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-weight:500}.fitl.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}.fitl.part{background:color-mix(in srgb,var(--orange) 12%,transparent);color:var(--orange)}.fitl.no{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fitpv{color:var(--mut)}.fitp{margin-right:8px;font-size:12px;padding:2px 8px;vertical-align:1px}.fitpv b{color:var(--ink)}
+.exchev{min-width:34px;justify-content:center;font-size:14px}.exc{container-type:inline-size}@container (max-width:640px){.exc .exhead{gap:8px 10px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
 .exhead .dot{width:18px;height:18px}
 .exdot{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:1px solid transparent;flex:none}.exdot:hover{border-color:var(--line);background:var(--soft)}.exdot i{width:18px;height:18px;border-radius:50%}
 .exg{display:grid;grid-template-columns:repeat(5,34px);gap:6px;padding:4px}.exg button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:2px solid transparent}.exg button.on{border-color:var(--ink)}.exg button:hover{background:var(--soft)}.exg i{width:22px;height:22px;border-radius:50%}
@@ -374,7 +375,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.14';
+const APPV='2026-12-10.1';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -408,7 +409,7 @@ const COLS=['#ff2d44','#8e8e9a','#ff8a00','#8f1023','#e0a400','#ff5c8a','#4d4d57
 const COLN=['Rosso','Grigio','Arancio','Bordeaux','Oro','Rosa','Antracite','Corallo','Blu','Viola'];
 const DF={1:1.25,2:1,3:.75};
 const r1=n=>Math.round(n*10)/10;
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),Math.max(3500,m.length*55))};
 const fmtMin=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 /* dispositivo: testi e installazione giusti per Mac, iPhone, iPad, Android, Windows */
 const UA=navigator.userAgent;
@@ -601,7 +602,7 @@ function buildPlan(from,boost=1,skipT=new Set(),plus={}){
    pool-=spent;open=nx;if(spent<1)break}
   const used=new Set();
   for(const x of chosen){let m=alloc.get(x.e.id)||0;const i=x.items[0];if(m<10&&m<itemMin(i)-.5)continue;/* un avanzo piccolo si chiude comunque, se no la materia resta bloccata */
-   const mini=i.type==='studio'&&wdi(d)===6&&i.next>15&&m>=60;if(mini)m-=20;
+   const mini=i.type==='studio'&&wdi(d)===6&&i.next>15&&m>=60&&!actDl(x,d).length;/* con una scadenza in corso il mini-ripasso non ruba pagine */if(mini)m-=20;
    let n=Math.max(1,Math.round(m/60*i.pph));let to=Math.min(i.f.pages,i.next+n-1);if(i.type==='studio')to=snap(i.f,i.next,to);n=to-i.next+1;
    tasks.push({id:uid(),examId:x.e.id,fileId:i.f.id,type:i.type,from:i.next,to,min:Math.round(n/i.pph*60)+(mini?20:0),note:mini?'+ mini-ripasso delle pagine già fatte (20 min)':''});
    i.next=to+1;if(i.next>i.f.pages)x.items.shift();used.add(x.e.id)}
@@ -670,6 +671,25 @@ function examStats(e,s){
  return{tot,done,left:tot-done,days:diffD(t,e.date),need:studyDays?Math.ceil((tot-done)/Math.max(1,studyDays*.85)):null,pace:p14/14,delta:doneTD-planned}
 }
 
+/* «ci sta?»: dopo il ricalcolo del piano dice se le pagine di un esame entrano nei giorni che mancano */
+function fitCheck(e){const fs=filesOf(e.id);if(!fs.length)return null;const es=examStats(e,stats());if(es.left<=0||e.date<=today())return null;
+ const P=S.plan.plan,w=(P?.warns||[]).find(x=>x.startsWith(e.name+':'));
+ if(w){const r=w.slice(e.name.length+1).trim();return{cls:'no',short:'non ci sta',txt:'Non ci sta: '+r}}
+ const ds=(P?.days||[]).filter(d=>d.date>=today()&&d.date<e.date).map(d=>mainT(d.tasks).reduce((a,k)=>a+k.min,0)),max=ds.length?Math.max(...ds):0;
+ const pph=+e.pph||effPph(),h=es.need?fmtMin(es.need/pph*60):'';
+ const base=es.need?`circa ${es.need} pagine al giorno (${h} per questa materia)`:'';
+ if(max>HEAVY)return{cls:'part',short:'ci sta, ma stretto',txt:`Ci sta, ma è stretto: ${base}, e con gli altri esami alcuni giorni arrivano a ${fmtMin(max)} di studio.`};
+ return{cls:'ok',short:'ci sta',txt:`Ci sta: ${base}${max?`; la giornata più piena è di ${fmtMin(max)}`:''}.`}}
+/* prima di aggiungere un esame: giorni liberi fino alla data e quanto sono già carichi */
+function fitPreview(date,start){const t=today();if(!date||date<=t)return'';const from=start&&start>t&&start<date?start:t;
+ let n=0;for(let d=from;d<date;d=addD(d,1))if(availMin(d)>0)n++;
+ const ds=(S.plan.plan?.days||[]).filter(d=>d.date>=from&&d.date<date).map(d=>mainT(d.tasks).reduce((a,k)=>a+k.min,0));
+ const busy=ds.filter(m=>m>0),avg=busy.length?busy.reduce((a,b)=>a+b,0)/ds.length:0,max=busy.length?Math.max(...busy):0;
+ return `Fino all'esame hai <b>${n} ${n===1?'giorno':'giorni'} di studio</b>.${avg?` In quei giorni hai già in media <b>${fmtMin(avg)}</b> al giorno per gli altri esami (massimo ${fmtMin(max)}).`:' Per ora sono liberi.'} Dopo aver aggiunto i materiali ti dico se ci sta.`}
+/* il messaggio dopo una modifica: l'esame toccato e gli altri che per colpa sua non ci stanno più */
+const fitMsg=(id,before)=>{const e=examById(id),f=e&&fitCheck(e),now=S.core.exams.filter(x=>x.id!==id&&fitCheck(x)?.cls==='no').map(x=>x.name).filter(n=>!before.includes(n));
+ return (f?f.txt:'Calendario aggiornato.')+(now.length?` Attenzione: ora non ci sta più ${now.join(', ')}.`:'')};
+const fitNo=()=>S.core.exams.filter(x=>fitCheck(x)?.cls==='no').map(x=>x.name);
 /* ---------- assistente locale: niente Claude, tutto calcolato nell'app ---------- */
 const memTexts=()=>(S.core.memory||[]).map(m=>m.text);
 function remember(text,src='tu'){text=String(text||'').trim().slice(0,220);if(text.length<3)return false;
@@ -958,7 +978,7 @@ async function addFiles(list,examId){
   try{const info=await readPdf(file);
    const f={id:uid(),examId,name:file.name.replace(/\.pdf$/i,'').slice(0,120),pages:info.pages,outline:info.outline,toc:info.toc,diff:2,asset:null,added:today()};
    try{await pdfPut(f.id,file);f.local=true}catch{}
-   S.core.files.push(f);save('core');regen();render();toast(`${f.name}: ${f.pages} pagine${f.outline.length?', '+f.outline.length+' capitoli':''}. Calendario aggiornato.`)}
+   const b0=fitNo();S.core.files.push(f);save('core');regen();render();toast(`${f.name}: ${f.pages} pagine${f.outline.length?', '+f.outline.length+' capitoli':''}. ${fitMsg(examId,b0)}`)}
   catch{toast('Non riesco a leggere '+file.name)}
  }
  if(st())st().textContent='';
@@ -1310,7 +1330,7 @@ function vPiano(){
  const strat=S.core.strategy,P=S.plan.plan;
  const card=e=>{const fs=filesOf(e.id),es=examStats(e,s),tip=strat?.exams?.find(x=>x.examId===e.id)?.tip;
   /* chiusa: una riga con nome, data e avanzamento; aperta (clic sulla riga): materiali, capitoli, aggiungi */
-  const open=!fs.length||KEEP.has('ex-'+e.id)||editEx===e.id;
+  const open=!fs.length||KEEP.has('ex-'+e.id)||editEx===e.id,fit=fitCheck(e);
   return `<article class="pan exc ${open?'open':''}" data-exam="${esc(e.id)}">
   <div class="exhead" data-exopen="${esc(e.id)}"><button type="button" class="exdot" data-excol="${esc(e.id)}" title="Cambia colore" aria-label="Cambia il colore di ${esc(e.name)}" aria-haspopup="true"><i style="background:${esc(e.color||'#888')}"></i></button><h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span>${e.start&&e.start>t?`<span class="pill">si inizia ${esc(fmtD(e.start,{day:'numeric',month:'short'}))}</span>`:''}<span class="pill">${esc(fmtD(e.date,{weekday:'short',day:'numeric',month:'long'}))} · ${tra(es.days)}</span>
   <button class="ghost sm" data-edit="${esc(e.id)}">${editEx===e.id?'Chiudi':'Modifica'}</button>${fs.length?`<button type="button" class="ghost sm exchev" data-exopen="${esc(e.id)}" aria-expanded="${open}" aria-label="${open?'Chiudi':'Apri'} ${esc(e.name)}">${open?'▴':'▾'}</button>`:''}</div>
@@ -1321,7 +1341,8 @@ function vPiano(){
    <label class="f"><span>Pagine/ora per questa materia</span><input type="number" name="pph" min="1" step="0.5" value="${esc(e.pph||'')}" placeholder="come le altre (${effPph()})"></label>
    <div class="f" style="grid-column:1/-1"><span>Colore</span><div class="sws" role="radiogroup" aria-label="Colore della materia">${COLS.map((c,i)=>`<label class="sw" title="${COLN[i]}"><input type="radio" name="color" value="${c}" ${e.color===c?'checked':''} aria-label="${COLN[i]}"><i style="background:${c}"></i></label>`).join('')}</div></div>
    <div class="row"><button class="pri" type="submit">Salva</button><button type="button" class="ghost" data-delex="${esc(e.id)}">Elimina esame</button></div></form>`:''}
-  <p class="sm mut" style="margin-top:8px">${fs.length?`${fs.length} ${fs.length>1?'materiali':'materiale'} · ${es.tot} pagine · ${es.done} studiate${es.need!=null&&es.left>0?` · servono circa <b>${es.need} pag./giorno</b>`:es.left<=0&&es.tot?' · tutto studiato, ora ripassi':''}`:'Nessun materiale: aggiungine uno qui sotto.'}</p>
+  <p class="sm mut" style="margin-top:8px">${!open&&fit?`<span class="pill ${fit.cls} fitp" title="${esc(fit.txt)}">${fit.short}</span>`:''}${fs.length?`${fs.length} ${fs.length>1?'materiali':'materiale'} · ${es.tot} pagine · ${es.done} studiate${es.need!=null&&es.left>0?` · servono circa <b>${es.need} pag./giorno</b>`:es.left<=0&&es.tot?' · tutto studiato, ora ripassi':''}`:'Nessun materiale: aggiungine uno qui sotto.'}</p>
+  ${open&&fit?`<p class="sm fitl ${fit.cls}">${esc(fit.txt)}</p>`:''}
   ${es.tot?`<div class="bar" style="height:8px;margin-top:6px"><i style="width:${es.done/es.tot*100}%;background:${esc(e.color)}"></i></div>`:''}
   ${open?`${tip?`<p class="sm" style="margin-top:8px"><b>Consiglio:</b> ${esc(words(tip,18))}</p>`:''}
   ${qsOfExam(e.id).length?`<div class="row" style="margin-top:10px"><button class="sm" data-quiz="${esc(e.id)}">Allenati con le domande (${qsOfExam(e.id).length})</button></div>`:''}
@@ -1346,7 +1367,7 @@ function vPiano(){
  ${!fut.length||KEEP.has('newex')?`<form id="nex" class="fg" style="margin-top:14px"><label class="f"><span>Materia</span><input name="name" required placeholder="es. Diritto privato"></label>
  <label class="f"><span>Data esame</span><input type="date" name="date" required min="${addD(t,1)}"></label>
  <label class="f"><span>Inizio a studiarlo dal <small class="mut">(facoltativo)</small></span><input type="date" name="start" min="${t}"></label>
- <div><button class="pri" type="submit">Aggiungi esame</button></div></form>
+ <div><button class="pri" type="submit">Aggiungi esame</button></div><p class="sm fitpv" id="fitpv" style="grid-column:1/-1;margin:2px 0 0"></p></form>
  <p class="sm mut">Poi aggiungi i materiali nel riquadro dell'esame: il calendario si aggiorna da solo.</p>`:''}</div>
  ${fut.map(card).join('')}
  ${past.length?`<details class="pan"><summary><b>Esami passati (${past.length})</b></summary>${past.map(e=>`<p class="row" style="margin-top:10px">${exDot(e)}${esc(e.name)} <span class="mut sm">${esc(fmtD(e.date,{day:'numeric',month:'long',year:'numeric'}))}</span><span class="sp"></span><button class="ghost sm" data-delex="${esc(e.id)}">Elimina</button></p>`).join('')}</details>`:''}
@@ -1625,24 +1646,25 @@ function bind(k){
   v.querySelectorAll('[data-exopen]').forEach(h=>h.onclick=ev=>{if(ev.target.closest('button,a,input,select,label')&&!ev.target.closest('.exchev'))return;ev.stopPropagation();const k='ex-'+h.dataset.exopen;
    if(KEEP.has(k)||(!filesOf(h.dataset.exopen).length)){KEEP.delete(k);if(editEx===h.dataset.exopen)editEx=null}else KEEP.add(k);render()});
   v.querySelector('[data-newex]')?.addEventListener('click',()=>{KEEP.has('newex')?KEEP.delete('newex'):KEEP.add('newex');render();$('#nex [name=name]')?.focus()});
+  if($('#nex'))$('#nex').oninput=$('#nex').onchange=()=>{const f=$('#nex');$('#fitpv').innerHTML=fitPreview(f.date.value,f.start.value)};
   if($('#nex'))$('#nex').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const date=fd.get('date');if(!date||date<=today()){toast('Scegli una data futura');return}
    const used=new Set(S.core.exams.filter(x=>x.date>=today()).map(x=>x.color));
    const ex={id:uid(),name:String(fd.get('name')).trim().slice(0,80),date,start:fd.get('start')&&fd.get('start')<date?fd.get('start'):null,color:COLS.find(c=>!used.has(c))||COLS[S.core.exams.length%COLS.length],pph:null};
-   S.core.exams.push(ex);KEEP.delete('newex');changed();toast(ex.name+' aggiunto: ora carica i materiali');document.querySelector(`[data-exam="${ex.id}"]`)?.scrollIntoView({block:'center'})};
+   S.core.exams.push(ex);KEEP.delete('newex');KEEP.add('ex-'+ex.id);changed();toast(ex.name+' aggiunto: carica i materiali e ti dico se ci sta');document.querySelector(`[data-exam="${ex.id}"]`)?.scrollIntoView({block:'center'})};
   const hf=$('#hf');hf.onchange=()=>{const fd=new FormData(hf),st=S.core.settings;st.pph=Math.max(1,+fd.get('pph')||8);st.maxSubj=+fd.get('maxSubj')||0;st.revSpeed=+fd.get('revSpeed')||2;st.fastSpeed=+fd.get('fastSpeed')||0;const sv=+fd.get('srs');st.srsOn=sv>0;if(sv)st.srsMax=sv;changed()};
   v.querySelectorAll('[form=hf]').forEach(x=>x.onchange=hf.onchange);
   v.querySelectorAll('[data-dellim]').forEach(b=>b.onclick=()=>{const k=b.dataset.dellim,st=S.core.settings;if(k[0]==='w')st.hours[+k.slice(1)]=null;else delete st.hoursOverride[k.slice(1)];changed();toast('Limite tolto')});
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editEx=editEx===b.dataset.edit?null:b.dataset.edit;render()});
-  v.querySelectorAll('[data-exf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const ex=examById(f.dataset.exf),fd=new FormData(f);
-   ex.name=String(fd.get('name')).trim().slice(0,80)||ex.name;ex.date=fd.get('date')||ex.date;ex.pph=+fd.get('pph')||null;ex.start=fd.get('start')||null;ex.color=fd.get('color')||ex.color;editEx=null;changed();toast('Esame aggiornato')});
+  v.querySelectorAll('[data-exf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const ex=examById(f.dataset.exf),fd=new FormData(f),b0=fitNo();
+   ex.name=String(fd.get('name')).trim().slice(0,80)||ex.name;ex.date=fd.get('date')||ex.date;ex.pph=+fd.get('pph')||null;ex.start=fd.get('start')||null;ex.color=fd.get('color')||ex.color;editEx=null;changed();toast('Esame aggiornato. '+fitMsg(ex.id,b0))});
   v.querySelectorAll('[data-delex]').forEach(b=>b.onclick=()=>{const id=b.dataset.delex,n=examById(id)?.name||'Esame';
    /* i PDF restano finché non riapri l'app (pdfClean), così «Annulla» li ritrova */
    withUndo(`${n} eliminato con i suoi materiali`,()=>{S.core.exams=S.core.exams.filter(e=>e.id!==id);S.core.files=S.core.files.filter(f=>f.examId!==id);editEx=null;changed()})});
   v.querySelectorAll('[data-up]').forEach(i=>i.onchange=()=>{addFiles([...i.files],i.dataset.up);i.value=''});
   v.querySelectorAll('[data-drop]').forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add('ov')};d.ondragleave=()=>d.classList.remove('ov');
    d.ondrop=e=>{e.preventDefault();d.classList.remove('ov');addFiles([...e.dataTransfer.files],d.dataset.drop)}});
-  v.querySelectorAll('[data-book]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);
-   S.core.files.push({id:uid(),examId:f.dataset.book,name:String(fd.get('name')).slice(0,120),pages:Math.max(1,+fd.get('pages')||1),pre:Math.max(0,Math.min(+fd.get('pages')||1,+fd.get('pre')||0)),outline:[],diff:2,asset:null,added:today()});changed();toast('Materiale aggiunto: calendario aggiornato')});
+  v.querySelectorAll('[data-book]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),b0=fitNo();
+   S.core.files.push({id:uid(),examId:f.dataset.book,name:String(fd.get('name')).slice(0,120),pages:Math.max(1,+fd.get('pages')||1),pre:Math.max(0,Math.min(+fd.get('pages')||1,+fd.get('pre')||0)),outline:[],diff:2,asset:null,added:today()});changed();toast('Materiale aggiunto. '+fitMsg(f.dataset.book,b0))});
   v.querySelectorAll('[data-pre]').forEach(s=>s.onchange=()=>{const f=fileById(s.dataset.pre);f.pre=clamp(Math.round(+s.value||0),0,f.pages);changed();toast(f.pre?`${f.name}: si riparte da pagina ${Math.min(f.pages,f.pre+1)}`:'Aggiornato')});
   v.querySelectorAll('[data-diff]').forEach(s=>s.onchange=()=>{fileById(s.dataset.diff).diff=+s.value;changed()});
   v.querySelectorAll('[data-pg]').forEach(s=>s.onchange=()=>{fileById(s.dataset.pg).pages=Math.max(1,+s.value||1);changed()});

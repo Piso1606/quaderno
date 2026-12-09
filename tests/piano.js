@@ -132,6 +132,15 @@ function run(argv) {
     ok(warned || lastF <= addD(T, 14), `2: Fisiologia finisce la prima lettura il ${lastF}, dopo la scadenza`);
   }
 
+  /* ---------- 2b. scadenza in ogni giorno della settimana, senza limiti: si finisce sempre ---------- */
+  for (let o = 20; o < 27; o++) {
+    reset();
+    S.core.exams = [ex('F', 'Fisiologia', 40)]; S.core.files = [file('f1', 'F', 420, 60)];
+    S.core.rules = [{ id: 'r1', kind: 'deadline', examId: 'F', phase: 'studio', by: addD(T, o) }];
+    api.regen(); invariants('2b scadenza +' + o);
+    ok(!(S.plan.plan.warns || []).length, `2b: scadenza il ${addD(T, o)} (giorno ${wdi(addD(T, o))}) senza limiti, ma il piano dice: ${(S.plan.plan.warns || [])[0]}`);
+  }
+
   /* ---------- 3. materia in pausa, anche solo il sabato ---------- */
   reset();
   S.core.exams = [ex('F', 'Fisiologia', 35), ex('G', 'Genetica', 45)];

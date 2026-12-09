@@ -41,6 +41,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Metodo: colonna sinistra «Come studi» (tre parti numerate `.msec`: quando e quanto, tecniche, difficoltà) e sotto «Le tue note» (`memView`); a destra «Cosa dicono i tuoi dati» e «Analisi del metodo». Il vecchio campo «Altro da sapere» (`profile.notes`) non c'è più: il testo si sposta da solo in «Le tue note».
 - Piano: «Impostazioni del piano» e «Aggiungi un materiale» sono riquadri da aprire; `KEEP` ricorda quali sono aperti quando la pagina si ridisegna (`data-keep`).
 - Piano, materie: chiuse su una riga (nome, data, barra), si aprono cliccando la riga o la freccia (`data-exopen`, chiave `ex-<id>` in `KEEP`); restano sempre aperte quelle senza materiali o in «Modifica». Il modulo del nuovo esame si apre con «+ Nuovo esame» (`data-newex`, chiave `newex`), aperto da solo se non ci sono esami.
+- «Ci sta?» (`fitCheck`): dopo il ricalcolo dice per ogni esame ci sta / ci sta ma stretto (giornate oltre `HEAVY`) / non ci sta (c'è un avviso del piano per quell'esame). Frase intera nella materia aperta, etichetta in quella chiusa, avviso dopo aver aggiunto un materiale o cambiato l'esame (`fitMsg`, che nomina anche gli altri esami che non ci stanno più). Nel modulo del nuovo esame `fitPreview` mostra i giorni di studio e il carico già presente.
 
 ## Test
 - Prove automatiche del piano, senza browser: `osascript -l JavaScript tests/piano.js` (dalla cartella del progetto). Devono dire «TUTTO OK» prima di ogni pubblicazione; se cambi il piano o le frasi, aggiungi lì i casi nuovi.
