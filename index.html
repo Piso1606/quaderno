@@ -51,7 +51,7 @@ nav{display:flex;gap:4px;overflow-x:auto;flex:1}
 nav a{flex:none;padding:10px 14px;border-radius:999px;color:#fff;text-decoration:none;font-weight:500;font-size:15px}
 nav a:hover{background:rgba(var(--rgb),.16)}nav a.on{background:var(--hl);color:var(--hlink);font-weight:700}
 #th{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}#th i{width:16px;height:16px;border-radius:50%;background:var(--hl);box-shadow:0 0 10px rgba(var(--rgb),.7)}
-#thm{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:grid;min-width:170px}
+#thm,#exm{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:grid;min-width:170px}
 #thm button{justify-content:flex-start;gap:10px;background:transparent;border:0;padding:9px 12px;border-radius:10px;color:var(--ink);font-weight:600}#thm button:hover{background:var(--soft)}
 #thm button i{width:16px;height:16px;border-radius:50%;flex:none}#thm button .ck{margin-left:auto;opacity:0}#thm button.on .ck{opacity:1}
 #gd{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%;font-size:15px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
@@ -108,7 +108,7 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .t-ripasso{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
 .t-simulazione{background:#fff;color:#0a0a0b}
 .dsplit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}@media(max-width:900px){.dsplit{grid-template-columns:minmax(0,1fr)}}
-.optb{border:1px dashed color-mix(in srgb,var(--red) 45%,var(--line));border-radius:14px;padding:14px;background:color-mix(in srgb,var(--red) 4%,transparent)}.optb .task .tt{font-size:15px}
+.optb{border:1px dashed color-mix(in srgb,var(--hl) 55%,var(--line));border-radius:14px;padding:14px;background:color-mix(in srgb,var(--hl) 4%,transparent)}.optb .task .tt{font-size:15px}
 .now{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);max-width:640px}
 .nowl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#0a0a0b;border-radius:99px;padding:3px 9px}
 .nowt{flex:1;min-width:180px;display:grid;gap:2px}.nowt b{font:600 17px Sora,sans-serif}.nowt span{font-size:13.5px;color:rgba(255,255,255,.85)}
@@ -188,6 +188,9 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .empty{text-align:center;padding:40px 16px}
 .exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .exhead .dot{width:18px;height:18px}
+.exdot{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:1px solid transparent;flex:none}.exdot:hover{border-color:var(--line);background:var(--soft)}.exdot i{width:18px;height:18px;border-radius:50%}
+.exg{display:grid;grid-template-columns:repeat(5,34px);gap:6px;padding:4px}.exg button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:2px solid transparent}.exg button.on{border-color:var(--ink)}.exg button:hover{background:var(--soft)}.exg i{width:22px;height:22px;border-radius:50%}
+.sws{display:flex;flex-wrap:wrap;gap:8px}.sw{cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid transparent}.sw input{position:absolute;opacity:0;pointer-events:none}.sw i{width:22px;height:22px;border-radius:50%}.sw:has(input:checked){border-color:var(--ink)}.sw:has(input:focus-visible){outline:3px solid var(--hl);outline-offset:2px}
 .loadbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.loadbox div{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid}.loadbox b{font:700 22px Sora,sans-serif;color:var(--brand)}.loadbox span{font-size:12.5px;color:var(--mut)}
 .askai{margin-bottom:18px;border:2px solid color-mix(in srgb,var(--brand) 30%,transparent)}
 .askrow{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.askrow input,.askrow textarea{flex:1;min-width:0}
@@ -371,7 +374,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.10';
+const APPV='2026-12-09.11';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -401,8 +404,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const WD=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const fmtD=(s,o={weekday:'short',day:'numeric',month:'short'})=>pd(s).toLocaleDateString('it-IT',o);
-const COLS=['#ff2d44','#8e8e9a','#ff8a00','#8f1023','#e0a400','#ff5c8a','#4d4d57','#ff8f6b'];
-const COLN=['Rosso','Grigio','Arancio','Bordeaux','Oro','Rosa','Antracite','Corallo'];
+const COLS=['#ff2d44','#8e8e9a','#ff8a00','#8f1023','#e0a400','#ff5c8a','#4d4d57','#ff8f6b','#4d8dff','#a66bff'];
+const COLN=['Rosso','Grigio','Arancio','Bordeaux','Oro','Rosa','Antracite','Corallo','Blu','Viola'];
 const DF={1:1.25,2:1,3:.75};
 const r1=n=>Math.round(n*10)/10;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)};
@@ -1019,6 +1022,15 @@ $('#th').onclick=e=>{e.stopPropagation();themeMenu()};
 document.addEventListener('click',e=>{if($('#thm')&&!e.target.closest('#thm,#th')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#thm')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false');$('#th').focus()}});
 addEventListener('resize',()=>{if($('#thm')){$('#thm').remove();$('#th').setAttribute('aria-expanded','false')}});
+/* colore di una materia: tendina con i dieci colori sotto il pallino */
+function exColorMenu(b){const old=$('#exm');if(old){old.remove();if(old.dataset.for===b.dataset.excol)return}
+ const e=examById(b.dataset.excol);if(!e)return;const m=document.createElement('div');m.id='exm';m.dataset.for=e.id;m.setAttribute('role','menu');
+ m.innerHTML=`<div class="exg">${COLS.map((c,i)=>`<button type="button" role="menuitemradio" aria-checked="${e.color===c}" class="${e.color===c?'on':''}" data-col="${c}" title="${COLN[i]}" aria-label="${COLN[i]}"><i style="background:${c}"></i></button>`).join('')}</div>`;
+ document.body.append(m);const r=b.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left-6))+'px';
+ m.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>{e.color=x.dataset.col;save('core');m.remove();render()});m.querySelector('.on')?.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-excol]');if(b){e.stopPropagation();exColorMenu(b);return}if($('#exm')&&!e.target.closest('#exm'))$('#exm').remove()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#exm'))$('#exm').remove()});
+addEventListener('resize',()=>$('#exm')?.remove());addEventListener('hashchange',()=>$('#exm')?.remove());
 /* ---------- copie automatiche: una al giorno (le ultime 7) e una prima di importare o ripristinare, solo su questo dispositivo ---------- */
 let cpP=null;
 const cpDb=()=>cpP||(cpP=new Promise((ok,ko)=>{if(!globalThis.indexedDB)return ko(new Error('no idb'));const r=indexedDB.open('quaderno-copie',1);r.onupgradeneeded=()=>r.result.createObjectStore('copie');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
@@ -1294,14 +1306,14 @@ function vPiano(){
  const strat=S.core.strategy,P=S.plan.plan;
  const card=e=>{const fs=filesOf(e.id),es=examStats(e,s),tip=strat?.exams?.find(x=>x.examId===e.id)?.tip;
   return `<article class="pan" data-exam="${esc(e.id)}">
-  <div class="exhead">${exDot(e)}<h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span>${e.start&&e.start>t?`<span class="pill">si inizia ${esc(fmtD(e.start,{day:'numeric',month:'short'}))}</span>`:''}<span class="pill">${esc(fmtD(e.date,{weekday:'short',day:'numeric',month:'long'}))} · ${tra(es.days)}</span>
+  <div class="exhead"><button type="button" class="exdot" data-excol="${esc(e.id)}" title="Cambia colore" aria-label="Cambia il colore di ${esc(e.name)}" aria-haspopup="true"><i style="background:${esc(e.color||'#888')}"></i></button><h3 style="margin:0">${esc(e.name)}</h3><span class="sp"></span>${e.start&&e.start>t?`<span class="pill">si inizia ${esc(fmtD(e.start,{day:'numeric',month:'short'}))}</span>`:''}<span class="pill">${esc(fmtD(e.date,{weekday:'short',day:'numeric',month:'long'}))} · ${tra(es.days)}</span>
   <button class="ghost sm" data-edit="${esc(e.id)}">${editEx===e.id?'Chiudi':'Modifica'}</button></div>
   ${editEx===e.id?`<form class="fg" data-exf="${esc(e.id)}" style="margin-top:14px">
    <label class="f"><span>Nome</span><input name="name" value="${esc(e.name)}" required></label>
    <label class="f"><span>Data esame</span><input type="date" name="date" value="${esc(e.date)}" required></label>
    <label class="f"><span>Inizio a studiarlo dal</span><input type="date" name="start" value="${esc(e.start||'')}"></label>
    <label class="f"><span>Pagine/ora per questa materia</span><input type="number" name="pph" min="1" step="0.5" value="${esc(e.pph||'')}" placeholder="come le altre (${effPph()})"></label>
-   <label class="f"><span>Colore</span><select name="color">${COLS.map((c,i)=>`<option value="${c}" ${e.color===c?'selected':''}>${COLN[i]}</option>`).join('')}</select></label>
+   <div class="f" style="grid-column:1/-1"><span>Colore</span><div class="sws" role="radiogroup" aria-label="Colore della materia">${COLS.map((c,i)=>`<label class="sw" title="${COLN[i]}"><input type="radio" name="color" value="${c}" ${e.color===c?'checked':''} aria-label="${COLN[i]}"><i style="background:${c}"></i></label>`).join('')}</div></div>
    <div class="row"><button class="pri" type="submit">Salva</button><button type="button" class="ghost" data-delex="${esc(e.id)}">Elimina esame</button></div></form>`:''}
   <p class="sm mut" style="margin-top:8px">${fs.length?`${fs.length} ${fs.length>1?'materiali':'materiale'} · ${es.tot} pagine · ${es.done} studiate${es.need!=null&&es.left>0?` · servono circa <b>${es.need} pag./giorno</b>`:es.left<=0&&es.tot?' · tutto studiato, ora ripassi':''}`:'Nessun materiale: aggiungine uno qui sotto.'}</p>
   ${es.tot?`<div class="bar" style="height:8px;margin-top:6px"><i style="width:${es.done/es.tot*100}%;background:${esc(e.color)}"></i></div>`:''}
