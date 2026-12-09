@@ -11,7 +11,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Funziona su Mac, iPhone/iPad, Android e Windows. `DEV`, `DEVN`, `MOBILE`, `IOS`, `SAFARI` adattano i testi, l'installazione, il backup (su telefono si salva dal foglio di condivisione) e il visore PDF (su telefono usa pdf.js, pagina per pagina). Sotto i 700px il menu sta in basso.
 - Tutto resta sul dispositivo: `localStorage` (chiave `quaderno-studio-v1`) e PDF in IndexedDB (`quaderno-pdf`, una voce per ogni id di materiale).
 - Pulsante «Backup»: esporta o importa JSON `{app:'quaderno-di-studio',v:1,at,data:{core,plan,logs}}`. Il promemoria compare dopo 7 giorni senza backup (chiave `quaderno-ultimo-backup`).
-- Nessuna chiamata a servizi esterni, a parte pdf.js (cdnjs) e Google Fonts.
+- Nessuna chiamata a servizi esterni: caratteri in `vendor/fonts`, pdf.js 3.11.174 in `vendor/pdfjs` (verificato con lo SRI di cdnjs), licenze accanto. `privacy.html` è la pagina privacy e termini, linkata in fondo all'app: se cambia il modo in cui l'app tratta i dati, aggiornala.
 
 ## Regole del piano scelte dall'utente
 - Le scadenze («finire X entro il giorno Y») sono la data esatta di fine, non prima.

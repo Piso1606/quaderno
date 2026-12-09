@@ -10,8 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 /* VOICE: energico e incoraggiante, da compagno di studio; numeri prima delle parole.
    IDEA: un diario scolastico: ogni esame ha il suo colore di evidenziatore, ogni giorno dice quante pagine per materia.
@@ -251,6 +250,8 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 .leg2 span{display:inline-flex;align-items:center;gap:6px}
 .leg2 .ch{width:34px;height:16px;padding:0}.leg2 .lgp{display:inline-block;width:34px;height:16px;border-radius:6px;border:1px solid var(--line)}
 @media(max-width:700px){.cal2{gap:3px}.cc{min-height:64px;padding:3px;border-radius:8px}.cc .ch{height:9px;padding:0;font-size:0;border-radius:3px}.exb{font-size:9px;padding:0 3px}.cc .n{font-size:12px}.pzl{font-size:9px}.mk{width:14px;height:14px;font-size:9px}.cc.tod .n>span:first-child{padding:0 5px}}
+.foot{max-width:1240px;margin:-50px auto 0;padding:0 max(4vw,16px) 30px;font-size:12.5px;color:var(--mut)}.foot a{color:var(--mut)}
+@media(max-width:700px){.foot{margin-top:calc(-86px - env(safe-area-inset-bottom));padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* telefono: menu in basso come nelle app, intestazione compatta */
 @media(max-width:700px){
@@ -288,6 +289,7 @@ h1,h2{letter-spacing:-.025em}
 <span id="sync">Caricamento…</span>
 </div></header>
 <main id="view"><p class="mut">Caricamento del quaderno…</p></main>
+<footer class="foot"><a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo</footer>
 <div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe><div id="pdfpg" hidden></div></div>
@@ -738,8 +740,8 @@ function stratView(st){if(!st)return'';
  <p class="sm mut" style="margin-top:6px">Aggiornata ${esc(fmtD(st.at))}</p>`}
 
 /* ---------- PDF ---------- */
-let pdfP;const PJ='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const loadPdf=()=>pdfP??=new Promise((res,rej)=>{const a=document.createElement('script');a.src=PJ+'pdf.worker.min.js';a.onerror=rej;a.onload=()=>{const b=document.createElement('script');b.src=PJ+'pdf.min.js';b.onerror=rej;b.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js';res(pdfjsLib)};document.head.append(b)};document.head.append(a)});
+let pdfP;const PJ='vendor/pdfjs/';/* lettore PDF incluso nell'app: niente servizi esterni */
+const loadPdf=()=>pdfP??=new Promise((res,rej)=>{const b=document.createElement('script');b.src=PJ+'pdf.min.js';b.onerror=()=>{pdfP=null;rej()};b.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js';res(pdfjsLib)};document.head.append(b)});
 async function readPdf(file){
  const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
  const info={pages:doc.numPages,outline:[],toc:''};

@@ -1,8 +1,10 @@
 /* Quaderno di studio: funziona anche senza internet.
    I file dell'app vengono presi prima dalla rete (così vedi sempre l'ultima versione)
    e, se manca la connessione, dalla copia salvata. */
-const CACHE = 'quaderno-v2';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'quaderno-v3';
+const CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'vendor/fonts/fonts.css', 'vendor/fonts/instrument-sans-latin.woff2', 'vendor/fonts/instrument-sans-latin-ext.woff2',
+  'vendor/fonts/sora-latin.woff2', 'vendor/fonts/sora-latin-ext.woff2', 'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
