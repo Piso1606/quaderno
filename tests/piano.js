@@ -253,6 +253,17 @@ function run(argv) {
     ok(pr.st[1] === 'indietro di 15 pagine', '13: «A che punto sei» non dice indietro di 15 pagine (dice: ' + pr.st[1] + ')');
   }
 
+  /* lo scarto piccolo si vede anche in Oggi, con lo stesso numero di Andamento */
+  reset();
+  S.core.exams = [ex('G', 'Genetica', 30)]; S.core.files = [file('g1', 'G', 300, 0)]; api.regen();
+  {
+    const Y = addD(T, -1), P = S.plan.plan;
+    P.days.unshift({ date: Y, tasks: [{ id: 'y1', type: 'studio', examId: 'G', fileId: 'g1', from: 1, to: 10, min: 60 }] });
+    S.logs.logs.push({ id: 'l', date: Y, type: 'studio', fileId: 'g1', pages: 6, from: 1, to: 6, min: 40 });
+    const pr = api.examProg(S.core.exams[0]);
+    ok(pr.st[1] === 'in linea · −4 pagine', '13b: con 4 pagine indietro Oggi non mostra «in linea · −4 pagine» (dice: ' + pr.st[1] + ')');
+  }
+
   /* ---------- 14. eliminare con «Annulla» ---------- */
   reset();
   S.core.exams = [ex('F', 'Fisiologia', 30)]; S.core.files = [file('f1', 'F', 300, 0)]; api.regen();
