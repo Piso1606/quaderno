@@ -28,7 +28,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 
 - Errori: `showErr` mostra «Qualcosa non ha funzionato» con «Copia i dettagli» (ultimi 20 in localStorage `quaderno-errori`); `render()` è protetto da try/catch.
 - Avviso Safari (`safWarn`): chi usa l'app da una pagina di Safari senza installarla rischia la cancellazione dei dati dopo 7 giorni; «Più tardi» lo nasconde per 3 giorni (`quaderno-avviso-safari`).
-- Oggi: riquadro «Ora» (`nowBox`) con Inizia/Ho finito; il cronometro ricorda il compito (`timer.taskId`), `stopTimer()` apre la registrazione già compilata. I compiti dei giorni futuri non si spuntano.
+- Oggi: riquadro «Ora» (`nowBox`) con Inizia/Ho finito; il cronometro ricorda il compito (`timer.taskId`), `stopTimer()` apre la registrazione già compilata. È l'unico cronometro della pagina (niente riquadro «Sessione»); senza compiti c'è «Avvia cronometro» (`data-freego`) e «Registra a mano» (`#logb`). Lo stato «in linea/avanti/indietro» di «A che punto sei» usa `examStats` come Andamento, così i numeri coincidono. I compiti dei giorni futuri non si spuntano.
 
 - Copie automatiche (`cpDaily`, `cpSave`, `cpView`): IndexedDB `quaderno-copie`, una al giorno (chiave `g-data`, le ultime 7) e una prima di importare un backup (`i-…`) o di ripristinare (`r-…`, le ultime 5). Si ripristinano da Backup › Copie automatiche.
 - Oggi, chiarezza: «Rispetto a ieri» (`planWhy` salva in `plan.why` cosa prevedeva il piano dell'ultima apertura, `whyLine` lo spiega), «A che punto sei» (`examProg`/`progBox`: pagine lette e avanti/indietro rispetto al piano), «Giornate pesanti» oltre 6 ore (`heavyBox`, `HEAVY`; «Massimo 5 ore» mette `hoursOverride`), anche nel dettaglio del Calendario.
@@ -36,6 +36,8 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Eliminare non chiede conferma: `withUndo` elimina subito e mostra «Annulla» per 8 secondi (`toastAct`). I PDF dei materiali eliminati si cancellano solo alla riapertura (`pdfClean`).
 
 - Impaginazione: `.grid.eq` dà la stessa altezza ai riquadri di una fila, `.stack.grow` allunga l'ultimo riquadro di una colonna, `.tiles` è la fila di riquadri a tutta larghezza (in Oggi: A che punto sei, Giornate pesanti, serie e cronometro).
+
+- Piano: «Impostazioni del piano» e «Aggiungi un materiale» sono riquadri da aprire; `KEEP` ricorda quali sono aperti quando la pagina si ridisegna (`data-keep`).
 
 ## Test
 - Prove automatiche del piano, senza browser: `osascript -l JavaScript tests/piano.js` (dalla cartella del progetto). Devono dire «TUTTO OK» prima di ogni pubblicazione; se cambi il piano o le frasi, aggiungi lì i casi nuovi.
