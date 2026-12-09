@@ -38,3 +38,7 @@ Senza un file di backup i dati non si possono recuperare, perché esistono solo 
 
 ## Licenza
 Tutti i diritti riservati: vedi [LICENSE](LICENSE). Il repository è visibile ma il codice non può essere copiato o riusato senza permesso.
+
+## Prove automatiche
+
+Dalla cartella del progetto: `osascript -l JavaScript tests/piano.js`. Controlla il piano in molte situazioni tipo (pause, scadenze, esami vicini, sessioni a metà, ripassi brevi, frasi del calendario) e scrive «TUTTO OK» o l'elenco dei problemi.

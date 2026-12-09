@@ -335,7 +335,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-09.1';
+const APPV='2026-12-09.2';
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -945,6 +945,30 @@ function parsePages(v){v=String(v||'').trim().toLowerCase().replace(/^(da|dalla|
  let m=/^(\d{1,5})\s*(?:-|–|—|\/|a|alla|fino a)\s*(\d{1,5})$/.exec(v);if(m){const a=+m[1],b=+m[2];return b>=a?{pages:b-a+1,from:a,to:b}:null}
  m=/^(\d{1,5})$/.exec(v);return m?{pages:+m[1]}:null}
 
+/* ---------- copie automatiche: una al giorno (le ultime 7) e una prima di importare o ripristinare, solo su questo dispositivo ---------- */
+let cpP=null;
+const cpDb=()=>cpP||(cpP=new Promise((ok,ko)=>{if(!globalThis.indexedDB)return ko(new Error('no idb'));const r=indexedDB.open('quaderno-copie',1);r.onupgradeneeded=()=>r.result.createObjectStore('copie');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const cpDo=(mode,fn)=>cpDb().then(db=>new Promise((ok,ko)=>{const tx=db.transaction('copie',mode),st=tx.objectStore('copie');const r=fn(st);tx.oncomplete=()=>ok(r?.result);tx.onerror=()=>ko(tx.error)}));
+async function cpList(){const[ks,vs]=await Promise.all([cpDo('readonly',st=>st.getAllKeys()),cpDo('readonly',st=>st.getAll())]);return ks.map((k,i)=>({k,...vs[i]})).sort((a,b)=>a.at<b.at?1:-1)}
+async function cpSave(key,why,json){const data={at:new Date().toISOString(),appv:APPV,why,n:S.core.exams.length,json:json||JSON.stringify({core:S.core,plan:S.plan,logs:S.logs})};
+ await cpDo('readwrite',st=>st.put(data,key));
+ const L=await cpList(),day=L.filter(x=>x.k.startsWith('g-')),oth=L.filter(x=>!x.k.startsWith('g-'));
+ const del=[...day.slice(7),...oth.slice(5)].map(x=>x.k);if(del.length)await cpDo('readwrite',st=>{del.forEach(k=>st.delete(k))})}
+let cpDone=false;
+function cpDaily(){if(cpDone)return;cpDone=true;if(!S.core.exams.some(e=>!String(e.id).startsWith('demo_')))return;
+ const json=JSON.stringify({core:S.core,plan:S.plan,logs:S.logs}),k='g-'+today();
+ cpDo('readonly',st=>st.getKey(k)).then(x=>x?null:cpSave(k,'copia del giorno',json)).catch(()=>{})}
+function cpApply(json){const d=JSON.parse(json);for(const k of ['core','plan','logs'])S[k]=Object.assign(structuredClone(DEF[k]),d[k]||structuredClone(DEF[k]));
+ migrate();lsSave();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render()}
+async function cpView(){const el=$('#cpl');if(!el)return;let L=[];try{L=await cpList()}catch{el.innerHTML='<p class="sm mut">Le copie automatiche non sono disponibili in questo browser.</p>';return}
+ if(!L.length){el.innerHTML='<p class="sm mut">Ancora nessuna copia: la prima si crea la prossima volta che apri l\'app.</p>';return}
+ el.innerHTML=L.map(x=>{const d=x.at.slice(0,10),loc=new Date(x.at);const when=d===today()?'oggi':d===addD(today(),-1)?'ieri':fmtD(dk(loc),{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);gap:8px"><div style="flex:1;min-width:0"><b>${when}</b> <span class="sm mut">alle ${pad(loc.getHours())}:${pad(loc.getMinutes())} · ${esc(x.why)} · ${x.n} ${x.n===1?'esame':'esami'}</span></div><button type="button" class="ghost sm" data-cpr="${esc(x.k)}">Ripristina</button></div>`}).join('');
+ el.querySelectorAll('[data-cpr]').forEach(b=>b.onclick=async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma: torna a questa copia';return}
+  const x=L.find(y=>y.k===b.dataset.cpr);if(!x)return;
+  try{await cpSave('r-'+Date.now(),'prima di ripristinare')}catch{}
+  try{cpApply(x.json);closeDlg();toast('Dati riportati alla copia scelta. Se hai sbagliato, c\'è anche una copia «prima di ripristinare»')}catch{toast('Non riesco a ripristinare questa copia')}})}
+
 /* ---------- backup: esporta / importa tutti i dati ---------- */
 const bkData=()=>JSON.stringify({app:'quaderno-di-studio',v:1,appv:APPV,at:new Date().toISOString(),data:{core:S.core,plan:S.plan,logs:S.logs}});
 function bkImport(txt){
@@ -952,6 +976,7 @@ function bkImport(txt){
  const d=o?.data;if(o?.app!=='quaderno-di-studio'||!d?.core||!Array.isArray(d.core.exams)){toast('Questo non sembra un backup del Quaderno di studio');return}
  const n=d.core.exams.length;
  if(!confirm(`Importare il backup del ${new Date(o.at).toLocaleString('it-IT')} (${n} esam${n===1?'e':'i'})? I dati attuali verranno sostituiti.`))return;
+ if(S.core.exams.length)cpSave('i-'+Date.now(),'prima di importare un backup').catch(()=>{});
  for(const k of ['core','plan','logs'])S[k]=Object.assign(structuredClone(DEF[k]),structuredClone(d[k]||DEF[k]));
  migrate();['core','plan','logs'].forEach(k=>save(k));closeDlg();
  const P=S.plan.plan;if(!P||P.v!==9)regen();render();toast('Backup importato');
@@ -967,8 +992,12 @@ function bkDialog(){
  <p class="sm mut">Scegli un file di backup oppure incolla il testo copiato qui sotto.</p>
  <input type="file" id="bkf" accept=".json,application/json">
  <textarea id="bkt" rows="3" placeholder="…oppure incolla qui il testo del backup" style="width:100%;margin-top:8px;font:12px ui-monospace,monospace"></textarea>
- <div class="row" style="margin-top:10px"><button type="button" class="pri" id="bki">Importa testo incollato</button><button type="button" id="bkc">Chiudi</button></div>`;
- $('#ov').classList.add('on');
+ <div class="row" style="margin-top:10px"><button type="button" class="pri" id="bki">Importa testo incollato</button></div>
+ <h3 style="margin-top:18px">Copie automatiche</h3>
+ <p class="sm mut">Ogni giorno l'app salva da sola una copia dei tuoi dati su questo ${DEVN} (le ultime 7), più una prima di importare un backup. Se qualcosa va storto puoi tornare indietro. Non sostituiscono il backup: se perdi il ${DEVN}, si perdono anche loro.</p>
+ <div id="cpl"><p class="sm mut">Carico…</p></div>
+ <div class="row" style="margin-top:14px"><button type="button" id="bkc">Chiudi</button></div>`;
+ $('#ov').classList.add('on');cpView();
  $('#bkc').onclick=closeDlg;
  $('#bkdl').onclick=async()=>{
   const done=m=>{if(typeof bkMark==='function')bkMark();toast(m||(IOS?'Backup salvato: lo trovi nell\'app File, cartella Download':'Backup salvato nella cartella Download'))};
@@ -1694,7 +1723,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-guide],[da
 document.addEventListener('keydown',e=>{if(!$('#ov').classList.contains('on')||!$('#dlg .guide'))return;const on=[...document.querySelectorAll('.gdots i')].findIndex(x=>x.classList.contains('on'));
  if(e.key==='ArrowRight'&&on<GUIDE.length-1)openGuide(on+1);if(e.key==='ArrowLeft'&&on>0)openGuide(on-1)});
 
-function boot(){migrate();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
+function boot(){migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
  let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
 lsLoad();boot();

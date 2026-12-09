@@ -31,7 +31,10 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 - Avviso Safari (`safWarn`): chi usa l'app da una pagina di Safari senza installarla rischia la cancellazione dei dati dopo 7 giorni; «Più tardi» lo nasconde per 3 giorni (`quaderno-avviso-safari`).
 - Oggi: riquadro «Ora» (`nowBox`) con Inizia/Ho finito; il cronometro ricorda il compito (`timer.taskId`), `stopTimer()` apre la registrazione già compilata. I compiti dei giorni futuri non si spuntano.
 
+- Copie automatiche (`cpDaily`, `cpSave`, `cpView`): IndexedDB `quaderno-copie`, una al giorno (chiave `g-data`, le ultime 7) e una prima di importare un backup (`i-…`) o di ripristinare (`r-…`, le ultime 5). Si ripristinano da Backup › Copie automatiche.
+
 ## Test
+- Prove automatiche del piano, senza browser: `osascript -l JavaScript tests/piano.js` (dalla cartella del progetto). Devono dire «TUTTO OK» prima di ogni pubblicazione; se cambi il piano o le frasi, aggiungi lì i casi nuovi.
 Avvia un server locale (`python3 -m http.server 8765`) e apri `http://localhost:8765/`. Per leggere le variabili interne nei test, usa una copia `_test.html` con `window.__ev=c=>eval(c);` inserito prima della `}` finale dello script. Cancella la copia alla fine.
 
 ## Pubblicazione
