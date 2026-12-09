@@ -82,6 +82,9 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;justify-content:center;font-size:20px}
 .task.done .tick{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .35s}
 .tick:hover{border-color:var(--ok)}
+/* compito fatto in parte: anello arancio riempito in proporzione, con la percentuale */
+.task.part .tick{border-color:var(--orange);color:var(--orange);font-size:12.5px;font-weight:700;background:conic-gradient(color-mix(in srgb,var(--orange) 30%,transparent) var(--p),transparent 0)}
+.task.zero .tick{border-color:color-mix(in srgb,var(--red) 70%,transparent);color:var(--red);font-size:12.5px;font-weight:700}
 @keyframes pop{50%{transform:scale(1.2)}}
 .task.done .tt{text-decoration:line-through;color:var(--mut)}
 .tt{font-weight:600}
@@ -872,8 +875,15 @@ function setTaskDone(id,v){const[t]=findTask(id);if(t){t.done=v;save('plan')}}
 
 /* ---------- viste ---------- */
 const exDot=e=>`<span class="dot" style="background:${esc(e?.color||'#888')}"></span>`;
-const taskLine=(t,withTick)=>{const f=fileById(t.fileId);const n=t.to-t.from+1;
- return `<div class="task ${t.done?'done':''}">${withTick?`<button class="tick" data-tick="${esc(t.id)}" aria-label="${t.done?'Segna da fare':'Segna fatto'}">${t.done?'✓':''}</button>`:'<span></span>'}
+/* avanzamento di un compito: pagine registrate rispetto a quelle previste */
+const taskProg=(t,date)=>{if(t.type==='simulazione')return t.done?{st:'full'}:date<today()?{st:'zero',pct:0}:{st:'todo'};
+ const need=t.to-t.from+1,ls=S.logs.logs.filter(l=>l.taskId===t.id),got=ls.reduce((a,l)=>a+(+l.pages||0),0);
+ if(t.done)return !ls.length||got>=need?{st:'full'}:{st:'part',pct:Math.min(99,Math.round(got/need*100)),got,need};
+ return date<today()?{st:'zero',pct:0}:{st:'todo'}};
+const taskLine=(t,withTick,date=today())=>{const f=fileById(t.fileId);const n=t.to-t.from+1;const pg=taskProg(t,date);
+ const face=pg.st==='full'?'✓':pg.st==='part'||pg.st==='zero'?pg.pct+'%':'';
+ const lab=pg.st==='full'?'Fatto: segna da fare':pg.st==='part'?`Fatto in parte (${pg.got} di ${pg.need} pagine): segna da fare`:pg.st==='zero'?'Non fatto: segna fatto':'Segna fatto';
+ return `<div class="task ${pg.st==='full'?'done':pg.st}">${withTick?`<button class="tick" data-tick="${esc(t.id)}" aria-label="${lab}" title="${lab}" style="--p:${pg.pct||0}%">${face}</button>`:'<span></span>'}
  <div><div class="tt"><span class="tag t-${esc(t.type)}">${esc(LBL[t.type]||t.type)}</span>${t.type==='simulazione'?'tutto il programma':esc(f?.name||'Materiale rimosso')}</div>
  <div class="sm mut">${t.type==='simulazione'?'':t.type==='ripasso'&&t.from===1&&t.to===f?.pages?'tutto il materiale · ':`pagine ${t.from}–${t.to} · ${n} pag. · `}${fmtMin(t.min)}${t.note?' · '+esc(t.note):''}</div></div></div>`};
 const groupByExam=tasks=>{const g=new Map();for(const t of tasks){if(!g.has(t.examId))g.set(t.examId,[]);g.get(t.examId).push(t)}return[...g.entries()]};
@@ -1051,7 +1061,7 @@ function vCal(){
  <div class="row"><button class="sm" data-dd="-1" aria-label="Giorno precedente">←</button><h2 style="margin:0 6px;text-transform:capitalize">${esc(fmtD(d,{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="sm" data-dd="1" aria-label="Giorno successivo">→</button>${d===t?'<span class="pill">oggi</span>':''}${badge}<span class="sp"></span>
  <span class="sm mut">${pl?`${pp?pp+' pagine nuove · ':''}${fmtMin(mins)}`:pz.has(d)?'giorno di pausa':availMin(d)?'libero':'nessuna ora disponibile'}</span></div>
  ${exs.map(e=>`<p class="exday" style="background:${esc(e.color)}">Esame di ${esc(e.name)}</p>`).join('')}
- ${pl?groupByExam(pl.tasks).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true)).join('')}`}).join('')
+ ${pl?groupByExam(pl.tasks).map(([eid,ts])=>{const e=examById(eid);return `<div class="subj" style="--c:${esc(e?.color||'#888')}">${exDot(e)}${esc(e?.name||'')}<span class="sp"></span><span class="sm" style="font-weight:600">${studyPages(ts)?studyPages(ts)+' pag. · ':''}${fmtMin(ts.reduce((a,k)=>a+k.min,0))}</span></div>${ts.map(k=>taskLine(k,true,d)).join('')}`}).join('')
   :`<p class="mut" style="margin-top:10px">${pz.has(d)?'Hai segnato questo giorno come pausa: niente studio.':'Niente in programma per questo giorno.'}</p>`}
  ${ls.length?`<details class="logs"><summary class="sm">Studiato: ${ls.length} ${ls.length>1?'sessioni':'sessione'} · ${fmtMin(ls.reduce((a,l)=>a+l.min,0))}</summary>${ls.map(l=>`<p class="sm" style="margin:6px 0"><span class="tag t-${esc(l.type)}">${esc(LBL[l.type]||l.type)}</span>${esc(fileById(l.fileId)?.name||'?')} · ${l.from?`pagine ${l.from}–${l.to} (${l.pages})`:l.pages+' pag.'} · ${fmtMin(l.min)} · concentrazione ${l.focus}/5 · comprensione ${l.comp}/5${l.note?' · '+esc(l.note):''} <button class="ghost sm" data-dellog="${esc(l.id)}">Elimina</button></p>`).join('')}</details>`:''}
  <div class="row" style="margin-top:12px;gap:8px">${d<=t?`<button data-logday="${d}">+ Registra sessione</button>`:''}${canPause?`<button data-pause="${d}">${pz.has(d)?'Togli la pausa':'Segna come pausa'}</button>`:''}</div>
