@@ -4,7 +4,7 @@ App di pianificazione dello studio, indipendente da Claude. Rispondi sempre in *
 
 ## File
 - `index.html`: tutta l'app (HTML + CSS + JS in un solo file, script racchiuso in un blocco `{ … }`).
-- `manifest.webmanifest`, `sw.js`, `icons/`: servono per installarla come app (Safari › File › Aggiungi al Dock) e per farla funzionare senza internet. `sw.js` prende prima i file dalla rete, quindi le modifiche arrivano senza cambiare la versione della cache.
+- `manifest.webmanifest`, `sw.js`, `icons/`: servono per installarla come app (Safari › File › Aggiungi al Dock) e per farla funzionare senza internet. `sw.js` prende prima i file dalla rete, quindi le modifiche arrivano senza cambiare la versione della cache. La copia di riserva `index.html` si aggiorna a ogni apertura dell'app; un indirizzo che non esiste (404) resta «non trovato» e non mostra mai la copia dell'app (`isApp`).
 - `archivio/versione-claude.html`: la vecchia versione pubblicata come artifact su claude.ai (solo riferimento, non va pubblicata).
 
 ## Dati
