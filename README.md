@@ -5,7 +5,9 @@ Un'app per pianificare lo studio: esami, pagine al giorno, ripassi, calendario e
 Questo repository contiene **solo il codice dell'app**, senza dati personali. Esami, progressi e PDF restano sul dispositivo di chi la usa e si spostano con il pulsante **Backup**.
 
 ## Usarla
-Apri **https://piso1606.github.io/quaderno/** e installala:
+L'app è in prova privata: per usarla serve un codice personale, che si chiede scrivendo a piso.richi@gmail.com.
+
+Apri **https://piso1606.github.io/quaderno/**, inserisci il codice e installala:
 - **Mac:** in Safari, menu **File › Aggiungi al Dock…**;
 - **iPhone / iPad:** in Safari, **Condividi › Aggiungi alla schermata Home**;
 - **Android:** in Chrome, menu **⋮ › Installa app**;

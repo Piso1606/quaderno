@@ -187,6 +187,9 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .ai{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px}
 .empty{text-align:center;padding:40px 16px}
 .exhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exc .exhead{cursor:pointer}.exc:not(.open){padding-top:16px;padding-bottom:16px}.exc:not(.open):hover{border-color:color-mix(in srgb,var(--hl) 35%,var(--line))}.fitl{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-weight:500}.fitl.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}.fitl.part{background:color-mix(in srgb,var(--orange) 12%,transparent);color:var(--orange)}.fitl.no{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fitpv{color:var(--mut)}.fitp{margin-right:8px;font-size:12px;padding:2px 8px;vertical-align:1px}.fitpv b{color:var(--ink)}
+body.locked .foot [data-guide],body.locked #nav,body.locked #inst,body.locked #th,body.locked #bk,body.locked #gd,body.locked #sync{display:none}
+.lockp{max-width:560px;margin:6vh auto;text-align:center;display:grid;gap:14px;justify-items:center}.lockp h1{margin:6px 0 0;font-size:28px}.lockp .logo{font-size:22px}.lockp p{margin:0}
+.lockf{display:flex;gap:10px;align-items:end;width:100%;flex-wrap:wrap;text-align:left}.lockf .f{flex:1 1 240px;margin:0}.lockp .btn{text-decoration:none}
 .exchev{min-width:34px;justify-content:center;font-size:14px}.exc{container-type:inline-size}@container (max-width:640px){.exc .exhead{gap:8px 10px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
 .exhead .dot{width:18px;height:18px}
 .exdot{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:1px solid transparent;flex:none}.exdot:hover{border-color:var(--line);background:var(--soft)}.exdot i{width:18px;height:18px;border-radius:50%}
@@ -375,7 +378,16 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-10.1';
+const APPV='2026-12-10.2';
+/* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
+const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
+const ACC_REVOKED=[];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
+let LOCKED=true,ACC=null;
+const b64u=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');x+='='.repeat((4-x.length%4)%4);return Uint8Array.from(atob(x),c=>c.charCodeAt(0))};
+async function accVerify(code){try{const m=String(code||'').replace(/\s+/g,'').match(/^QDS1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)return null;
+ const key=await crypto.subtle.importKey('jwk',ACC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+ if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64u(m[2]),new TextEncoder().encode(m[1])))return null;
+ const p=JSON.parse(new TextDecoder().decode(b64u(m[1])));return ACC_REVOKED.includes(p.i)?{...p,revoked:true}:p}catch{return null}}
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1608,6 +1620,7 @@ function memView(){const M=S.core.memory||[];
 const V={oggi:vOggi,piano:vPiano,calendario:vCal,andamento:vAnd,metodo:vMet};
 let tInt=null;
 function render(){
+ if(LOCKED){lockView();return}
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
  applyTheme();
@@ -1761,11 +1774,31 @@ let curDay=today();
 function dayCheck(){if(today()===curDay)return;const ae=document.activeElement,busy=$('#ov').classList.contains('on')||(/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName||'')&&!ae.closest('#ov'));if(busy)return;
  curDay=today();cpDone=false;cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();bkCheck();render();toast('È un nuovo giorno: il piano è aggiornato')}
 setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
-function boot(){migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
+function lockView(){document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
+ const body=encodeURIComponent("Ciao,\nvorrei provare il Quaderno di studio.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n");
+ $('#view').innerHTML=`<section class="pan lockp"><div class="logo">Quaderno <b>di studio</b></div>
+ <h1>L'app è in prova privata</h1>
+ <p>Per usarla serve un <b>codice personale</b>. Scrivi a <a href="mailto:${ACC_MAIL}">${ACC_MAIL}</a> e riceverai il tuo codice.</p>
+ <a class="btn hlb" href="mailto:${ACC_MAIL}?subject=${encodeURIComponent('Richiesta di accesso al Quaderno di studio')}&body=${body}">Richiedi l'accesso</a>
+ <form id="accf" class="lockf"><label class="f"><span>Hai già un codice? Incollalo qui</span><input id="accq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QDS1.…"></label><button class="pri" type="submit">Entra</button></form>
+ <p class="warn" id="acce" hidden></p>
+ ${has?`<p class="sm mut">I tuoi esami e le tue sessioni sono ancora su questo ${DEVN}: tornano visibili appena inserisci il codice. Intanto puoi <a href="#" class="lnk" id="accbk">scaricarne una copia</a>.</p>`:''}
+ <p class="sm mut">Il codice si inserisce una volta su ogni dispositivo. Non serve un account e nessun dato viene inviato: il controllo avviene qui.</p></section>`;
+ $('#accf').onsubmit=async e=>{e.preventDefault();const v=$('#accq').value,p=await accVerify(v),er=$('#acce');
+  if(!p||p.revoked){er.hidden=false;er.textContent=p?.revoked?'Questo codice non è più attivo. Scrivi a '+ACC_MAIL+' per riceverne uno nuovo.':'Codice non valido: controlla di averlo copiato tutto, da QDS1 fino alla fine.';return}
+  accOpen(v,p)};
+ $('#accbk')?.addEventListener('click',e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkData()],{type:'application/json'}));a.download=`quaderno-backup-${today()}.json`;document.body.append(a);a.click();a.remove()})}
+function accOpen(code,p){try{localStorage.setItem(ACC_K,String(code).replace(/\s+/g,''))}catch{}ACC=p;LOCKED=false;document.body.classList.remove('locked');boot();toast(`Benvenuto, ${p.n.split(' ')[0]}!`)}
+/* all'avvio: codice salvato o arrivato nel link (#codice=…) */
+async function accStart(){const h=location.hash.startsWith('#codice=')?decodeURIComponent(location.hash.slice(8)):null;
+ if(h){history.replaceState(null,'',location.pathname+location.search+'#oggi');const p=await accVerify(h);if(p&&!p.revoked)return accOpen(h,p)}
+ let c=null;try{c=localStorage.getItem(ACC_K)}catch{}const p=c&&await accVerify(c);
+ if(p&&!p.revoked){ACC=p;LOCKED=false;document.body.classList.remove('locked');boot()}else{LOCKED=true;render()}}
+function boot(){if(LOCKED){render();return}migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
  let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
-lsLoad();boot();
-initStore().then(boot);
+lsLoad();accStart();
+initStore().then(()=>{if(!LOCKED)boot()});
 
 
 /* ---------- promemoria backup ---------- */
