@@ -26,7 +26,7 @@ Il pulsante **Installa** in alto nell'app mostra le istruzioni giuste per il dis
 ### 2. Recuperare i dati
 Apri l'app, premi **Backup** e importa l'ultimo file `quaderno-backup-AAAA-MM-GG.json`. Poi, in **Piano**, ricarica i PDF con «allega il PDF».
 
-Senza un file di backup i dati non si possono recuperare, perché esistono solo sul Mac. Quando sul pulsante **Backup** compare il pallino rosso, scarica un nuovo backup e salvalo in un posto sicuro, per esempio iCloud Drive.
+Senza un file di backup i dati non si possono recuperare, perché esistono solo sul Mac. Quando sul pulsante **Backup** compare il pallino colorato, scarica un nuovo backup e salvalo in un posto sicuro, per esempio iCloud Drive.
 
 ## File
 | File | A cosa serve |
@@ -34,11 +34,6 @@ Senza un file di backup i dati non si possono recuperare, perché esistono solo 
 | `index.html` | Tutta l'app |
 | `manifest.webmanifest`, `icons/` | Nome e icona dell'app nel Dock |
 | `sw.js` | Fa funzionare l'app anche senza internet |
-| `CLAUDE.md` | Note per modificare l'app con Claude |
 
 ## Licenza
 Tutti i diritti riservati: vedi [LICENSE](LICENSE). Il repository è visibile ma il codice non può essere copiato o riusato senza permesso.
-
-## Prove automatiche
-
-Dalla cartella del progetto: `osascript -l JavaScript tests/piano.js`. Controlla il piano in molte situazioni tipo (pause, scadenze, esami vicini, sessioni a metà, ripassi brevi, frasi del calendario) e scrive «TUTTO OK» o l'elenco dei problemi.

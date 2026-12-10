@@ -2,3 +2,5 @@ archivio/
 .claude/
 .DS_Store
 _*
+CLAUDE.md
+tests/
