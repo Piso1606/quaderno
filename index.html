@@ -57,6 +57,9 @@ nav a:hover{background:rgba(var(--rgb),.16)}nav a.on{background:var(--hl);color:
 #gd{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%;font-size:15px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
 #bk,#inst{min-height:34px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
 #sync{font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap}@media(max-width:1400px){#sync{display:none}}@media(max-width:900px){.hd{gap:10px}}
+/* iPad e finestre medie: il menu deve stare tutto su una riga */
+@media(min-width:701px) and (max-width:1180px){.hd{gap:10px}.logo{font-size:21px}nav{gap:2px}nav a{padding:8px 10px;font-size:14px}}
+@media(min-width:701px) and (max-width:1010px){.hd{row-gap:8px}.logo{flex:1}nav{order:9;flex:1 0 100%;justify-content:space-between;overflow:visible}nav a{padding:8px 16px;font-size:15px}}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
@@ -378,7 +381,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-10.2';
+const APPV='2026-12-10.3';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=[];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
