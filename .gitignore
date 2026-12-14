@@ -1,15 +1,12 @@
 # Cose che restano solo sul Mac e non vanno mai su GitHub
 
-# chiave segreta e elenco dei codici di accesso
-Codici di accesso/
+# tutto quello che è solo per te: codici di accesso, archivio, nuova grafica,
+# sito di presentazione, prove automatiche (vedi Solo sul Mac/LEGGIMI.txt)
+Solo sul Mac/
 
-# note di lavoro, prove automatiche e impostazioni di Claude
+# note di lavoro e impostazioni di Claude
 CLAUDE.md
-tests/
 .claude/
-
-# vecchie versioni e copie di riserva
-archivio/
 
 # file temporanei (copie di prova, script) e file di sistema del Mac
 _*
