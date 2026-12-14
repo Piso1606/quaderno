@@ -1,12 +1,6 @@
-# Cose che restano solo sul Mac e non vanno mai su GitHub
-
-# tutto quello che è solo per te: codici di accesso, archivio, nuova grafica,
-# sito di presentazione, prove automatiche (vedi Solo sul Mac/LEGGIMI.txt)
-Solo sul Mac/
-
-# note di lavoro e impostazioni di Claude
-CLAUDE.md
-.claude/
+# Questa cartella (App) è quella pubblicata su GitHub.
+# Tutto il resto del progetto (codici di accesso, backup, sito, archivio, prove)
+# sta fuori, nella cartella «Quaderno di studio», e non va mai su GitHub.
 
 # file temporanei (copie di prova, script) e file di sistema del Mac
 _*
