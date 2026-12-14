@@ -1,7 +1,16 @@
-archivio/
-.claude/
-.DS_Store
-_*
+# Cose che restano solo sul Mac e non vanno mai su GitHub
+
+# chiave segreta e elenco dei codici di accesso
+Codici di accesso/
+
+# note di lavoro, prove automatiche e impostazioni di Claude
 CLAUDE.md
 tests/
-Codici di accesso/
+.claude/
+
+# vecchie versioni e copie di riserva
+archivio/
+
+# file temporanei (copie di prova, script) e file di sistema del Mac
+_*
+.DS_Store
