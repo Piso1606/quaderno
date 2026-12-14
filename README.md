@@ -37,7 +37,7 @@ Il pulsante **Installa** in alto nell'app mostra le istruzioni giuste per il dis
 
 ### Reinstallare l'app
 - **Se il sito è online:** aprilo e installala di nuovo come spiegato sopra.
-- **Se il sito non c'è più:** il codice è in questo repository e nella cartella *Documenti › Quaderno di studio* del Mac. Per rimetterlo online:
+- **Se il sito non c'è più:** il codice è in questo repository e nella cartella *Scrivania › Quaderno di studio* del Mac. Per rimetterlo online:
   1. su GitHub apri il repository, poi **Settings › Pages**;
   2. come «Source» scegli **Deploy from a branch**, ramo **main**, cartella **/ (root)**, e salva;
   3. dopo circa un minuto il sito torna all'indirizzo qui sopra.
