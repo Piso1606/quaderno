@@ -193,6 +193,7 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 body.locked .foot [data-guide],body.locked #nav,body.locked #inst,body.locked #th,body.locked #bk,body.locked #gd,body.locked #sync{display:none}
 .lockp{max-width:560px;margin:6vh auto;text-align:center;display:grid;gap:14px;justify-items:center}.lockp h1{margin:6px 0 0;font-size:28px}.lockp .logo{font-size:22px}.lockp p{margin:0}
 .lockf{display:flex;gap:10px;align-items:end;width:100%;flex-wrap:wrap;text-align:left}.lockf .f{flex:1 1 240px;margin:0}.lockp .btn{text-decoration:none}
+.pick{display:grid;gap:8px;margin-top:12px}.pick button{justify-content:flex-start;gap:12px;text-align:left;min-height:54px;padding:8px 14px}.pick button span{display:grid}.pick small{font-weight:400;color:var(--mut);font-size:12.5px}
 .exchev{min-width:34px;justify-content:center;font-size:14px}.exc{container-type:inline-size}@container (max-width:640px){.exc .exhead{gap:8px 10px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
 .exhead .dot{width:18px;height:18px}
 .exdot{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;background:transparent;border:1px solid transparent;flex:none}.exdot:hover{border-color:var(--line);background:var(--soft)}.exdot i{width:18px;height:18px;border-radius:50%}
@@ -381,7 +382,7 @@ h1,h2{letter-spacing:-.025em}
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-10.3';
+const APPV='2026-12-14.1';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=[];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1160,6 +1161,12 @@ const optBox=(rv,date=today(),withTick=true)=>{if(!rv.length)return'';const n=rv
  ${groupByExam(rv).map(([eid,ts])=>{const e=examById(eid);return `<div class="sm" style="margin-top:10px;font-weight:700;display:flex;align-items:center;gap:6px">${exDot(e)}${esc(e?.name||'')}</div>${ts.map(k=>taskLine(k,withTick,date)).join('')}`}).join('')}</div>`};
 const groupByExam=tasks=>{const g=new Map();for(const t of tasks){if(!g.has(t.examId))g.set(t.examId,[]);g.get(t.examId).push(t)}return[...g.entries()]};
 const isOpt=k=>k.type==='richiamo',mainT=ts=>ts.filter(k=>!isOpt(k)),optT=ts=>ts.filter(isOpt);
+/* pagine di oggi: quante ne prevede il piano e quante ne hai già fatte */
+function dayProg(tasks,date){const pg=tasks.filter(k=>k.type!=='simulazione'&&k.type!=='richiamo'),ids=new Set(pg.map(k=>k.id));
+ const tot=pg.reduce((a,k)=>a+k.to-k.from+1,0);
+ let got=pg.reduce((a,k)=>{const need=k.to-k.from+1,ls=S.logs.logs.filter(l=>l.taskId===k.id),g=ls.reduce((x,l)=>x+(+l.pages||0),0);return a+Math.min(need,k.done&&!ls.length?need:g)},0);
+ got+=S.logs.logs.filter(l=>l.date===date&&!ids.has(l.taskId)&&l.type!=='simulazione'&&l.type!=='richiamo').reduce((a,l)=>a+(+l.pages||0),0);
+ return{tot,got:Math.min(tot,got),left:Math.max(0,tot-got)}}
 const studyPages=ts=>ts.filter(k=>k.type==='studio').reduce((a,k)=>a+k.to-k.from+1,0);
 
 const FLAME=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-4 1-7 1-9.5z" fill="#ff8a00"/><path d="M12 12c.6 2 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6 0 .9.5 1.4 1 1.5-.3-1.4-.2-2.4 0-3.5z" fill="#ffd23f"/></svg>`;
@@ -1168,19 +1175,28 @@ function ring(p,size=132){const r=size/2-10,c=2*Math.PI*r;return `<svg class="ri
 function stopTimer(){const tm=S.core.timer;if(!tm)return;const m=Math.max(1,Math.round((Date.now()-tm.t)/60000)),h=new Date(tm.t).getHours(),day=dk(new Date(tm.t));S.core.timer=null;save('core');
  /* il compito si cerca nel giorno in cui hai premuto «Inizia» (anche se nel frattempo è passata la mezzanotte) */
  const[t0,d0]=tm.taskId?findTask(tm.taskId):[];const ts=S.plan.plan?.days.find(d=>d.date===today())?.tasks||[];
- const tk=tm.taskId?(t0&&!t0.done?t0:null):ts.find(x=>!x.done&&x.type!=='richiamo'),date=tk&&d0?d0.date:tm.taskId?day:today();
+ const tk=tm.taskId&&t0&&!t0.done?t0:null;
  /* oltre 5 ore probabilmente il cronometro è rimasto acceso: i minuti si scrivono a mano */
  const long=m>300,min=long?'':m,warn=long?`Il cronometro è rimasto acceso ${fmtMin(m)}${day!==today()?', dalla sera prima':''}: scrivi i minuti che hai studiato davvero.`:'';
  render();
- if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:min||tk.min},date});
- openLog(tk?{date,type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min,taskId:tk.id,hour:h,warn}:{date:day<=today()?day:today(),min,hour:h,warn})}
+ const go=(tk,date)=>{if(tk?.type==='simulazione'&&qsOfExam(tk.examId).length)return openQuiz({examId:tk.examId,task:{...tk,min:min||tk.min},date});
+  openLog(tk?{date,type:tk.type,fileId:tk.fileId||filesOf(tk.examId)[0]?.id,pages:tk.type==='simulazione'?0:tk.to-tk.from+1,range:tk.type==='simulazione'?undefined:`${tk.from}-${tk.to}`,min,taskId:tk.id,hour:h,warn}:{date,min,hour:h,warn})};
+ if(tk)return go(tk,d0?d0.date:day);
+ const todo=tm.taskId||day!==today()?[]:mainT(ts).filter(x=>!x.done);
+ if(!todo.length)return go(null,day<=today()?day:today());
+ /* cronometro libero: scegli tu su cosa hai studiato */
+ $('#dlg').innerHTML=`<h2>Su cosa hai studiato?</h2><p class="mut sm">${fmtMin(m)} di studio. Scegli il compito e la registrazione si compila da sola.</p>
+ <div class="pick">${todo.map(x=>{const e=examById(x.examId);return `<button type="button" data-pk="${esc(x.id)}">${exDot(e)}<span><b>${esc(e?.name||'')}</b><small>${x.type==='simulazione'?'domande d\'esame':`${LBL[x.type]} · pagine ${x.from}–${x.to}`}</small></span></button>`}).join('')}
+ <button type="button" data-pk="">Altro: scelgo io materiale e pagine</button></div>`;
+ $('#ov').classList.add('on');
+ $('#dlg').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{closeDlg();go(todo.find(x=>x.id===b.dataset.pk)||null,today())})}
 /* riquadro rosso, a destra: «Inizia» che diventa il cronometro del compito */
-function startBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
+function startBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||null,left=tasks.some(x=>!x.done);
  const name=k?esc(examById(k.examId)?.name||''):'',det=k?`${k.type==='simulazione'?'domande d\'esame':`${LBL[k.type]} · pagine ${k.from}–${k.to}`} · ${fmtMin(k.min)}`:'';
- if(tm)return `<div class="h3f"><span class="sttm" data-tmr>00:00</span></div><p class="h3l">${k?`In corso: ${name}`:'Sessione in corso'}</p>
+ if(tm)return `<div class="h3f"><span class="sttm" data-tmr>00:00</span></div><p class="h3l">${k?`In corso: ${name}`:'Sessione in corso'}</p>${k?'':'<p class="h3s">Premi «Ho finito» e scegli su cosa hai studiato</p>'}
   <div class="h3b"><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div>`;
- if(!k)return `<div class="h3f"><button type="button" class="stgo" data-freego style="font-size:calc(var(--h)*.15)">Studia<br>ancora</button></div><p class="h3l">Tutto fatto per oggi</p><p class="h3s">Avvia il cronometro se continui</p>`;
- return `<div class="h3f"><button type="button" class="stgo" data-nowgo="${esc(k.id)}">Inizia</button></div><p class="h3l">${name}</p><p class="h3s">${det}</p>`}
+ if(!left)return `<div class="h3f"><button type="button" class="stgo" data-freego style="font-size:calc(var(--h)*.15)">Studia<br>ancora</button></div><p class="h3l">Tutto fatto per oggi</p><p class="h3s">Avvia il cronometro se continui</p>`;
+ return `<div class="h3f"><button type="button" class="stgo" data-freego>Inizia</button></div><p class="h3l">Cronometro</p><p class="h3s">Studia quello che vuoi: quando finisci scegli su cosa hai lavorato</p>`}
 /* «Ora»: il prossimo compito da fare, con un pulsante solo */
 function nowBox(tasks,tm){const run=tm?.taskId&&tasks.find(k=>k.id===tm.taskId&&!k.done),k=run||(tm&&tm.taskId?null:tasks.find(x=>!x.done));
  if(!k)return tm?`<div class="now"><span class="nowl">In corso</span><div class="nowt"><b>Sessione di studio</b><span>Quando finisci, registra pagine e minuti</span></div><span class="nowc" data-tmr>00:00</span><button type="button" class="nowb" data-nowend>Ho finito</button><button type="button" class="nowg" data-nowx title="Annulla il cronometro">Annulla</button></div>`:'';
@@ -1212,13 +1228,13 @@ function vOggi(){
  const mins=tasks.reduce((a,k)=>a+k.min,0),doneMin=S.logs.logs.filter(l=>l.date===t).reduce((a,l)=>a+l.min,0);
  const next=P?.days.find(d=>d.date>t);const up=upcoming();
  const tm=S.core.timer;const tips=S.core.strategy?.exams||[];
- const prog=tasks.length?nDone/tasks.length:0;
+ const dp=dayProg(tasks,t),prog=dp.tot?dp.got/dp.tot:tasks.length?nDone/tasks.length:0;
  const week=[...Array(7)].map((_,i)=>addD(t,i-6));
  const isP=(S.core.settings.pause||[]).includes(t);
  if(tasks.length)return `<section class="hero h3"><p class="hdate h3d">${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</p>
  <div class="h3g">
- <div class="h3c"><div class="h3f"><span class="h3n">${studyP||tasks.length}</span></div><p class="h3l">${studyP?'pagine da fare oggi':tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</p><p class="h3s">${fmtMin(mins)} in programma${doneMin?`<br>${fmtMin(doneMin)} già studiati`:''}</p></div>
- <div class="h3c"><div class="h3f">${ring(prog)}</div><p class="h3l">${nDone===tasks.length?'giornata completata':'della giornata fatta'}</p><p class="h3s">${nDone} di ${tasks.length} ${tasks.length===1?'compito':'compiti'}</p></div>
+ <div class="h3c"><div class="h3f"><span class="h3n">${dp.tot?(dp.left||dp.tot):tasks.length}</span></div><p class="h3l">${dp.tot?(dp.left?(dp.got?'pagine ancora da fare':'pagine da fare oggi'):'pagine fatte oggi'):tasks.length>1?'compiti di ripasso oggi':'compito di ripasso oggi'}</p><p class="h3s">${dp.tot&&dp.got&&dp.left?`${dp.got} di ${dp.tot} già fatte<br>`:''}${fmtMin(mins)} in programma${doneMin?`<br>${fmtMin(doneMin)} già studiati`:''}</p></div>
+ <div class="h3c"><div class="h3f">${ring(prog)}</div><p class="h3l">${nDone===tasks.length?'giornata completata':'della giornata fatta'}</p><p class="h3s">${dp.tot?`${dp.got} di ${dp.tot} pagine`:`${nDone} di ${tasks.length} ${tasks.length===1?'compito':'compiti'}`}</p></div>
  <div class="h3c">${startBox(tasks,tm)}</div>
  </div></section>${oggiBody(tasks,rv,t,P,tips,s,week,tm)}`;
  return `<section class="hero">
@@ -1655,7 +1671,7 @@ function bind(k){
  if(k==='oggi'){
   v.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now(),taskId:b.dataset.nowgo};save('core');render();toast('Cronometro avviato: premi «Ho finito» quando hai terminato')});
   v.querySelectorAll('[data-nowend]').forEach(b=>b.onclick=stopTimer);
-  v.querySelectorAll('[data-freego]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now()};save('core');render()});
+  v.querySelectorAll('[data-freego]').forEach(b=>b.onclick=()=>{S.core.timer={t:Date.now()};save('core');render();toast('Cronometro avviato: premi «Ho finito» quando hai terminato')});
   v.querySelectorAll('[data-nowx]').forEach(b=>b.onclick=()=>{S.core.timer=null;save('core');render()});
   const lb=$('#logb');if(lb)lb.onclick=()=>openLog({})}
  if(k==='piano'){
@@ -1726,7 +1742,7 @@ const GUIDE=[
   m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Fisiologia</b><span class="sp"></span><span class="chipx">mer 20 gennaio · tra 42 giorni</span></div>`},
  {t:'Carica i materiali',b:`<ul><li><b>PDF</b>: l'app legge da sola il numero di pagine e l'indice. Il file resta sul tuo dispositivo.</li><li><b>Libro cartaceo</b>: scrivi titolo e numero di pagine.</li><li><b>Studiate prima</b>: le pagine che hai fatto prima di usare l'app, così il piano parte da quella dopo.</li></ul>`,
   m:`<div class="row"><b>Fisio finale A</b><span class="sp"></span><span class="chipx">400 pagine</span><span class="chipx">280 già studiate</span></div>`},
- {t:'Ogni giorno: Oggi',b:`<p>Premi <b>Inizia</b> per far partire il cronometro sul prossimo compito: con <b>Ho finito</b> la registrazione è già compilata. Oppure, quando finisci un compito, toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
+ {t:'Ogni giorno: Oggi',b:`<p>Premi <b>Inizia</b> per far partire il cronometro e studia quello che vuoi: con <b>Ho finito</b> scegli su cosa hai lavorato e la registrazione è già compilata. Le pagine a sinistra scendono man mano che le fai. Oppure, quando finisci un compito, toccalo e scrivi le pagine fatte: un numero (<b>23</b>) o un intervallo (<b>210-232</b>).</p><ul><li><b>✓ verde</b>: fatto tutto</li><li><b>percentuale arancio</b>: fatto in parte, il resto si sposta nei giorni dopo</li></ul>`,
   m:`<div class="row"><span class="tk ok">✓</span><span><span class="tag t-studio">prima lettura</span>pagine 281–290</span></div><div class="row"><span class="tk pc">60%</span><span><span class="tag t-studio">prima lettura</span>pagine 194–204</span></div><div class="row"><span class="tk no"></span><span><span class="tag t-studio">prima lettura</span>pagine 1–15</span></div>`},
  {t:'Ripassi brevi e domande',b:`<p>Ogni capitolo che finisci torna come <b>ripasso breve</b> facoltativo (10–15 minuti) dopo 1, 3, 7, 14 e 30 giorni. Li trovi in una colonna a parte: non tolgono tempo allo studio.</p><ul><li>Alla fine ti chiede <b>quanto ricordavi</b>: «poco» lo fa tornare domani, «bene» lo allontana.</li><li>Scrivi le <b>domande d'esame</b> di ogni capitolo: te le ripropone nei ripassi e nei giorni di domande d'esame.</li></ul><p class="sm mut">In Piano, sotto ogni materiale, vedi quali capitoli sono deboli, medi o solidi.</p>`,
   m:`<div class="row"><span class="tk no"></span><span><span class="tag t-richiamo">ripasso breve</span>Cuore · 12 min</span></div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chipx">Poco · domani</span><span class="chipx">Abbastanza · tra 3 giorni</span><span class="chipx">Bene · tra 7 giorni</span></div>`},
