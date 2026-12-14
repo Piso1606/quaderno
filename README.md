@@ -12,7 +12,7 @@ Questo repository contiene **solo il codice dell'app**, senza dati personali. Es
 | File o cartella | A cosa serve |
 |---|---|
 | `index.html` | Tutta l'app: pagine, grafica e calcolo del piano in un solo file |
-| `anteprima/` | La stessa app con la **nuova grafica**, in prova (vedi sotto) |
+| `anteprima/` | Vecchio indirizzo dell'anteprima della nuova grafica: rimanda all'app |
 | `privacy.html` | Privacy e termini d'uso, linkati in fondo all'app |
 | `sw.js` | Fa funzionare l'app anche senza internet e la aggiorna da sola |
 | `manifest.webmanifest` | Nome, colori e icona quando l'app viene installata |
@@ -22,14 +22,6 @@ Questo repository contiene **solo il codice dell'app**, senza dati personali. Es
 | `LICENSE` | Diritti d'autore |
 
 I file restano tutti nella cartella principale perché i loro indirizzi sono quelli usati dall'app già installata: spostarli la renderebbe irraggiungibile per chi la usa.
-
-## Le due grafiche
-
-L'app ha per ora due grafiche, con gli stessi dati e le stesse funzioni:
-- **la grafica di sempre**, all'indirizzo principale;
-- **la nuova grafica**, in `anteprima/`.
-
-In fondo all'app c'è il link «Prova la nuova grafica». Nell'anteprima, «Torna alla grafica precedente» è in alto e in fondo alla pagina.
 
 ## Installarla
 
@@ -62,8 +54,7 @@ Alcuni momenti importanti sono segnati con un segnalibro (tag), da cui si può s
 
 | Segnalibro | Cosa contiene |
 |---|---|
-| `due-grafiche` | L'app con il passaggio tra grafica di sempre e nuova grafica |
-| `grafica-originale` | L'app prima della nuova grafica |
+| `grafica-originale` | L'app con la grafica di prima (sostituita dalla nuova il 15 dicembre 2026) |
 | `prima-del-ripasso` | L'app prima dei ripassi brevi e delle domande |
 | `prima-delle-flashcard` | L'app prima della pagina Flashcard |
 
