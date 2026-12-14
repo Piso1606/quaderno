@@ -194,6 +194,7 @@ label.chip:has(input:checked){background:var(--ink);color:var(--bg);border-color
 .exhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.exc .exhead{cursor:pointer}.exc:not(.open){padding-top:16px;padding-bottom:16px}.exc:not(.open):hover{border-color:color-mix(in srgb,var(--hl) 35%,var(--line))}.fitl{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-weight:500}.fitl.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}.fitl.part{background:color-mix(in srgb,var(--orange) 12%,transparent);color:var(--orange)}.fitl.no{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.fitpv{color:var(--mut)}.fitp{margin-right:8px;font-size:12px;padding:2px 8px;vertical-align:1px}.fitpv b{color:var(--ink)}
 body.locked .foot [data-guide],body.locked #nav,body.locked #inst,body.locked #th,body.locked #bk,body.locked #gd,body.locked #sync{display:none}
 .lockp{max-width:560px;margin:6vh auto;text-align:center;display:grid;gap:16px;justify-items:center}.lockp h1{margin:8px 0 0;font-size:28px}.lockp .logo{font-size:22px}.lockp p{margin:0}
+.devid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}.devid b{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.06em}
 .lockf{display:flex;gap:8px;align-items:end;width:100%;flex-wrap:wrap;text-align:left}.lockf .f{flex:1 1 240px;margin:0}.lockp .btn{text-decoration:none}
 .pick{display:grid;gap:8px;margin-top:12px}.pick button{justify-content:flex-start;gap:12px;text-align:left;min-height:54px;padding:8px 16px}.pick button span{display:grid}.pick small{font-weight:400;color:var(--mut);font-size:12.5px}
 .exchev{min-width:34px;justify-content:center;font-size:14px}.exc{container-type:inline-size}@container (max-width:640px){.exc .exhead{gap:8px 8px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
@@ -508,16 +509,28 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-14.2-anteprima';
+const APPV='2026-12-15.1-anteprima';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=[];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
-let LOCKED=true,ACC=null;
+let LOCKED=true,ACC=null,ACC_ERR='';
+/* codice del dispositivo: casuale, creato alla prima apertura, mai nel backup. Il codice di accesso contiene solo la sua impronta (v) */
+const DEV_K='quaderno-dispositivo',DEV_A='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function devId(){let d=null;try{d=localStorage.getItem(DEV_K)}catch{}
+ if(!d||!/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(d)){const r=crypto.getRandomValues(new Uint8Array(8));d=[...r].map(x=>DEV_A[x%32]).join('').replace(/^(.{4})/,'$1-');try{localStorage.setItem(DEV_K,d)}catch{}}
+ return d}
+async function devHash(d){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('QDS-dispositivo:'+d.replace(/[^0-9A-Z]/g,''))));return[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const b64u=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');x+='='.repeat((4-x.length%4)%4);return Uint8Array.from(atob(x),c=>c.charCodeAt(0))};
 async function accVerify(code){try{const m=String(code||'').replace(/\s+/g,'').match(/^QDS1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)return null;
  const key=await crypto.subtle.importKey('jwk',ACC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64u(m[2]),new TextEncoder().encode(m[1])))return null;
- const p=JSON.parse(new TextDecoder().decode(b64u(m[1])));return ACC_REVOKED.includes(p.i)?{...p,revoked:true}:p}catch{return null}}
+ const p=JSON.parse(new TextDecoder().decode(b64u(m[1])));if(ACC_REVOKED.includes(p.i))return{...p,revoked:true};
+ if(!p.v)return{...p,old:true};/* codici del primo tipo, non legati al dispositivo */
+ return p.v===await devHash(devId())?p:{...p,other:true}}catch{return null}}
+function accMsg(p){return !p?'Codice non valido: controlla di averlo copiato tutto, da QDS1 fino alla fine.'
+ :p.revoked?'Questo codice non è più attivo. Scrivi a '+ACC_MAIL+' per riceverne uno nuovo.'
+ :p.other?`Questo codice è stato creato per un altro dispositivo. Ogni dispositivo ha il suo: chiedine uno per questo (${devId()}) con «Richiedi l'accesso».`
+ :p.old?`Questo codice è di un tipo vecchio, non legato al dispositivo. Chiedine uno nuovo con «Richiedi l'accesso».`:''}
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
@@ -1919,25 +1932,28 @@ function dayCheck(){if(today()===curDay)return;const ae=document.activeElement,b
  curDay=today();cpDone=false;cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();bkCheck();render();toast('È un nuovo giorno: il piano è aggiornato')}
 setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 function lockView(){document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
- const body=encodeURIComponent("Ciao,\nvorrei provare il Quaderno di studio.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n");
+ const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare il Quaderno di studio.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
  $('#view').innerHTML=`<section class="pan lockp"><div class="logo">Quaderno <b>di studio</b></div>
  <h1>L'app è in prova privata</h1>
- <p>Per usarla serve un <b>codice personale</b>. Scrivi a <a href="mailto:${ACC_MAIL}">${ACC_MAIL}</a> e riceverai il tuo codice.</p>
+ <p>Per usarla serve un <b>codice personale</b>, valido solo su questo dispositivo. Premi «Richiedi l'accesso» (oppure scrivi a <a href="mailto:${ACC_MAIL}">${ACC_MAIL}</a> indicando il codice del dispositivo) e riceverai il tuo codice.</p>
+ <p class="devid">Codice di questo dispositivo: <b id="devv">${dv}</b> <button type="button" class="sm" id="devc">Copia</button></p>
+ ${!STANDALONE&&location.protocol.startsWith('http')?`<p class="sm mut">Vuoi installare l'app? Fallo <b>prima</b> di chiedere il codice, e chiedilo dall'app installata: per il browser e per l'app installata servono due codici diversi.</p>`:''}
  <a class="btn hlb" href="mailto:${ACC_MAIL}?subject=${encodeURIComponent('Richiesta di accesso al Quaderno di studio')}&body=${body}">Richiedi l'accesso</a>
  <form id="accf" class="lockf"><label class="f"><span>Hai già un codice? Incollalo qui</span><input id="accq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QDS1.…"></label><button class="pri" type="submit">Entra</button></form>
- <p class="warn" id="acce" hidden></p>
+ <p class="warn" id="acce"${ACC_ERR?'':' hidden'}>${ACC_ERR}</p>
  ${has?`<p class="sm mut">I tuoi esami e le tue sessioni sono ancora su questo ${DEVN}: tornano visibili appena inserisci il codice. Intanto puoi <a href="#" class="lnk" id="accbk">scaricarne una copia</a>.</p>`:''}
- <p class="sm mut">Il codice si inserisce una volta su ogni dispositivo. Non serve un account e nessun dato viene inviato: il controllo avviene qui.</p></section>`;
+ <p class="sm mut">Ogni codice funziona solo sul dispositivo per cui è stato creato: per un altro computer o telefono serve un altro codice. Non serve un account e nessun dato viene inviato: il controllo avviene qui.</p></section>`;
+ $('#devc').onclick=()=>{navigator.clipboard?.writeText(dv).then(()=>toast('Codice del dispositivo copiato'),()=>{})};
  $('#accf').onsubmit=async e=>{e.preventDefault();const v=$('#accq').value,p=await accVerify(v),er=$('#acce');
-  if(!p||p.revoked){er.hidden=false;er.textContent=p?.revoked?'Questo codice non è più attivo. Scrivi a '+ACC_MAIL+' per riceverne uno nuovo.':'Codice non valido: controlla di averlo copiato tutto, da QDS1 fino alla fine.';return}
+  if(!p||p.revoked||p.other||p.old){er.hidden=false;er.textContent=accMsg(p);return}
   accOpen(v,p)};
  $('#accbk')?.addEventListener('click',e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkData()],{type:'application/json'}));a.download=`quaderno-backup-${today()}.json`;document.body.append(a);a.click();a.remove()})}
 function accOpen(code,p){try{localStorage.setItem(ACC_K,String(code).replace(/\s+/g,''))}catch{}ACC=p;LOCKED=false;document.body.classList.remove('locked');boot();toast(`Accesso attivo per ${p.n.split(' ')[0]}`)}
 /* all'avvio: codice salvato o arrivato nel link (#codice=…) */
 async function accStart(){const h=location.hash.startsWith('#codice=')?decodeURIComponent(location.hash.slice(8)):null;
- if(h){history.replaceState(null,'',location.pathname+location.search+'#oggi');const p=await accVerify(h);if(p&&!p.revoked)return accOpen(h,p)}
+ if(h){history.replaceState(null,'',location.pathname+location.search+'#oggi');const p=await accVerify(h);if(p&&!p.revoked&&!p.other&&!p.old)return accOpen(h,p);ACC_ERR=accMsg(p)}
  let c=null;try{c=localStorage.getItem(ACC_K)}catch{}const p=c&&await accVerify(c);
- if(p&&!p.revoked){ACC=p;LOCKED=false;document.body.classList.remove('locked');boot()}else{LOCKED=true;render()}}
+ if(p&&!p.revoked&&!p.other){ACC=p;LOCKED=false;document.body.classList.remove('locked');boot()}else{LOCKED=true;render()}}
 function boot(){if(LOCKED){render();return}migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
  let seen=null;try{seen=localStorage.getItem(GK)}catch{}if(!S.core.exams.length&&!seen)setTimeout(()=>openGuide(0),450)}
