@@ -1,4 +1,6 @@
-# Quaderno di studio
+# In Tempo
+
+*(fino a dicembre 2026 si chiamava «Quaderno di studio»: l'indirizzo è rimasto quello di prima)*
 
 Un'app per pianificare lo studio universitario. Dice ogni giorno quante pagine fare per ogni esame, prepara i ripassi e ricalcola il calendario se resti indietro. Funziona senza internet e senza servizi esterni.
 
@@ -44,7 +46,7 @@ Il pulsante **Installa** in alto nell'app mostra le istruzioni giuste per il dis
 - **Se hai perso anche il repository:** scarica questo repository come ZIP (**Code › Download ZIP**) o prendi la copia della cartella. Crea un nuovo repository su GitHub, carica i file e attiva Pages come al punto 2.
 
 ### Recuperare i dati
-Apri l'app, premi **Backup** e importa l'ultimo file `quaderno-backup-AAAA-MM-GG.json`. Poi, in **Piano**, ricarica i PDF con «allega il PDF».
+Apri l'app, premi **Backup** e importa l'ultimo file `in-tempo-backup-AAAA-MM-GG.json` (o `quaderno-backup-…` per quelli fatti prima del cambio di nome). Poi, in **Piano**, ricarica i PDF con «allega il PDF».
 
 Senza un file di backup i dati non si possono recuperare, perché esistono solo sul dispositivo. Quando sul pulsante **Backup** compare il pallino colorato, scarica un nuovo backup e salvalo in un posto sicuro, per esempio iCloud Drive.
 

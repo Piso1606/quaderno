@@ -1,4 +1,4 @@
-/* Quaderno di studio: funziona anche senza internet.
+/* In Tempo: funziona anche senza internet.
    I file dell'app vengono presi prima dalla rete (così vedi sempre l'ultima versione)
    e, se manca la connessione, dalla copia salvata. */
 const CACHE = 'quaderno-v5';

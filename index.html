@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Quaderno di studio</title>
+<title>In Tempo</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#09090b">
 <script>try{var T=localStorage.getItem("quaderno-tema");if(T)document.documentElement.dataset.theme=T}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Quaderno">
+<meta name="apple-mobile-web-app-title" content="In Tempo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -487,7 +487,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 </head>
 <body>
 <header><div class="hd">
-<div class="logo">Quaderno <b>di studio</b></div>
+<div class="logo">In <b>Tempo</b></div>
 <nav id="nav">
 <a href="#oggi">Oggi</a><a href="#piano">Piano</a><a href="#calendario">Calendario</a><a href="#andamento">Andamento</a><a href="#metodo">Metodo</a>
 </nav>
@@ -497,8 +497,8 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 <button id="gd" data-guide title="Guida: come funziona l'app" aria-label="Guida">?</button>
 <span id="sync">Caricamento…</span>
 </div></header>
-<main id="view"><p class="mut">Caricamento del quaderno…</p></main>
-<footer class="foot">© 2026 Quaderno di studio · Tutti i diritti riservati · <a href="#" data-guide>Guida</a> · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo · <span id="appv"></span></footer>
+<main id="view"><p class="mut">Caricamento…</p></main>
+<footer class="foot">© 2026 In Tempo · Tutti i diritti riservati · <a href="#" data-guide>Guida</a> · <a href="privacy.html">Privacy e termini</a> · I tuoi dati restano su questo dispositivo · <span id="appv"></span></footer>
 <div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="pdfv"><div class="bar2"><b id="pdft"></b><button type="button" id="pdfc">Chiudi</button></div><iframe id="pdff" title="PDF"></iframe><div id="pdfpg" hidden></div></div>
@@ -531,7 +531,7 @@ function accMsg(p){return !p?'Codice non valido: controlla di averlo copiato tut
  :p.old?`Questo codice è di un tipo vecchio, non legato al dispositivo. Chiedine uno nuovo con «Richiedi l'accesso».`:''}
 let errN=0;
 function showErr(msg,stack){if(errN>2)return;errN++;const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const det=[`Quaderno di studio, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
+ const det=[`In Tempo, versione ${APPV}`,navigator.userAgent,`Pagina: ${location.hash||'#oggi'} · ${new Date().toLocaleString('it-IT')}`,String(msg||'Errore'),String(stack||'').split('\n').slice(0,6).join('\n')].join('\n');
  try{const L=JSON.parse(localStorage.getItem('quaderno-errori')||'[]');L.push({at:new Date().toISOString(),v:APPV,m:String(msg).slice(0,300)});localStorage.setItem('quaderno-errori',JSON.stringify(L.slice(-20)))}catch{}
  const ov=document.getElementById('ov'),dl=document.getElementById('dlg');if(!ov||!dl){console.error(det);return}
  dl.innerHTML=`<h2>Qualcosa non ha funzionato</h2><p>I dati già salvati restano su questo dispositivo. Prova a ricaricare l'app: se il problema torna, copia i dettagli e mandali a chi ti ha dato l'app, con uno screenshot.</p>
@@ -1233,7 +1233,7 @@ async function cpView(){const el=$('#cpl');if(!el)return;let L=[];try{L=await cp
 const bkData=()=>JSON.stringify({app:'quaderno-di-studio',v:1,appv:APPV,at:new Date().toISOString(),data:{core:S.core,plan:S.plan,logs:S.logs}});
 function bkImport(txt){
  let o;try{o=JSON.parse(txt)}catch{toast('Questo non sembra un backup valido');return}
- const d=o?.data;if(o?.app!=='quaderno-di-studio'||!d?.core||!Array.isArray(d.core.exams)){toast('Questo non sembra un backup del Quaderno di studio');return}
+ const d=o?.data;if(o?.app!=='quaderno-di-studio'||!d?.core||!Array.isArray(d.core.exams)){toast('Questo non sembra un backup di In Tempo');return}
  const n=d.core.exams.length;
  if(!confirm(`Importare il backup del ${new Date(o.at).toLocaleString('it-IT')} (${n} esam${n===1?'e':'i'})? I dati attuali verranno sostituiti.`))return;
  if(S.core.exams.length)cpSave('i-'+Date.now(),'prima di importare un backup').catch(()=>{});
@@ -1243,7 +1243,7 @@ function bkImport(txt){
  if(typeof bkMark==='function')bkMark();
 }
 function bkDialog(){
- const txt=bkData(),name=`quaderno-backup-${today()}.json`;
+ const txt=bkData(),name=`in-tempo-backup-${today()}.json`;
  $('#dlg').innerHTML=`<h2>Backup</h2>
  <p class="sm mut">Il backup contiene esami, materiali, piano, compiti spuntati, sessioni, metodo e memoria dell'assistente. I PDF non sono inclusi: si ricaricano a parte.</p>
  <h3>Esporta</h3>
@@ -1262,7 +1262,7 @@ function bkDialog(){
  $('#bkdl').onclick=async()=>{
   const done=m=>{if(typeof bkMark==='function')bkMark();toast(m||(IOS?'Backup salvato: lo trovi nell\'app File, cartella Download':'Backup salvato nella cartella Download'))};
   /* su telefono e tablet: foglio di condivisione (Salva in File, AirDrop, Drive…) */
-  if(MOBILE&&navigator.canShare){const file=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Backup Quaderno di studio'});done('Backup pronto: salvalo in un posto sicuro');return}catch(e){if(e?.name==='AbortError')return}}}
+  if(MOBILE&&navigator.canShare){const file=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Backup In Tempo'});done('Backup pronto: salvalo in un posto sicuro');return}catch(e){if(e?.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();done()};
  $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Backup copiato: incollalo dove vuoi')}catch{const t=$('#bkt');t.value=txt;t.select();toast(MOBILE?'Tieni premuto sul testo e scegli Copia':DEV==='mac'?'Copia il testo selezionato con ⌘C':'Copia il testo selezionato con Ctrl+C')}};
  $('#bkf').onchange=async e=>{const f=e.target.files[0];if(f)bkImport(await f.text())};
@@ -1791,7 +1791,7 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const SWK='quaderno-avviso-safari';
 function safWarn(){if(STANDALONE||!(SAFARI||IOS)||!location.protocol.startsWith('http')||!S.core.exams.some(e=>!String(e.id).startsWith('demo_')))return'';
  let x=null;try{x=localStorage.getItem(SWK)}catch{}if(x&&diffD(x,today())<3)return'';
- return `<div class="demob" style="border-left-color:var(--red)"><span><b style="color:var(--red)">Stai usando il Quaderno da una pagina di Safari.</b> Se non lo apri per 7 giorni, Safari può cancellare i tuoi dati. ${IOS?'Aggiungilo alla schermata Home':'Aggiungilo al Dock'} (i dati di questa pagina vanno portati con Backup) e fai il backup ogni settimana.</span><span class="sp"></span><button type="button" class="hl" data-safinst>${IOS?'Aggiungi a Home':'Aggiungi al Dock'}</button><button type="button" class="ghost" data-safok>Più tardi</button></div>`}
+ return `<div class="demob" style="border-left-color:var(--red)"><span><b style="color:var(--red)">Stai usando In Tempo da una pagina di Safari.</b> Se non lo apri per 7 giorni, Safari può cancellare i tuoi dati. ${IOS?'Aggiungilo alla schermata Home':'Aggiungilo al Dock'} (i dati di questa pagina vanno portati con Backup) e fai il backup ogni settimana.</span><span class="sp"></span><button type="button" class="hl" data-safinst>${IOS?'Aggiungi a Home':'Aggiungi al Dock'}</button><button type="button" class="ghost" data-safok>Più tardi</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-safinst]'))$('#inst').click();else if(e.target.closest('[data-safok]')){try{localStorage.setItem(SWK,today())}catch{}render()}});
 const changed=()=>{save('core');regen();render()};
 function togglePause(d){const p=S.core.settings.pause=S.core.settings.pause||[];const i=p.indexOf(d);if(i>=0)p.splice(i,1);else p.push(d)}
@@ -1872,7 +1872,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 /* ---------- guida al primo avvio ---------- */
 const GK='quaderno-guida-vista';
 const GUIDE=[
- {t:'Benvenuto nel Quaderno di studio',b:`<p>Inserisci esami e materiali: ogni giorno l'app ti dice <b>quante pagine fare per ogni materia</b>, con ripassi e domande d'esame prima della data.</p><p>Se resti indietro o vai più veloce, il piano si ricalcola da solo.</p>`,
+ {t:'Benvenuto: questo è In Tempo',b:`<p>Inserisci esami e materiali: ogni giorno l'app ti dice <b>quante pagine fare per ogni materia</b>, con ripassi e domande d'esame prima della data.</p><p>Se resti indietro o vai più veloce, il piano si ricalcola da solo.</p>`,
   m:`<div class="row"><span class="bigN">16</span><div><b>pagine da fare oggi</b><div class="sm mut">Fisiologia 10 · Genetica 6</div></div></div>`},
  {t:'Aggiungi gli esami',b:`<p>In <b>Piano</b> scrivi la materia e la data dell'esame.</p><p class="sm mut">Facoltativo: da quando vuoi iniziare a studiarla. Se non lo metti, si parte da subito.</p>`,
   m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Fisiologia</b><span class="sp"></span><span class="chipx">mer 20 gennaio · tra 42 giorni</span></div>`},
@@ -1930,13 +1930,13 @@ function dayCheck(){if(today()===curDay)return;const ae=document.activeElement,b
  curDay=today();cpDone=false;cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();bkCheck();render();toast('È un nuovo giorno: il piano è aggiornato')}
 setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 function lockView(){document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
- const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare il Quaderno di studio.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
- $('#view').innerHTML=`<section class="pan lockp"><div class="logo">Quaderno <b>di studio</b></div>
+ const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare In Tempo.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
+ $('#view').innerHTML=`<section class="pan lockp"><div class="logo">In <b>Tempo</b></div>
  <h1>L'app è in prova privata</h1>
  <p>Per usarla serve un <b>codice personale</b>, valido solo su questo dispositivo. Premi «Richiedi l'accesso» (oppure scrivi a <a href="mailto:${ACC_MAIL}">${ACC_MAIL}</a> indicando il codice del dispositivo) e riceverai il tuo codice.</p>
  <p class="devid">Codice di questo dispositivo: <b id="devv">${dv}</b> <button type="button" class="sm" id="devc">Copia</button></p>
  ${!STANDALONE&&location.protocol.startsWith('http')?`<p class="sm mut">Vuoi installare l'app? Fallo <b>prima</b> di chiedere il codice, e chiedilo dall'app installata: per il browser e per l'app installata servono due codici diversi.</p>`:''}
- <a class="btn hlb" href="mailto:${ACC_MAIL}?subject=${encodeURIComponent('Richiesta di accesso al Quaderno di studio')}&body=${body}">Richiedi l'accesso</a>
+ <a class="btn hlb" href="mailto:${ACC_MAIL}?subject=${encodeURIComponent('Richiesta di accesso a In Tempo')}&body=${body}">Richiedi l'accesso</a>
  <form id="accf" class="lockf"><label class="f"><span>Hai già un codice? Incollalo qui</span><input id="accq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QDS1.…"></label><button class="pri" type="submit">Entra</button></form>
  <p class="warn" id="acce"${ACC_ERR?'':' hidden'}>${ACC_ERR}</p>
  ${has?`<p class="sm mut">I tuoi esami e le tue sessioni sono ancora su questo ${DEVN}: tornano visibili appena inserisci il codice. Intanto puoi <a href="#" class="lnk" id="accbk">scaricarne una copia</a>.</p>`:''}
@@ -1945,7 +1945,7 @@ function lockView(){document.body.classList.add('locked');const has=S.core.exams
  $('#accf').onsubmit=async e=>{e.preventDefault();const v=$('#accq').value,p=await accVerify(v),er=$('#acce');
   if(!p||p.revoked||p.other||p.old){er.hidden=false;er.textContent=accMsg(p);return}
   accOpen(v,p)};
- $('#accbk')?.addEventListener('click',e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkData()],{type:'application/json'}));a.download=`quaderno-backup-${today()}.json`;document.body.append(a);a.click();a.remove()})}
+ $('#accbk')?.addEventListener('click',e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkData()],{type:'application/json'}));a.download=`in-tempo-backup-${today()}.json`;document.body.append(a);a.click();a.remove()})}
 function accOpen(code,p){try{localStorage.setItem(ACC_K,String(code).replace(/\s+/g,''))}catch{}ACC=p;LOCKED=false;document.body.classList.remove('locked');boot();toast(`Accesso attivo per ${p.n.split(' ')[0]}`)}
 /* all'avvio: codice salvato o arrivato nel link (#codice=…) */
 async function accStart(){const h=location.hash.startsWith('#codice=')?decodeURIComponent(location.hash.slice(8)):null;
@@ -1972,14 +1972,14 @@ $('#appv').textContent='versione '+APPV;
 {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const b=$('#inst');let deferred=null;
  const dlg=(title,steps,note)=>{$('#dlg').innerHTML=`<h2>${title}</h2><ol style="padding-left:20px;line-height:1.6">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
-  <p class="sm mut">Il Quaderno diventa un'app con la sua icona, si apre in una finestra sua e funziona anche senza internet. I dati restano su questo ${DEVN}.</p>
+  <p class="sm mut">In Tempo diventa un'app con la sua icona, si apre in una finestra sua e funziona anche senza internet. I dati restano su questo ${DEVN}.</p>
   <p class="sm mut"><b>Attenzione:</b> l'app installata ha dati suoi, separati da quelli di questa pagina. Se hai già inserito dati qui, prima fai <b>Backup › Scarica</b>, poi importalo nell'app.</p>${note?`<p class="sm mut">${note}</p>`:''}
   <div class="row"><button type="button" class="pri" id="ic">Ho capito</button></div>`;$('#ov').classList.add('on');$('#ic').onclick=closeDlg};
  const guide=()=>{
-  if(IOS)return dlg('Aggiungi alla schermata Home',[`Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia verso l'alto)${DEV==='iphone'?', in basso':', in alto'}.`,'Scorri e tocca <b>«Aggiungi alla schermata Home»</b>.','Tocca <b>Aggiungi</b>: l\'icona del quaderno compare tra le tue app.'],SAFARI?'':'Se non trovi la voce, apri questa pagina in <b>Safari</b>.');
+  if(IOS)return dlg('Aggiungi alla schermata Home',[`Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia verso l'alto)${DEV==='iphone'?', in basso':', in alto'}.`,'Scorri e tocca <b>«Aggiungi alla schermata Home»</b>.','Tocca <b>Aggiungi</b>: l\'icona di In Tempo compare tra le tue app.'],SAFARI?'':'Se non trovi la voce, apri questa pagina in <b>Safari</b>.');
   if(DEV==='mac'&&SAFARI)return dlg('Aggiungi al Dock',['Apri il menu <b>File</b> di Safari.','Scegli <b>«Aggiungi al Dock…»</b>.','Conferma con <b>Aggiungi</b>: l\'app compare nel Dock e nella cartella Applicazioni.']);
   if(DEV==='android'||DEV==='tablet')return dlg('Installa l\'app',['Apri il menu <b>⋮</b> di Chrome, in alto a destra.','Tocca <b>«Installa app»</b> (o «Aggiungi a schermata Home»).','Conferma: l\'icona compare tra le tue app.']);
-  return dlg('Installa l\'app',['In <b>Chrome</b> o <b>Edge</b> cerca l\'icona <b>Installa</b> a destra nella barra dell\'indirizzo (un monitor con la freccia).','In alternativa apri il menu <b>⋮</b> o <b>…</b> e scegli <b>«Installa Quaderno di studio»</b> (in Chrome: «Trasmetti, salva e condividi › Installa pagina come app»).','Conferma con <b>Installa</b>.'],DEV==='mac'?'Su Mac puoi anche aprirla in <b>Safari</b> e usare <b>File › Aggiungi al Dock</b>.':'')};
+  return dlg('Installa l\'app',['In <b>Chrome</b> o <b>Edge</b> cerca l\'icona <b>Installa</b> a destra nella barra dell\'indirizzo (un monitor con la freccia).','In alternativa apri il menu <b>⋮</b> o <b>…</b> e scegli <b>«Installa In Tempo»</b> (in Chrome: «Trasmetti, salva e condividi › Installa pagina come app»).','Conferma con <b>Installa</b>.'],DEV==='mac'?'Su Mac puoi anche aprirla in <b>Safari</b> e usare <b>File › Aggiungi al Dock</b>.':'')};
  if(!standalone&&location.protocol.startsWith('http')){
   b.textContent=innerWidth<=480?'Installa':IOS?'Aggiungi a Home':DEV==='mac'&&SAFARI?'Aggiungi al Dock':'Installa app';b.hidden=false;
   b.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r?.outcome==='accepted')b.hidden=true;return}guide()}}
