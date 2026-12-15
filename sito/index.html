@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quaderno di studio · quante pagine fare oggi, per ogni esame</title>
+<meta name="description" content="Metti i PDF e le date degli esami: ogni giorno sai quante pagine fare. Se salti un giorno, il piano si rifà da solo. Gratis, senza account, i dati restano sul tuo dispositivo.">
+<meta name="theme-color" content="#0f0f10">
+<meta property="og:title" content="Quaderno di studio">
+<meta property="og:description" content="Ogni giorno sai quante pagine fare, per ogni esame. Se salti un giorno, il piano si rifà da solo.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://piso1606.github.io/quaderno/sito/">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* Direzione: calma e precisa, come l'app. Fondi grafite, un solo colore di accento (quello del tema),
+   il tratto di evidenziatore solo nel logo e sotto il numero chiave. Spazi a passi di 4, pesi 400/500/600.
+   Niente aloni, sfumature tra colori diversi o emoji. Si muove solo quello che si tocca. */
+:root{--bg:#0f0f10;--card:#161618;--soft:#1f1f22;--ink:#ededed;--ink2:#a1a1a6;--mut:#6e6e74;--line:rgba(237,237,237,.09);
+ --hl:#e5484d;--rgb:229,72,77;--g1:#d9434a;--g2:#b8323a;--g3:#8f262d;--ok:#4cc38a;--or:#f0a04b;--ease:cubic-bezier(.22,1,.36,1)}
+[data-theme=blu]{--hl:#4c7dff;--rgb:76,125,255;--g1:#3f6fe6;--g2:#2f56bd;--g3:#244394}
+[data-theme=verde]{--hl:#2fae6b;--rgb:47,174,107;--g1:#259a5d;--g2:#1d7a4a;--g3:#165e39}
+[data-theme=viola]{--hl:#8b63f0;--rgb:139,99,240;--g1:#7a55e0;--g2:#5f40b5;--g3:#4a318d}
+[data-theme=arancio]{--hl:#e8742c;--rgb:232,116,44;--g1:#d0652a;--g2:#a84f1b;--g3:#843d15}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:Sora,sans-serif;font-weight:500;letter-spacing:-.03em;margin:0}
+p{margin:0}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-color:rgba(237,237,237,.3)}
+b{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--hl);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.mark,.logo b{background:linear-gradient(180deg,transparent 52%,rgba(var(--rgb),.45) 52%,rgba(var(--rgb),.45) 92%,transparent 92%);padding:0 .06em;font-weight:inherit;transition:background .3s var(--ease)}
+.mut{color:var(--ink2)}
+.big .mark{background:linear-gradient(180deg,transparent 74%,rgba(var(--rgb),.6) 74%,rgba(var(--rgb),.6) 90%,transparent 90%)}
+
+/* barra in alto */
+.top{position:sticky;top:0;z-index:20;background:rgba(15,15,16,.94);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.sc{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font:500 20px/1 Sora,sans-serif;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;transition:color .15s,background .15s}
+.top nav a:hover,.top nav a.on{color:var(--ink);background:var(--soft)}
+.dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;flex:none}
+.dot i{width:12px;height:12px;border-radius:50%;background:var(--hl);transition:background .3s}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--hl);transform-origin:0 50%;transform:scaleX(0)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:transparent;font:500 15px/1.2 "Instrument Sans",sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,transform .12s var(--ease)}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ink);color:#111;border-color:var(--ink)}
+.btn.pri:hover{background:#fff}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+
+/* apertura */
+.hero{min-height:calc(100svh - 60px);display:flex;align-items:center;padding:56px 0 72px}
+.hero .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:center}
+/* il telefono in apertura: una pagina Oggi vera, che segue i numeri */
+.phn{width:320px;border-radius:44px;border:6px solid #1c1c1f;outline:1px solid var(--line);background:var(--bg);box-shadow:0 40px 100px rgba(0,0,0,.6);overflow:hidden;position:relative;transform:rotate(2deg);transition:transform .5s var(--ease)}
+.phn:hover{transform:rotate(0)}
+.phn .sb{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:12px 24px 4px;color:var(--ink)}
+.phn .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 12px}
+.phn .hd .logo{font-size:15px}
+.phn .hd i{width:10px;height:10px;border-radius:50%;background:var(--hl)}
+.phn .bd{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.phn .dt{font-size:12px;color:rgba(255,255,255,.85);margin-bottom:8px}
+.phn .rd{background:linear-gradient(160deg,var(--g1),var(--g2) 70%,var(--g3));border-radius:14px;padding:14px;color:#fff}
+.phn .rr{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.phn .nb{display:grid;place-items:center;height:64px;border-radius:12px;background:#f4f1ee;color:#121212;font:600 32px/1 Sora,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phn .rg{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font:600 15px/1 Sora,sans-serif;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.22) 0);transition:--p .4s}
+.phn .rg span{width:52px;height:52px;border-radius:50%;background:var(--g2);display:grid;place-items:center}
+.phn .rl{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:11px;line-height:1.3;margin-top:8px}
+.phn .rl b{display:block;font-size:12px}
+.phn .cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.phn .cd h4{margin:0 0 8px;font:500 15px Sora,sans-serif;letter-spacing:-.01em}
+.phn .tk{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:8px 0;text-align:left;border-top:1px solid var(--line)}
+.phn .tk:first-of-type{border-top:0}
+.phn .tk .ck{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid rgba(237,237,237,.25);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.phn .tk .ck svg{width:12px;height:12px;opacity:0;color:#111;transition:opacity .2s}
+.phn .tk.done .ck{background:var(--ok);border-color:var(--ok)}
+.phn .tk.done .ck svg{opacity:1}
+.phn .tk.done .tt{text-decoration:line-through;color:var(--mut)}
+.phn .tt{font-size:13px;font-weight:500;line-height:1.3}
+.phn .tt small{display:block;font-size:11px;font-weight:400;color:var(--ink2)}
+.phn .tt em{font-style:normal;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.phn .wk{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:44px;align-items:end;margin-top:4px}
+.phn .wk i{background:var(--hl);border-radius:2px;opacity:.8;transition:height .4s var(--ease)}
+.phn .wk i:first-child{opacity:1;background:var(--ink)}
+.phn .nv{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:10px 8px 14px;font-size:11px;color:var(--mut)}
+.phn .nv b{color:var(--ink);font-weight:500}
+.phn-note{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
+@media (max-width:1000px){.hero .wrap{grid-template-columns:1fr}.hero .side{display:none}}
+.beta{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;text-decoration:none;margin-bottom:28px}
+.beta::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--or)}
+.beta:hover{color:var(--ink)}
+.hero h1{font-size:clamp(44px,7vw,92px);line-height:.98;max-width:9.5em}
+.calc{margin-top:40px;font:400 clamp(20px,2.6vw,28px)/1.5 Sora,sans-serif;letter-spacing:-.02em;color:var(--ink2);max-width:28em}
+.sc-n{display:inline-block;color:var(--ink);font-weight:500;border-bottom:1px dashed rgba(237,237,237,.35);padding:0 4px;margin:0 2px;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:4px;font-variant-numeric:tabular-nums;transition:background .15s}
+.sc-n:hover,.sc-n.drag{background:var(--soft);border-bottom-color:var(--hl)}
+.res{display:flex;align-items:flex-end;gap:20px;margin-top:28px;flex-wrap:wrap}
+.big{font:500 clamp(84px,15vw,168px)/.86 Sora,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.res p{font:400 clamp(18px,2vw,22px)/1.35 Sora,sans-serif;color:var(--ink2);padding-bottom:10px}
+.res p b{color:var(--ink);font-weight:500}
+.hint{font-size:13px;color:var(--mut);margin-top:16px;display:flex;align-items:center;gap:8px}
+.hint svg{width:16px;height:16px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
+
+/* sezioni */
+.sec{padding:120px 0;border-top:1px solid var(--line)}
+.eyebrow{font-size:14px;color:var(--ink2);font-weight:500;margin-bottom:16px}
+.sec h2{font-size:clamp(32px,5vw,56px);line-height:1.04;max-width:13em}
+.sec .lead{font-size:18px;color:var(--ink2);max-width:34em;margin-top:20px}
+
+/* prova */
+.sim{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:56px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.ex{border-left:3px solid var(--c);padding:4px 0 4px 16px;margin-bottom:24px}
+.ex .r1{display:flex;align-items:center;gap:8px}
+.ex input[type=text]{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:500 17px Sora,sans-serif;letter-spacing:-.01em;padding:4px 0;border-bottom:1px solid transparent}
+.ex input[type=text]:focus{outline:0;border-bottom-color:var(--line)}
+.x{background:none;border:0;color:var(--mut);font-size:20px;line-height:1;padding:4px 6px;border-radius:6px}
+.x:hover{color:var(--ink);background:var(--soft)}
+.sl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 8px;font-size:13px;color:var(--ink2);margin-top:8px}
+.sl output{text-align:right;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.sl output small{color:var(--ink2);font-weight:400}
+.sl input{grid-column:1/-1;width:100%;margin:6px 0 0;accent-color:var(--hl)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--soft);border-radius:3px}
+input[type=range]::-moz-range-track{height:3px;background:var(--soft);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);margin-top:-6.5px;transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+.addex{width:100%;min-height:40px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--ink2);font-weight:500;font-size:14px}
+.addex:hover{color:var(--ink);border-color:rgba(237,237,237,.3)}
+.today{display:flex;align-items:center;gap:16px;background:linear-gradient(160deg,var(--g1),var(--g2) 70%,var(--g3));border-radius:12px;padding:16px;color:#fff}
+.today .num{min-width:80px;height:80px;padding:0 10px;border-radius:12px;background:#f4f1ee;color:#121212;display:grid;place-items:center;font:600 40px/1 Sora,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:transform .25s var(--ease)}
+.today .num.bump{transform:scale(1.08)}
+.today b{font-weight:500;font-size:17px}
+.today .per{font-size:14px;color:rgba(255,255,255,.82)}
+.fit{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)}.pill.or{color:var(--or)}.pill.red{color:#ff6b6f}
+.chart{margin-top:20px}
+.bars{position:relative;display:grid;gap:4px;height:200px;align-items:end}
+.day{position:relative;height:100%;display:flex;flex-direction:column-reverse;gap:1px;background:none;border:0;padding:0;border-radius:4px}
+.day:hover{background:rgba(237,237,237,.04)}
+.day i{display:block;background:var(--c);border-radius:2px;min-height:2px;transition:height .45s var(--ease)}
+.day.off{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(237,237,237,.06) 5px 6px)}
+.day.exd::after{content:"";position:absolute;top:0;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--c)}
+.hv{position:absolute;left:0;right:0;border-top:1px dashed rgba(237,237,237,.22);pointer-events:none;transition:bottom .45s var(--ease)}
+.hv em{position:absolute;right:0;top:-18px;font-style:normal;font-size:11px;color:var(--mut)}
+.lab{display:grid;gap:4px;margin-top:8px;font-size:11px;line-height:1.25;color:var(--mut);text-align:center}
+.lab .t{color:var(--ink);font-weight:600}
+.row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.row2 .note{font-size:13px;color:var(--mut);margin-left:auto}
+.msg{min-height:24px;font-size:14px;color:var(--ink2);margin-top:12px}
+.msg b{color:var(--ink)}
+.ask{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.ask h3{font-size:16px;letter-spacing:-.01em}
+.askf{display:flex;gap:8px;margin-top:12px}
+.askf input{flex:1;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:15px;padding:0 14px}
+.askf input:focus{outline:0;border-color:rgba(237,237,237,.3)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sugg button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:13px;padding:4px 10px;transition:color .15s,border-color .15s}
+.sugg button:hover{color:var(--ink);border-color:rgba(237,237,237,.3)}
+.ans{min-height:22px;font-size:14px;margin-top:10px}
+.ans.ok{color:var(--ok)}.ans.no{color:var(--or)}
+.disc{font-size:13px;color:var(--mut);margin-top:16px}
+
+/* funzioni: tre prove piccole */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.feat{display:flex;flex-direction:column;gap:12px}
+.feat h3{font-size:20px;letter-spacing:-.02em}
+.feat>p{color:var(--ink2);font-size:15px}
+.demo{margin-top:auto;padding-top:12px}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{flex:1;min-height:36px;border:0;border-radius:7px;background:none;color:var(--ink2);font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111}
+.tl{position:relative;display:grid;grid-template-columns:repeat(31,1fr);gap:2px;height:28px;margin-top:16px;align-items:end}
+.tl i{height:8px;border-radius:2px;background:var(--soft);transition:height .35s var(--ease),background .35s}
+.tl i.now{background:var(--ink2)}
+.tl i.on{height:28px;background:var(--hl)}
+.tlx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.out{font-size:14px;color:var(--ink2);margin-top:12px;min-height:44px}
+.out b{color:var(--ink);font-weight:500}
+.fitd .sl{margin:0}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:16px}
+.verdict .v{font:500 22px/1.1 Sora,sans-serif;letter-spacing:-.02em;transition:color .2s}
+.verdict .v.ok{color:var(--ok)}.verdict .v.or{color:var(--or)}.verdict .v.red{color:#ff6b6f}
+.verdict span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--soft);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .3s var(--ease),background .3s}
+.net{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{position:relative;width:48px;height:28px;border-radius:14px;border:0;background:var(--ok);padding:0;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:23px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s var(--ease)}
+.sw[aria-checked=false]{background:#3a3a3f}
+.sw[aria-checked=false]::after{left:3px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.stat div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font:500 22px/1.1 Sora,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat small{font-size:12px;color:var(--mut)}
+
+/* schermate */
+.shots{margin-top:56px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.tabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{min-height:36px;padding:0 16px;border:0;border-radius:7px;background:none;color:var(--ink2);font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.stage{position:relative;margin-top:24px;display:grid;place-items:center;min-height:200px}
+.stage figure{margin:0;animation:fin .4s var(--ease)}
+.stage figure.hid{display:none}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.stage .pc img{border-radius:12px;border:1px solid var(--line);box-shadow:0 32px 80px rgba(0,0,0,.5);height:auto}
+.stage .ph{width:min(320px,80vw)}
+.stage .ph img{border-radius:32px;border:5px solid #1a1a1c;outline:1px solid var(--line);box-shadow:0 32px 80px rgba(0,0,0,.5);height:auto}
+.cap{text-align:center;color:var(--ink2);margin-top:24px;min-height:52px;max-width:36em;margin-inline:auto}
+.cap b{color:var(--ink);font-weight:500}
+
+/* come iniziare */
+.start{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.start li{counter-increment:s;border-top:1px solid var(--line);padding-top:20px}
+.start li::before{content:counter(s);display:block;font:500 56px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--mut);margin-bottom:16px;transition:color .3s}
+.start li.in::before{color:var(--ink)}
+.start h3{font-size:20px;letter-spacing:-.02em}
+.start p{color:var(--ink2);font-size:15px;margin-top:8px}
+.devs{margin-top:64px}
+.isteps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:i}
+.isteps li{counter-increment:i;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px;color:var(--ink2)}
+.isteps li::before{content:counter(i);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;display:grid;place-items:center;margin-bottom:12px}
+.isteps b{color:var(--ink);font-weight:500}
+.isteps .btn{display:flex;width:max-content;margin-top:12px}
+.here{font-size:11px;font-weight:500;color:var(--hl);margin-left:4px}
+.tip{margin-top:24px;font-size:15px;color:var(--ink2);border-left:2px solid var(--or);padding:4px 0 4px 16px;max-width:46em}
+.tip b{color:var(--ink);font-weight:500}
+.stores{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.store{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--mut);font-size:14px}
+.store svg{width:18px;height:18px}
+.store em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* domande */
+.faq{margin-top:48px;max-width:760px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;position:relative;font:500 18px/1.4 Sora,sans-serif;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:28px;width:12px;height:12px;background:linear-gradient(var(--ink2),var(--ink2)) center/12px 1.5px no-repeat,linear-gradient(var(--ink2),var(--ink2)) center/1.5px 12px no-repeat;transition:transform .25s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--ink2);padding:0 40px 20px 0}
+
+/* chiusura */
+.end{padding:140px 0;border-top:1px solid var(--line);text-align:center}
+.end h2{font-size:clamp(36px,6vw,72px);line-height:1.02;max-width:12em;margin:0 auto}
+.end .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:40px}
+footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:var(--ink2)}
+
+/* apertura: il verdetto */
+.vd{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:15px;font-weight:500;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);transition:color .2s}
+.vd::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.vd.ok{color:var(--ok)}.vd.or{color:var(--or)}.vd.red{color:#ff6b6f}
+/* senza / con */
+.vs{margin-top:48px}
+.moments{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.moments li{border-top:1px solid var(--line);padding-top:20px}
+.moments small{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
+.moments p{font:400 19px/1.35 Sora,sans-serif;letter-spacing:-.01em;min-height:4.2em;transition:opacity .25s var(--ease)}
+.moments p.fade{opacity:0}
+.vs.with .moments p{color:var(--ink)}
+.vs:not(.with) .moments p{color:var(--ink2)}
+.vs:not(.with) .moments li{border-top-color:rgba(255,107,111,.35)}
+.vs.with .moments li{border-top-color:var(--ok)}
+.vs .seg{display:inline-flex;max-width:100%}
+.vs .seg button{padding:0 16px;white-space:nowrap}
+/* chiusura */
+.end .you{font:400 clamp(18px,2vw,22px)/1.45 Sora,sans-serif;color:var(--ink2);max-width:30em;margin:24px auto 0}
+.end .you b{color:var(--ink);font-weight:500}
+.checks{list-style:none;padding:0;margin:32px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;color:var(--ink2);font-size:15px}
+.checks li{display:flex;align-items:center;gap:8px}
+.checks svg{width:16px;height:16px;color:var(--ok)}
+/* barra in basso che invita */
+.dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;background:rgba(22,22,24,.97);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);transform:translate(-50%,calc(100% + 32px));transition:transform .4s var(--ease);font-size:14px;white-space:nowrap}
+.dock.show{transform:translate(-50%,0)}
+.dock span{color:var(--ink2)}
+.dock b{color:var(--ink);font-weight:500}
+
+/* comparsa allo scorrimento */
+.js .rev{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .rev.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+ .moments{grid-template-columns:1fr 1fr}
+ .sim{grid-template-columns:1fr}
+ .feats{grid-template-columns:1fr}
+ .isteps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+ .wrap{padding:0 20px}
+ .top nav,.top .btn{display:none}
+ .top .dot{margin-left:auto}
+ .hero{min-height:0;padding:40px 0 64px}
+ .sec{padding:88px 0}
+ .start{grid-template-columns:1fr;gap:32px}
+ .isteps{grid-template-columns:1fr}
+ .bars{height:160px}
+ .panel{padding:20px}
+ .hero .cta .btn,.end .cta .btn{flex:1 1 100%}
+ .row2 .note{margin-left:0;width:100%}
+ .moments{grid-template-columns:1fr;gap:24px}
+ .moments p{min-height:0}
+ .dock{left:16px;right:16px;transform:translateY(calc(100% + 32px))}
+ .dock.show{transform:none}
+ .dock span{display:none}
+ .dock .btn{flex:1}
+ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important}
+ .js .rev{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+ <div class="wrap">
+  <a class="logo" href="#" aria-label="Quaderno di studio, torna su">Quaderno <b>di studio</b></a>
+  <nav aria-label="Sezioni"><a href="#prova">Prova</a><a href="#funzioni">Funzioni</a><a href="#schermate">Schermate</a><a href="#inizia">Inizia</a></nav>
+  <button type="button" class="dot" id="theme" aria-label="Cambia colore: Rosso"><i></i></button>
+  <a class="btn pri sm" href="#inizia">Richiedi l'accesso</a>
+ </div>
+ <div class="prog" id="prog"></div>
+</header>
+
+<main>
+<section class="hero">
+ <div class="wrap">
+  <div>
+  <a class="beta" href="#inizia">In prova privata · gratis</a>
+  <h1>Quante pagine fai oggi?</h1>
+  <p class="calc">Hai <span class="sc-n" id="nEx" role="slider" tabindex="0" aria-label="Esami">3</span> esami,
+   <span class="sc-n" id="nPg" role="slider" tabindex="0" aria-label="Pagine in tutto">1.500</span> pagine e
+   <span class="sc-n" id="nDy" role="slider" tabindex="0" aria-label="Giorni alla sessione">40</span> giorni.</p>
+  <div class="res" aria-live="polite">
+   <span class="big"><span class="mark" id="big">38</span></span>
+   <p><b>pagine al giorno</b><br><span id="bigper">circa 13 per esame</span></p>
+  </div>
+  <div class="vd ok" id="vd" aria-live="polite">Ci sta: un ritmo che si regge</div>
+  <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M4 12h16"/></svg>Trascina i numeri sottolineati</p>
+  <div class="cta">
+   <a class="btn pri" href="#inizia">Richiedi l'accesso gratis</a>
+   <a class="btn" href="#prova">E se salti un giorno?</a>
+  </div>
+  </div>
+  <div class="side">
+   <div class="phn" aria-label="Anteprima della pagina Oggi dell'app">
+    <div class="sb" aria-hidden="true"><span>9:41</span><span>●●●</span></div>
+    <div class="hd"><span class="logo">Quaderno <b>di studio</b></span><i aria-hidden="true"></i></div>
+    <div class="bd">
+     <div class="rd">
+      <div class="dt" id="pDate"></div>
+      <div class="rr"><span class="nb" id="pNum">38</span><span class="rg" id="pRing" style="--p:0"><span id="pPct">0%</span></span></div>
+      <div class="rl"><span><b>pagine da fare</b><span id="pTime"></span></span><span><b>della giornata</b>fatta</span></div>
+     </div>
+     <div class="cd"><h4>I compiti di oggi</h4><div id="pTasks"></div></div>
+     <div class="cd"><h4>Prossimi 14 giorni</h4><div class="wk" id="pWeek" aria-hidden="true"></div></div>
+    </div>
+    <div class="nv" aria-hidden="true"><b>Oggi</b><span>Piano</span><span>Calendario</span><span>Andamento</span></div>
+   </div>
+   <p class="phn-note">Tocca un compito per spuntarlo</p>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="prima">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Una sessione qualsiasi</p>
+   <h2>Lo stesso mese. Due modi di viverlo.</h2>
+  </div>
+  <div class="vs rev" id="vs">
+   <div class="seg" role="group" aria-label="Confronto"><button type="button" data-w="0" aria-pressed="true">Senza il Quaderno</button><button type="button" data-w="1" aria-pressed="false">Con il Quaderno</button></div>
+   <ol class="moments">
+    <li><small>Il primo giorno</small><p data-a="Un'ora a dividere pagine su un foglio, a occhio." data-b="Metti i PDF e le date. Il piano è pronto in un minuto."></p></li>
+    <li><small>Ogni mattina</small><p data-a="«Oggi cosa faccio?» Riapri il foglio e rifai i conti." data-b="Apri l'app: un numero, le pagine di oggi, materia per materia."></p></li>
+    <li><small>Il giorno che salti</small><p data-a="Il calendario crolla. Lo riscrivi, o lo abbandoni." data-b="Le pagine perse si spostano da sole sui giorni dopo."></p></li>
+    <li><small>Una settimana prima</small><p data-a="Scopri che non ce la fai. Troppo tardi per rimediare." data-b="Lo sapevi da settimane: «ci sta» o no, fin dal primo giorno."></p></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="prova">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Provalo qui</p>
+   <h2>Salta un giorno. Il piano si rifà da solo.</h2>
+   <p class="lead">Tocca un giorno per renderlo libero, sposta le date, scrivi al calendario: le pagine si ridistribuiscono, come nell'app.</p>
+  </div>
+  <div class="sim rev">
+   <div class="panel">
+    <div id="exl"></div>
+    <button type="button" class="addex" id="addex">+ Aggiungi un esame</button>
+   </div>
+   <div class="panel">
+    <div class="today" aria-live="polite">
+     <span class="num" id="tnum">0</span>
+     <div><b>pagine da fare oggi</b><div class="per" id="tper"></div></div>
+    </div>
+    <div class="fit" id="fit"></div>
+    <div class="chart" role="group" aria-label="I prossimi giorni: tocca un giorno per renderlo libero">
+     <div class="bars" id="bars"></div>
+     <div class="lab" id="lab"></div>
+    </div>
+    <div class="row2">
+     <button type="button" class="btn pri sm" id="skip">Oggi salto</button>
+     <button type="button" class="btn sm" id="reset">Ricomincia</button>
+     <span class="note">Tocca una colonna per liberare quel giorno</span>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="ask">
+     <h3>Dillo al calendario</h3>
+     <form class="askf" id="askf"><input id="askq" type="text" autocomplete="off" placeholder="es. dal 24 al 26 non studio" aria-label="Scrivi una frase al calendario"><button type="submit" class="btn pri">Invia</button></form>
+     <div class="sugg" id="sugg"></div>
+     <p class="ans" id="ans" aria-live="polite"></p>
+    </div>
+    <p class="disc">Prova semplificata: solo prima lettura, circa 8 minuti a pagina. L'app tiene conto anche di ripassi, difficoltà e di quello che hai già studiato.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="funzioni">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Funzioni</p>
+   <h2>Pensa ai conti. Tu pensa a studiare.</h2>
+  </div>
+  <div class="feats">
+   <div class="panel feat rev">
+    <h3>Ripassi brevi</h3>
+    <p>Ogni capitolo finito torna per 10–15 minuti. Se ricordavi poco torna prima, se ricordavi bene si allontana.</p>
+    <div class="demo">
+     <div class="seg" role="group" aria-label="Quanto ricordavi?"><button type="button" data-r="1" aria-pressed="false">Poco</button><button type="button" data-r="3" aria-pressed="false">Abbastanza</button><button type="button" data-r="7" aria-pressed="true">Bene</button></div>
+     <div class="tl" id="tl" aria-hidden="true"></div>
+     <div class="tlx" aria-hidden="true"><span>oggi</span><span>+15</span><span>+30 giorni</span></div>
+     <p class="out" id="rvout" aria-live="polite"></p>
+    </div>
+   </div>
+   <div class="panel feat rev">
+    <h3>Ci sta?</h3>
+    <p>Aggiungi un libro e lo sai subito: ci sta, ci sta ma stretto, o non ci sta più. Oggi, non la settimana prima.</p>
+    <div class="demo fitd">
+     <div class="sl"><span>Nuovo libro</span><output id="fpO">300 pagine</output><input type="range" id="fp" min="0" max="1200" step="20" value="300" aria-label="Pagine del nuovo libro"></div>
+     <div class="verdict"><span class="v ok" id="fv">ci sta</span><span id="fd">23 pagine al giorno</span></div>
+     <div class="meter"><i id="fm"></i></div>
+     <p class="out mut" style="min-height:0">Con 600 pagine già in piano e 30 giorni all'esame.</p>
+    </div>
+   </div>
+   <div class="panel feat rev">
+    <h3>Solo sul tuo dispositivo</h3>
+    <p>Niente account, niente server. Esami, piano e PDF non escono mai dal tuo telefono o computer.</p>
+    <div class="demo">
+     <div class="net"><span id="netl">Internet acceso</span><button type="button" class="sw" id="sw" role="switch" aria-checked="true" aria-label="Internet"></button></div>
+     <div class="stat"><div><b id="netb">0 byte</b><small>dati tuoi inviati</small></div><div><b id="netw">Funziona</b><small id="nets">anche così</small></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="schermate">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Com'è fatta</p>
+   <h2>Le schermate vere dell'app.</h2>
+  </div>
+  <div class="shots">
+   <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Pagina"><button type="button" role="tab" aria-selected="true" data-g="oggi">Oggi</button><button type="button" role="tab" aria-selected="false" data-g="piano">Piano</button><button type="button" role="tab" aria-selected="false" data-g="calendario">Calendario</button></div>
+    <div class="tabs" role="tablist" aria-label="Dispositivo"><button type="button" role="tab" aria-selected="true" data-v="pc">Computer</button><button type="button" role="tab" aria-selected="false" data-v="ph">Telefono</button></div>
+   </div>
+   <div class="stage" id="stage"></div>
+   <p class="cap" id="cap" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="inizia">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Come iniziare</p>
+   <h2>Installa, chiedi il codice, via.</h2>
+   <p class="lead">Per ora il Quaderno è in prova privata: serve un codice personale, gratuito. Si installa dal browser, senza store né download.</p>
+  </div>
+  <ol class="start">
+   <li class="rev"><h3>Installa l'app</h3><p>Segui i passi qui sotto per il tuo dispositivo. Trenta secondi.</p></li>
+   <li class="rev"><h3>Chiedi il codice</h3><p>Apri l'app installata e premi «Richiedi l'accesso»: parte una mail già pronta con il codice del tuo dispositivo.</p></li>
+   <li class="rev"><h3>Incolla e studia</h3><p>Incolla il codice e premi «Entra». Vale solo per quel dispositivo. Nessun account.</p></li>
+  </ol>
+
+  <div class="devs">
+   <div class="tabs" role="tablist" aria-label="Il tuo dispositivo">
+    <button type="button" role="tab" aria-selected="true" data-d="ios">iPhone e iPad</button><button type="button" role="tab" aria-selected="false" data-d="android">Android</button><button type="button" role="tab" aria-selected="false" data-d="mac">Mac</button><button type="button" role="tab" aria-selected="false" data-d="win">Windows</button>
+   </div>
+   <ol class="isteps" id="d-ios">
+    <li>Apri il Quaderno in <b>Safari</b>. Arrivi da Instagram o Telegram? Prima apri il link in Safari.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li>Tocca <b>Condividi</b>, il quadrato con la freccia in su. Con iOS 26 tocca prima <b>···</b>.</li>
+    <li>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li>
+    <li>Tocca <b>Aggiungi</b>. L'icona è sulla Home: aprila da lì.</li>
+   </ol>
+   <ol class="isteps" id="d-android" hidden>
+    <li>Apri il Quaderno in <b>Chrome</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li>Tocca il menu <b>⋮</b> in alto a destra.</li>
+    <li>Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</li>
+    <li>Conferma con <b>Installa</b>. L'icona compare tra le tue app.</li>
+   </ol>
+   <ol class="isteps" id="d-mac" hidden>
+    <li>Apri il Quaderno in <b>Safari</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li>Nella barra in alto apri il menu <b>File</b>.</li>
+    <li>Scegli <b>Aggiungi al Dock…</b></li>
+    <li>Premi <b>Aggiungi</b>: l'app è nel Dock e in Applicazioni.</li>
+   </ol>
+   <ol class="isteps" id="d-win" hidden>
+    <li>Apri il Quaderno in <b>Chrome</b> o <b>Edge</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li>Clicca l'icona <b>Installa</b> a destra nella barra dell'indirizzo.</li>
+    <li>Non la vedi? Menu <b>⋮</b> o <b>…</b> › <b>Installa Quaderno di studio</b>.</li>
+    <li>Conferma con <b>Installa</b>: la trovi nel menu Start.</li>
+   </ol>
+   <p class="tip"><b>Prima installa, poi chiedi il codice.</b> L'app installata e la pagina nel browser hanno memorie separate: il codice va chiesto e incollato dall'app installata. Hai già iniziato nel browser? Usa <b>Backup › Scarica</b> e importa il file nell'app.</p>
+   <div class="stores" aria-label="Prossimamente negli store">
+    <span class="store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.7 1.3-2.7s-2.4-1-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store<em>presto</em></span>
+    <span class="store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.5v19c0 .4.4.6.7.4l10.6-9.5L4.7 2.1c-.3-.2-.7 0-.7.4zM16.6 13.6l-2.3-2.1L5.6 21.6l11-8zM20.3 11.2l-2.6-1.5-2.5 2.3 2.5 2.3 2.6-1.5c.6-.4.6-1.2 0-1.6zM5.6 2.4l8.7 10.1 2.3-2.1z"/></svg>Google Play<em>presto</em></span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="faq">
+ <div class="wrap">
+  <div class="rev"><p class="eyebrow">Domande</p><h2>Domande frequenti</h2></div>
+  <div class="faq rev">
+   <details><summary>Perché serve un codice?</summary><p>Per ora il Quaderno è in prova privata, con un gruppo di studenti. Il codice è gratuito, si chiede dall'app installata e vale solo per quel dispositivo. Viene controllato sul dispositivo, senza internet: l'app non comunica a nessuno quando e come la usi.</p></details>
+   <details><summary>È davvero gratis?</summary><p>Sì: tutte le funzioni, senza limiti di esami, materiali o PDF, e senza pubblicità.</p></details>
+   <details><summary>Dove finiscono i miei dati e i miei PDF?</summary><p>Restano solo sul tuo dispositivo. Non c'è un server: nessuno, nemmeno lo sviluppatore, può vederli. Dettagli in <a href="../privacy.html">privacy e termini</a>.</p></details>
+   <details><summary>Posso usarlo su telefono e computer?</summary><p>Sì, ma ogni dispositivo ha i suoi dati e il suo codice, perché non ci sono account né cloud. Per spostare i dati usa <b>Backup</b>: scarichi un file da un dispositivo e lo importi sull'altro.</p></details>
+   <details><summary>Studio da libri di carta, va bene lo stesso?</summary><p>Sì. Al posto del PDF scrivi titolo e numero di pagine. Se hai già studiato una parte, indichi da che pagina riparti.</p></details>
+   <details><summary>Devo dirgli quante ore studio al giorno?</summary><p>No. Il carico nasce dalle date degli esami, dai giorni liberi e dagli obiettivi che scrivi al calendario. Se una giornata viene troppo pesante te lo segnala.</p></details>
+   <details><summary>Arriverà su App Store e Google Play?</summary><p>È in programma. Intanto si installa dal browser, come spiegato <a href="#inizia">qui sopra</a>, e funziona allo stesso modo, anche senza internet.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="end">
+ <div class="wrap rev">
+  <h2>Dalla prossima sessione, sai sempre quante pagine fare.</h2>
+  <p class="you" id="you"></p>
+  <div class="cta">
+   <a class="btn pri" href="#inizia">Richiedi l'accesso</a>
+   <a class="btn" href="../">Ho già il codice: apri l'app</a>
+  </div>
+  <ul class="checks">
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gratis</li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Niente account</li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>I dati restano tuoi</li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Funziona senza internet</li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Si installa in 30 secondi</li>
+  </ul>
+ </div>
+</section>
+<div class="dock" id="dock" aria-hidden="true"><span><b>Gratis</b> · niente account · 30 secondi</span><a class="btn pri sm" href="#inizia" tabindex="-1">Richiedi l'accesso</a></div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <span>© 2026 Quaderno di studio</span>
+  <a href="../">Apri l'app</a>
+  <a href="../privacy.html">Privacy e termini</a>
+  <span>Nessun cookie, nessuna statistica su questa pagina.</span>
+  <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
+  <span id="sitev">versione del sito 2026-12-15.3</span>
+ </div>
+</footer>
+
+<script>
+{
+ const $=id=>document.getElementById(id);
+ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ const nf=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+ /* ---------- colore: come il pallino dell'app (non si salva nulla) ---------- */
+ const THEMES=[['','Rosso'],['blu','Blu'],['verde','Verde'],['viola','Viola'],['arancio','Arancio']];let th=0;
+ $('theme').onclick=()=>{th=(th+1)%THEMES.length;const[k,n]=THEMES[th];
+  if(k)document.documentElement.dataset.theme=k;else delete document.documentElement.dataset.theme;
+  $('theme').setAttribute('aria-label','Cambia colore: '+n)};
+
+ /* ---------- barra in alto: linea di avanzamento e sezione attiva ---------- */
+ const top=$('top'),prog=$('prog'),links=[...document.querySelectorAll('.top nav a')];
+ const onScroll=()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;
+  prog.style.transform=`scaleX(${max>0?scrollY/max:0})`;top.classList.toggle('sc',scrollY>8);
+  let cur='';for(const a of links){const s=document.querySelector(a.hash);if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=a.hash}
+  links.forEach(a=>a.classList.toggle('on',a.hash===cur))};
+ addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+ /* ---------- apertura: numeri da trascinare ---------- */
+ const H0={ex:3,pg:1500,dy:40};
+ const LIM={nEx:['ex',1,8,1],nPg:['pg',100,6000,50],nDy:['dy',5,120,1]};
+ let shown=38,anim;
+ function count(to){cancelAnimationFrame(anim);const from=shown,t0=performance.now(),d=RM?0:380;
+  const step=t=>{const k=d?Math.min(1,(t-t0)/d):1,e=1-Math.pow(1-k,3);shown=from+(to-from)*e;$('big').textContent=nf(shown);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+ function calc(){const per=Math.ceil(H0.pg/H0.dy);count(per);
+  $('bigper').textContent=H0.ex>1?`circa ${nf(Math.ceil(per/H0.ex))} per esame`:'tutte per un esame';
+  const[vc,vt]=per<=45?['ok','Ci sta: un ritmo che si regge']:per<=75?['or','Ci sta, ma stretto']:['red','Non ci sta: servono più giorni'];
+  $('vd').className='vd '+vc;$('vd').textContent=vt;
+  $('you').innerHTML=`Con <b>${nf(H0.ex)} ${H0.ex>1?'esami':'esame'}</b>, <b>${nf(H0.pg)} pagine</b> e <b>${nf(H0.dy)} giorni</b> ti servono ${nf(per)} pagine al giorno. Da domani mattina il conto lo fa l'app, e lo rifà ogni volta che qualcosa cambia.`;
+  phone(per);
+  for(const id in LIM){const[k,mn,mx]=LIM[id],el=$(id);el.textContent=nf(H0[k]);el.setAttribute('aria-valuenow',H0[k]);el.setAttribute('aria-valuemin',mn);el.setAttribute('aria-valuemax',mx)}}
+ /* il telefono: compiti di oggi divisi tra gli esami, spuntabili */
+ const PN=[['Fisiologia','#e5484d','Manuale di'],['Anatomia','#8e8e9a','Atlante di'],['Biochimica','#f0a04b','Appunti di'],['Genetica','#4c7dff','Manuale di'],['Farmacologia','#4cc38a','Dispense di'],['Patologia','#b39cff','Manuale di'],['Istologia','#f5a56f','Atlante di'],['Immunologia','#6fd29c','Appunti di']];
+ const done=new Set();let tasks=[];
+ const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ $('pDate').textContent=cap(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
+ function pSum(){const tot=tasks.reduce((a,t)=>a+t.n,0),left=tasks.filter((t,i)=>!done.has(i)).reduce((a,t)=>a+t.n,0);
+  const pct=tot?Math.round((tot-left)/tot*100):0;$('pNum').textContent=left;$('pPct').textContent=pct+'%';$('pRing').style.setProperty('--p',pct);
+  const m=left*8;$('pTime').textContent=m?`${Math.floor(m/60)} h ${m%60} min`:'finito per oggi'}
+ function phone(per){const n=H0.ex,show=Math.min(n,3),base=Math.floor(per/n),ex=per%n;
+  tasks=Array.from({length:n},(_,i)=>({i,n:base+(i<ex?1:0)})).filter(t=>t.n>0);
+  const sh=tasks.slice(0,show),more=tasks.slice(show);
+  $('pTasks').innerHTML=sh.map((t,j)=>{const[nm,c,pre]=PN[t.i];return `<button type="button" class="tk${done.has(j)?' done':''}" data-t="${j}"><span class="ck">${ck}</span><span class="tt"><em style="--c:${c}"></em>${pre} ${nm}<small>pagine 1–${t.n} · ${t.n} pag.</small></span></button>`}).join('')+
+   (more.length?`<div class="tk" style="color:var(--ink2);font-size:12px">+ altri ${more.length} ${more.length>1?'esami':'esame'} · ${more.reduce((a,t)=>a+t.n,0)} pagine</div>`:'');
+  const VAR=[1,.92,1.1,.85,1.05,1.15,.7,1,.95,1.12,.88,1.04,1.18,.66],days=Array.from({length:14},(_,i)=>i<H0.dy?per*VAR[i]:0),mx=Math.max(per*1.2,60);
+  $('pWeek').innerHTML=days.map(v=>`<i style="height:${Math.max(4,v/mx*100)}%"></i>`).join('');pSum()}
+ $('pTasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const j=+b.dataset.t;done.has(j)?done.delete(j):done.add(j);b.classList.toggle('done');pSum()});
+ for(const id in LIM){const el=$(id),[k,mn,mx,st]=LIM[id];
+  const set=v=>{H0[k]=Math.max(mn,Math.min(mx,Math.round(v/st)*st));calc()};
+  let x0=null,v0=0;
+  el.addEventListener('pointerdown',e=>{x0=e.clientX;v0=H0[k];el.setPointerCapture(e.pointerId);el.classList.add('drag')});
+  el.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;const per=(mx-mn)/320;set(v0+dx*per)});
+  const end=()=>{x0=null;el.classList.remove('drag')};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set(H0[k]+d*st*(e.shiftKey?10:1))}})}
+ calc();
+
+ /* ---------- prova: simulatore del piano (semplificato, solo prima lettura) ---------- */
+ const COLS=['#e5484d','#8e8e9a','#f0a04b','#4c7dff'];
+ const PRESET=[{n:'Fisiologia',p:420,d:40},{n:'Anatomia',p:300,d:58},{n:'Biochimica',p:350,d:30},{n:'Genetica',p:250,d:50}];
+ let H=innerWidth<640?14:21;const HEAVY=45,TOO=75;
+ const T0=new Date();T0.setHours(12,0,0,0);
+ const day=i=>{const d=new Date(T0);d.setDate(d.getDate()+i);return d};
+ const fmt=(i,o)=>day(i).toLocaleDateString('it-IT',o);
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let S;
+ const fresh=()=>({ex:PRESET.slice(0,2).map((e,k)=>({...e,c:COLS[k],k})),off:new Set(),hold:[],dl:{}});
+ S=fresh();
+
+ function plan(){const L=[],info=[];const max=Math.max(H,...S.ex.map(e=>e.d));
+  for(let i=0;i<max;i++)L.push({});
+  for(const e of S.ex){const end=Math.min(e.d-1,S.dl[e.k]??1e9),days=[];
+   for(let i=0;i<=end;i++)if(!S.off.has(i)&&!S.hold.some(h=>h.k===e.k&&i>=h.a&&i<=h.b))days.push(i);
+   const n=days.length,base=n?Math.floor(e.p/n):0,extra=n?e.p%n:0;
+   days.forEach((i,j)=>L[i][e.k]=base+(j<extra?1:0));info.push({e,days})}
+  const tot=i=>Object.values(L[i]||{}).reduce((a,b)=>a+b,0);
+  const fit=info.map(({e,days})=>{if(!days.length||e.p/days.length>TOO)return'no';return Math.max(...days.map(tot))>HEAVY?'part':'ok'});
+  return{L,tot,fit}}
+
+ function exHTML(e){return `<div class="ex" style="--c:${e.c}" data-k="${e.k}">
+  <div class="r1"><input type="text" value="${esc(e.n)}" maxlength="24" aria-label="Nome dell'esame" data-f="n">${S.ex.length>1?`<button type="button" class="x" data-del="${e.k}" aria-label="Togli ${esc(e.n)}">×</button>`:''}</div>
+  <div class="sl"><span>Pagine</span><output>${e.p}</output><input type="range" min="50" max="1200" step="10" value="${e.p}" data-f="p" aria-label="Pagine di ${esc(e.n)}"></div>
+  <div class="sl"><span>Esame</span><output>${fmt(e.d,{weekday:'short',day:'numeric',month:'short'})} <small>· tra ${e.d} giorni</small></output><input type="range" min="4" max="90" value="${e.d}" data-f="d" aria-label="Giorni all'esame di ${esc(e.n)}"></div></div>`}
+ function drawEx(){$('exl').innerHTML=S.ex.map(exHTML).join('');$('addex').hidden=S.ex.length>=4}
+
+ let lastToday=null;
+ function draw(){const{L,tot,fit}=plan();
+  const t=tot(0),num=$('tnum');num.textContent=t;
+  if(lastToday!==null&&lastToday!==t){num.classList.add('bump');setTimeout(()=>num.classList.remove('bump'),250)}lastToday=t;
+  $('tper').textContent=S.off.has(0)?'Oggi è libero: le pagine sono passate ai prossimi giorni':S.ex.filter(e=>L[0][e.k]).map(e=>`${e.n} ${L[0][e.k]}`).join(' · ')||'niente da fare oggi';
+  const lab={ok:['ok','ci sta'],part:['or','ci sta, ma stretto'],no:['red','non ci sta']};
+  $('fit').innerHTML=S.ex.map((e,j)=>`<span class="pill ${lab[fit[j]][0]}">${esc(e.n)}: ${lab[fit[j]][1]}</span>`).join('');
+  const topv=Math.max(HEAVY*1.25,...Array.from({length:H},(_,i)=>tot(i)));
+  const bars=$('bars');
+  if(bars.children.length!==H+1){bars.innerHTML=Array.from({length:H},(_,i)=>`<button type="button" class="day" data-day="${i}"></button>`).join('')+'<span class="hv"><em>6 ore</em></span>'}
+  let l='';
+  for(let i=0;i<H;i++){const exam=S.ex.find(e=>e.d===i),pg=tot(i),off=S.off.has(i),b=bars.children[i];
+   b.className='day'+(off?' off':'')+(exam?' exd':'');b.style.setProperty('--c',exam?exam.c:'');
+   b.setAttribute('aria-pressed',off);b.setAttribute('aria-label',`${fmt(i,{weekday:'long',day:'numeric',month:'long'})}: ${off?'giorno libero':pg+' pagine'}${exam?', esame di '+exam.n:''}`);
+   /* una barretta per ogni esame, sempre nello stesso ordine: così le altezze si animano */
+   const want=S.ex.map(e=>e.k).join(',');if(b.dataset.ks!==want){b.innerHTML=S.ex.map(e=>`<i style="--c:${e.c};height:0"></i>`).join('');b.dataset.ks=want;b.offsetHeight}
+   S.ex.forEach((e,j)=>{const v=L[i][e.k]||0,el=b.children[j];el.style.height=(v/topv*100)+'%';el.style.minHeight=v?'2px':'0'});
+   l+=`<span class="${i?'':'t'}">${i?fmt(i,{weekday:'narrow'}):'oggi'}<br>${fmt(i,{day:'numeric'})}</span>`}
+  bars.style.gridTemplateColumns=$('lab').style.gridTemplateColumns=`repeat(${H},1fr)`;
+  bars.lastElementChild.style.bottom=(HEAVY/topv*100)+'%';$('lab').innerHTML=l;
+  $('skip').textContent=S.off.has(0)?'Oggi studio':'Oggi salto';sugg()}
+
+ const say=t=>{$('msg').innerHTML=t};
+ function toggle(i){const before=plan().tot(i);
+  if(S.off.has(i))S.off.delete(i);else S.off.add(i);
+  draw();const quando=i?fmt(i,{weekday:'long',day:'numeric'}):'oggi';
+  if(S.off.has(i)){let n=0;for(let j=i+1;j<H;j++)if(!S.off.has(j))n++;
+   say(before?`<b>${cap(quando)} libero.</b> Le sue ${before} pagine si spostano sugli altri giorni: circa +${Math.max(1,Math.round(before/Math.max(1,n)))} al giorno.`:`<b>${cap(quando)} libero.</b>`)}
+  else say(`<b>${cap(quando)} torna giorno di studio:</b> ${plan().tot(i)} pagine.`)}
+
+ $('exl').addEventListener('input',ev=>{const el=ev.target,box=el.closest('.ex');if(!box)return;const e=S.ex.find(x=>x.k==box.dataset.k),f=el.dataset.f;
+  if(f==='n'){e.n=el.value.trim()||'Esame';draw();return}
+  e[f]=+el.value;
+  if(f==='p')el.previousElementSibling.textContent=e.p;
+  else el.previousElementSibling.innerHTML=`${fmt(e.d,{weekday:'short',day:'numeric',month:'short'})} <small>· tra ${e.d} giorni</small>`;
+  draw()});
+ $('exl').addEventListener('click',ev=>{const d=ev.target.closest('[data-del]');if(!d)return;const k=+d.dataset.del;
+  S.ex=S.ex.filter(e=>e.k!==k);S.hold=S.hold.filter(h=>h.k!==k);delete S.dl[k];drawEx();draw();say('')});
+ $('addex').onclick=()=>{const used=new Set(S.ex.map(e=>e.k));const k=[0,1,2,3].find(x=>!used.has(x));if(k==null)return;
+  S.ex.push({...PRESET[k],c:COLS[k],k});drawEx();draw();say(`<b>${PRESET[k].n} aggiunta.</b> Guarda se ci sta ancora tutto.`)};
+ $('bars').addEventListener('click',ev=>{const d=ev.target.closest('[data-day]');if(d)toggle(+d.dataset.day)});
+ $('skip').onclick=()=>toggle(0);
+ $('reset').onclick=()=>{S=fresh();lastToday=null;drawEx();draw();say('');$('ans').textContent='';$('askq').value=''};
+
+ /* «Dillo al calendario»: poche frasi, come esempio */
+ const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ');
+ const dom=n=>{for(let i=0;i<70;i++)if(day(i).getDate()===n)return i;return -1};
+ const findEx=t=>S.ex.find(e=>{const n=norm(e.n);return t.includes(n)||n.split(/\s+/).some(w=>w.length>3&&t.includes(w.slice(0,5)))});
+ const WD=['domenica','lunedi','martedi','mercoledi','giovedi','venerdi','sabato'];
+ const WDS=['ogni domenica è libera','ogni lunedì è libero','ogni martedì è libero','ogni mercoledì è libero','ogni giovedì è libero','ogni venerdì è libero','ogni sabato è libero'];
+ const nice=i=>fmt(i,{weekday:'long',day:'numeric',month:'long'});
+ function ask(q){const t=norm(q),e=findEx(t),ans=$('ans');let ok=null;
+  const r=t.match(/dal(?:l)?\s+(\d{1,2})(?:\s+[a-z]+)?\s+al(?:l)?\s+(\d{1,2})/);
+  const one=t.match(/(?:^|\s)(?:il|giorno)\s+(\d{1,2})(?:\s+[a-z]+)?\s+(?:non studio|sono via|libero|niente)/);
+  const ent=t.match(/entro\s+(?:il\s+)?(\d{1,2})/);
+  const per=t.match(/per\s+(una|due|tre|\d+)\s+(settiman[ae]|giorni)/);
+  const wd=WD.findIndex(w=>t.includes(w));
+  if(ent&&e){const i=dom(+ent[1]);
+   if(i<0||i>=e.d)ok=[false,`Il ${ent[1]} è dopo l'esame di ${e.n}: scegli una data prima.`];
+   else{S.dl[e.k]=i;ok=[true,`Fatto: ${e.n} finita entro ${nice(i)}. Fino ad allora ci sono più pagine al giorno.`]}}
+  else if(r){const a=dom(+r[1]),b=dom(+r[2]);
+   if(a<0||b<0||b<a)ok=[false,'Non trovo quelle date: prova con due giorni del prossimo mese.'];
+   else if(e&&/niente|senza|pausa|stop/.test(t)){S.hold.push({k:e.k,a,b});ok=[true,`Fatto: niente ${e.n} da ${nice(a)} a ${nice(b)}.`]}
+   else{for(let i=a;i<=b;i++)S.off.add(i);ok=[true,`Fatto: da ${nice(a)} a ${nice(b)} non studi. Le pagine si sono spostate.`]}}
+  else if(e&&per&&/niente|senza|pausa|stop/.test(t)){const n={una:1,due:2,tre:3}[per[1]]??+per[1];const g=/settiman/.test(per[2])?n*7:n;
+   S.hold.push({k:e.k,a:0,b:g-1});ok=[true,`Fatto: niente ${e.n} per ${g} giorni. Recuperi dopo, prima dell'esame.`]}
+  else if(one){const i=dom(+one[1]);if(i<0)ok=[false,'Non trovo quella data.'];else{S.off.add(i);ok=[true,`Fatto: ${nice(i)} non studi.`]}}
+  else if(/domani/.test(t)&&/non studio|libero|sono via|niente/.test(t)){S.off.add(1);ok=[true,'Fatto: domani non studi.']}
+  else if(/oggi/.test(t)&&/non studio|libero|salto|niente/.test(t)){S.off.add(0);ok=[true,'Fatto: oggi è libero.']}
+  else if(wd>=0&&/non studio|liber|niente|riposo/.test(t)){for(let i=0;i<90;i++)if(day(i).getDay()===wd)S.off.add(i);ok=[true,`Fatto: ${WDS[wd]}.`]}
+  if(!ok)ok=[false,'Questa frase la prova non la capisce: tocca uno degli esempi. Nell\'app le frasi capite sono molte di più.'];
+  ans.className='ans '+(ok[0]?'ok':'no');ans.textContent=ok[1];if(ok[0]){draw();say('')}}
+ function sugg(){const a=day(9).getDate(),b=day(11).getDate(),e1=S.ex[0],e2=S.ex[1]||S.ex[0];
+  const dl=Math.max(3,Math.min(e1.d-2,Math.round(e1.d*.6)));
+  const list=[`Dal ${a} al ${b} non studio`,`Niente ${e2.n} per una settimana`,`Voglio finire ${e1.n} entro il ${fmt(dl,{day:'numeric',month:'long'})}`,'La domenica non studio'];
+  $('sugg').innerHTML=list.map(x=>`<button type="button">${esc(x)}</button>`).join('')}
+ $('sugg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('askq').value=b.textContent;ask(b.textContent)});
+ $('askf').addEventListener('submit',ev=>{ev.preventDefault();const q=$('askq').value.trim();if(q)ask(q)});
+ drawEx();draw();
+ addEventListener('resize',()=>{const h=innerWidth<640?14:21;if(h!==H){H=h;$('bars').innerHTML='';draw()}});
+
+ /* ---------- funzioni: ripasso breve ---------- */
+ const tl=$('tl');tl.innerHTML='<i class="now"></i>'+'<i></i>'.repeat(30);
+ const RV={1:'Torna <b>domani</b>, e di nuovo finché non è solido.',3:'Torna <b>tra 3 giorni</b>, poi tra 7.',7:'Torna <b>tra 7 giorni</b>, poi sempre più lontano: 14, 30.'};
+ const RVD={1:[1,2,4,7],3:[3,7,14],7:[7,14,30]};
+ const rate=r=>{document.querySelectorAll('.seg [data-r]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.r===r));
+  [...tl.children].forEach((x,i)=>x.classList.toggle('on',RVD[r].includes(i)));$('rvout').innerHTML=RV[r]};
+ document.querySelectorAll('.seg [data-r]').forEach(b=>b.onclick=()=>rate(+b.dataset.r));rate(7);
+
+ /* ---------- funzioni: ci sta? ---------- */
+ const fitDemo=()=>{const p=+$('fp').value,per=Math.ceil((600+p)/30);
+  const[c,t]=per<=HEAVY?['ok','ci sta']:per<=TOO?['or','ci sta, ma stretto']:['red','non ci sta'];
+  $('fpO').textContent=p+' pagine';$('fv').className='v '+c;$('fv').textContent=t;$('fd').textContent=per+' pagine al giorno';
+  $('fm').style.width=Math.min(100,per/100*100)+'%';$('fm').style.background=`var(--${c==='red'?'hl':c})`};
+ $('fp').addEventListener('input',fitDemo);fitDemo();
+
+ /* ---------- funzioni: senza internet ---------- */
+ $('sw').onclick=()=>{const on=$('sw').getAttribute('aria-checked')!=='true';$('sw').setAttribute('aria-checked',on);
+  $('netl').textContent=on?'Internet acceso':'Internet spento';$('nets').textContent=on?'anche così':'anche offline'};
+
+ /* ---------- schermate ---------- */
+ const CAP={oggi:'<b>Oggi.</b> Quante pagine fare, la percentuale della giornata e «Inizia» per il cronometro.',
+  piano:'<b>Piano.</b> Le tue materie, quante pagine al giorno servono e se tutto ci sta prima dell\'esame.',
+  calendario:'<b>Calendario.</b> Ogni giorno con le sue materie. Scrivi scadenze e giorni liberi in italiano.'};
+ const ALT={oggi:'La pagina Oggi',piano:'La pagina Piano',calendario:'La pagina Calendario'};
+ const G={g:'oggi',v:innerWidth<640?'ph':'pc'};
+ const stage=$('stage');
+ stage.innerHTML=Object.keys(CAP).flatMap(g=>[
+  `<figure class="pc hid" data-s="${g}-pc"><img src="img/computer-${g}.jpg" width="2000" height="1343" loading="lazy" alt="${ALT[g]} su computer"></figure>`,
+  `<figure class="ph hid" data-s="${g}-ph"><img src="img/telefono-${g}.jpg" width="585" height="1266" loading="lazy" alt="${ALT[g]} su telefono"></figure>`]).join('');
+ const show=()=>{stage.querySelectorAll('figure').forEach(f=>f.classList.toggle('hid',f.dataset.s!==`${G.g}-${G.v}`));
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===G.g));
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===G.v));$('cap').innerHTML=CAP[G.g]};
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G.g=b.dataset.g;show()});
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{G.v=b.dataset.v;show()});
+ show();
+
+ /* ---------- come iniziare: il tuo dispositivo, indovinato (non si salva nulla) ---------- */
+ const pickDev=d=>document.querySelectorAll('[data-d]').forEach(b=>{const on=b.dataset.d===d;b.setAttribute('aria-selected',on);$('d-'+b.dataset.d).hidden=!on});
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pickDev(b.dataset.d));
+ const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+ const dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch)?'ios':/Android/.test(ua)?'android':/Macintosh/.test(ua)?'mac':/Windows/.test(ua)?'win':null;
+ if(dev){pickDev(dev);document.querySelector(`[data-d="${dev}"]`).insertAdjacentHTML('beforeend','<span class="here">il tuo</span>')}
+
+ /* ---------- senza / con: si gira da solo la prima volta che lo vedi ---------- */
+ const vs=$('vs'),mp=[...vs.querySelectorAll('.moments p')];let wv=-1,touched=false;
+ const setW=w=>{if(w===wv)return;wv=w;vs.classList.toggle('with',!!w);
+  vs.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===w));
+  mp.forEach(p=>{p.classList.add('fade');setTimeout(()=>{p.textContent=w?p.dataset.b:p.dataset.a;p.classList.remove('fade')},RM?0:200)})};
+ vs.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{touched=true;setW(+b.dataset.w)});
+ mp.forEach(p=>p.textContent=p.dataset.a);wv=0;
+ if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();setTimeout(()=>{if(!touched)setW(1)},2200)}},{threshold:.6});o.observe(vs)}
+
+ /* ---------- barra in basso: compare dopo la prova, sparisce in «Come iniziare» ---------- */
+ const dock=$('dock'),dockA=dock.querySelector('a');
+ const onDock=()=>{const a=$('prova').getBoundingClientRect().top<innerHeight*.5,b=$('inizia').getBoundingClientRect().top<innerHeight;
+  const on=a&&!b;dock.classList.toggle('show',on);dock.setAttribute('aria-hidden',!on);dockA.tabIndex=on?0:-1};
+ addEventListener('scroll',onDock,{passive:true});onDock();
+
+ /* ---------- comparsa allo scorrimento ---------- */
+ const rv=document.querySelectorAll('.rev');
+ if('IntersectionObserver' in window&&!RM){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -10% 0px'});rv.forEach(x=>io.observe(x))}
+ else rv.forEach(x=>x.classList.add('in'));
+}
+</script>
+</body>
+</html>
