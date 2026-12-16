@@ -516,10 +516,10 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.1';
+const APPV='2026-12-16.2';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
-const ACC_REVOKED=[];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
+const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
 let LOCKED=true,ACC=null,ACC_ERR='';
 /* codice del dispositivo: casuale, creato alla prima apertura, mai nel backup. Il codice di accesso contiene solo la sua impronta (v) */
 const DEV_K='quaderno-dispositivo',DEV_A='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
