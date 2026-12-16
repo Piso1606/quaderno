@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.10';
+const APPV='2026-12-16.11';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1889,15 +1889,9 @@ const CITYGREY={'#8e8e9a':'#3fbfae','#4d4d57':'#8fd46a'};
 function cityExInfo(e,cs){const x=examById(e);if(x)return{n:x.name,c:CITYGREY[String(x.color).toLowerCase()]||x.color};const b=cs.base?.ex?.[e];return b||{n:'Esame passato',c:'#8a8f98'}}
 /* monumenti accesi: quelli il cui isolato è già tuo */
 const cityMon=(M,sim)=>M.lm.filter(m=>sim.own[m[3]]);
-/* percentuale di una zona come i compiti iniziati in Oggi: cerchio col bordo colorato, spicchio che si riempie e numero */
-function cityBadge(x,y,f,c){const r=19,a=Math.min(f,.9999)*2*Math.PI,ex=(x+r*Math.sin(a)).toFixed(1),ey=(y-r*Math.cos(a)).toFixed(1);
- const pie=f<=0?'':f>=1?`<circle cx="${x}" cy="${y}" r="${r}" fill="${esc(c)}" fill-opacity=".35"/>`:`<path d="M${x},${y}L${x},${y-r}A${r},${r} 0 ${f>.5?1:0} 1 ${ex},${ey}Z" fill="${esc(c)}" fill-opacity=".35"/>`;
- return `<g class="cbdg" pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#141518" fill-opacity=".88"/>${pie}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${esc(c)}" stroke-width="2.2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="${esc(c)}" font-size="${f>=1?11:13}" font-weight="700">${Math.round(f*100)}%</text></g>`}
 function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
  M.z.forEach((c,i)=>{const o=sim.own[i],v=(i*7919%100)/100;let f;
   if(o){const x=cityExInfo(o,cs);f=cmix(hexRgb(x.c),[40,42,46],.84)}
-  /* zona in corso: il colore si riempie pagina dopo pagina, quello pieno solo al 100% */
-  else if(sim.part[i]){const x=cityExInfo(sim.part[i][0],cs),g=50+v*8|0;f=cmix(hexRgb(x.c),[g,g+2,g+5],.08+sim.part[i][1]*.52)}
   else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}
   /* il bordo dello stesso colore copre le fessure tra isolati: i confini veri si disegnano dopo */
   z+=`<path d="${D(c[0])}Z" fill="${f}" stroke="${f}" stroke-width="1.4" stroke-linejoin="round" data-ci="${i}"/>`});
@@ -1908,17 +1902,22 @@ function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
   c[4].forEach((j,k)=>{if(j>=0&&j<i)return;const b=j>=0&&!!sim.own[j],seg=`M${P[k]}L${P[(k+1)%P.length]}`;
    if(a&&b)return;if(a||b)eO+=seg;else eL+=seg})});
  /* bordo che lampeggia del colore della materia: pieno se oggi l'isolato si accende, tratteggiato se si riempie solo in parte */
+ const pctT=(i,f)=>`<text x="${M.z[i][1]}" y="${M.z[i][2]+4}" text-anchor="middle" class="cml ctgl">${Math.round(f*100)}%</text>`;
+ /* zona in corso: si riempie dal basso verso l'alto con una tinta del colore della materia (il colore pieno solo al 100%) */
+ let lv='';for(const[i,[e,f]]of Object.entries(sim.part)){const P=M.z[i][0].split(' ').map(q=>q.split(',').map(Number)),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),h=(y1-y0)*Math.min(1,f),top=y1-h,col=cityExInfo(e,cs).c;
+  lv+=`<clipPath id="cz${i}"><path d="${D(M.z[i][0])}Z"/></clipPath><g clip-path="url(#cz${i})" pointer-events="none"><rect x="${x0}" y="${top}" width="${x1-x0}" height="${h}" fill="${cmix(hexRgb(col),[52,54,58],.5)}"/><rect x="${x0}" y="${top}" width="${x1-x0}" height="3" fill="${esc(col)}" fill-opacity=".85"/></g>`}
  let tgl='';sim.tg.forEach(([i,e,f])=>{const c=cityExInfo(e,cs).c,d=D(M.z[i][0])+'Z';
   tg+=`<path d="${d}" fill="none" stroke="#141518" stroke-width="8" stroke-opacity=".75" stroke-linejoin="round"/><path class="ctg" d="${d}" fill="none" stroke="${esc(c)}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="9 7"/>`;
-  tgl+=cityBadge(M.z[i][1],M.z[i][2],f,c)});
+  tgl+=pctT(i,f)});
  /* zone iniziate di materie senza compiti oggi: solo la percentuale */
- const inTg=new Set(sim.tg.map(x=>x[0]));for(const[i,[e,f]]of Object.entries(sim.part))if(!inTg.has(+i))tgl+=cityBadge(M.z[i][1],M.z[i][2],f,cityExInfo(e,cs).c);
+ const inTg=new Set(sim.tg.map(x=>x[0]));for(const[i,[e,f]]of Object.entries(sim.part))if(!inTg.has(+i))tgl+=pctT(i,f);
  const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});const ws=Object.keys(byW).map(Number).sort((a,b)=>a-b);
  const W=M.bg==='water',out=W?'#1b3044':'#1c1d20',WA=W?'#1b3044':'#2d5a80';
  /* fuori dalla città (o fuori dalle isole) tutto coperto: si vede solo la sua forma */
  const shape=M.land.map(s=>D(s)+'Z').join('')+(M.hole||[]).map(s=>D(s)+'Z').join('');
  const lm=cityMon(M,sim),on=new Set(lm.map(m=>m[0]));
- return `<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${z}
+ return `<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${z}${lv}
  ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".55"/>`).join('')}
  ${ws.map(w=>`<path d="${byW[w].join('')}" stroke="#141518" stroke-opacity="${w<1?.55:.9}" stroke-width="${w*2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
  ${M.wa.map(s=>`<path d="${D(s)}Z" fill="${WA}"/>`).join('')}
