@@ -490,7 +490,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 .cmap{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px;background:#202226}
 .cmap .cml{font-size:10px;fill:#f4f1ea;font-weight:500;paint-order:stroke;stroke:#141517;stroke-width:3px}
 .cmap path[data-ci]{transition:fill .8s ease}
-.ctg{animation:ctg 1.4s ease-in-out infinite}@keyframes ctg{0%,100%{stroke-opacity:.3}50%{stroke-opacity:1}}
+.ctg{animation:ctg 1.4s ease-in-out infinite}.cmap .ctgl{font-size:10.5px;font-weight:600}@keyframes ctg{0%,100%{stroke-opacity:.55}50%{stroke-opacity:1}}
 .ctip{margin-top:8px;min-height:19px}.clegs{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}.cleg{display:inline-flex;align-items:center;gap:6px}
 .cmsg{margin:12px 0 0;font-size:15px}.cmsg b{font-weight:600}
 #citys{width:auto;min-width:180px;max-width:100%}
@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.5';
+const APPV='2026-12-16.6';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1877,7 +1877,10 @@ function citySim(M,cs,extra){const n=M.z.length,own=new Array(n).fill(null),fr={
  /* oggi: isolati che si accendono finendo i compiti (simulati su una copia) */
  const tg=[],part={};
  for(const e of Object.keys(fr))if(carry[e]>0){const c=pick(e);if(c>=0)part[c]=[e,carry[e]/CPP]}
- for(const[e,p]of Object.entries(extra||{})){init(e);let left=(carry[e]||0)+p;while(left>=CPP){if(claim(e,tg)<0)break;left-=CPP}}
+ /* ogni materia con compiti oggi mostra il suo prossimo isolato: [isolato, materia, quanto si riempie (1 = si accende)] */
+ for(const[e,p]of Object.entries(extra||{})){init(e);let left=(carry[e]||0)+p;
+  while(left>=CPP){const c=claim(e);if(c<0)break;tg.push([c,e,1]);left-=CPP}
+  if(left>0){const c=claim(e);if(c>=0)tg.push([c,e,left/CPP])}}
  return{own:base,lit,n,part,tg,cnt:cnt0}}
 const hexRgb=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||136)};
 const cmix=(c,t,a)=>`rgb(${c.map((v,i)=>Math.round(v*a+t[i]*(1-a))).join(',')})`;
@@ -1899,7 +1902,10 @@ function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
  M.z.forEach((c,i)=>{if(!c[4])return;const P=c[0].split(' '),a=!!sim.own[i];
   c[4].forEach((j,k)=>{if(j>=0&&j<i)return;const b=j>=0&&!!sim.own[j],seg=`M${P[k]}L${P[(k+1)%P.length]}`;
    if(a&&b)return;if(a||b)eO+=seg;else eL+=seg})});
- sim.tg.forEach(i=>tg+=`<path class="ctg" d="${D(M.z[i][0])}Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`);
+ /* bordo che lampeggia del colore della materia: pieno se oggi l'isolato si accende, tratteggiato se si riempie solo in parte */
+ let tgl='';sim.tg.forEach(([i,e,f])=>{const c=cityExInfo(e,cs).c,d=D(M.z[i][0])+'Z';
+  tg+=`<path d="${d}" fill="none" stroke="#141518" stroke-width="8" stroke-opacity=".75" stroke-linejoin="round"/><path class="ctg" d="${d}" fill="none" stroke="${esc(c)}" stroke-width="5" stroke-linejoin="round"${f<1?' stroke-dasharray="9 7"':''}/>`;
+  if(f<1)tgl+=`<text x="${M.z[i][1]}" y="${M.z[i][2]+4}" text-anchor="middle" class="cml ctgl">${Math.round(f*100)}%</text>`});
  const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});const ws=Object.keys(byW).map(Number).sort((a,b)=>a-b);
  const W=M.bg==='water',out=W?'#1b3044':'#1c1d20',WA=W?'#1b3044':'#2d5a80';
  /* fuori dalla città (o fuori dalle isole) tutto coperto: si vede solo la sua forma */
@@ -1915,7 +1921,7 @@ function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
  <path pointer-events="none" d="${eO}" stroke="#f4f1ea" stroke-opacity=".9" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
  <path d="M-4,-4H${M.w*2+4}V${M.h*2+4}H-4Z${shape}" fill="${out}" fill-rule="evenodd"/>
  <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/>
- ${tg}</g>
+ ${tg}</g>${tgl}
  ${(()=>{/* nomi dei monumenti: sotto, sopra, a destra o a sinistra del punto; nascosti se non c'è posto (si leggono nell'elenco) */const box=[];
   return M.lm.map(([n,x,y])=>{if(!on.has(n))return `<g transform="translate(${x},${y})"><circle r="3.5" fill="#55585e" stroke="#2a2c30"/></g>`;
    const w=n.length*5.3+4,fit=(dx,dy,a)=>{const l=a==='middle'?x+dx-w/2:a==='start'?x+dx:x+dx-w,b=[l,y+dy-9,l+w,y+dy+2];return b[0]<2||b[2]>M.w-2||b[1]<2||b[3]>M.h-14||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
@@ -1960,9 +1966,9 @@ function vCitta(){const cs=S.core.city,col=S.core.cities||{};
  const sim=citySim(M,cs,cityToday()),pct=Math.round(sim.lit/sim.n*100),mon=cityMon(M,sim),on=new Set(mon.map(m=>m[0]));
  const exs=Object.entries(sim.cnt).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
  const leg=exs.length?exs.map(([e,v])=>{const x=cityExInfo(e,cs);return `<span class="cleg"><span class="dot" style="background:${esc(x.c)}"></span>${esc(x.n)} · ${v} ${v===1?'isolato':'isolati'}</span>`}).join(''):'<span class="mut sm">Ancora tutta grigia: finisci i compiti di oggi per accendere i primi isolati.</span>';
- const t=sim.tg.length,done=sim.lit>=sim.n;
+ const t=sim.tg.filter(x=>x[2]>=1).length,pt=sim.tg.length-t,done=sim.lit>=sim.n;
  const left=CITIES.filter(([id])=>id!==cs.id&&!col[id]?.done);
- const today_=done?`<div class="cdone"><p style="margin:0"><b>Hai completato ${esc(M.n)}!</b> Resta nella tua collezione con tutti i suoi monumenti.</p>${left.length?`<p style="margin:8px 0 12px">Ora scegli la prossima città da completare. Le pagine che studi da oggi contano già per lei.</p><div class="row" style="flex-wrap:wrap;gap:8px">${left.map(([id,n])=>{const c=col[id];return `<button type="button" data-citypick="${id}">${n}${c?.lit?` · riprendi dal ${Math.round(c.lit/c.n*100)}%`:''}</button>`}).join('')}</div>`:`<p style="margin:8px 0 0">Hai completato tutte le città. Complimenti!</p>`}</div>`:t?`<p class="cmsg">Oggi, finendo i compiti, accendi <b>${t} ${t===1?'isolato':'isolati'}</b> (${t===1?'bordato':'bordati'} di bianco).</p>`:`<p class="cmsg mut">Oggi non ci sono altri isolati da accendere: i compiti sono fatti o non ce ne sono.</p>`;
+ const today_=done?`<div class="cdone"><p style="margin:0"><b>Hai completato ${esc(M.n)}!</b> Resta nella tua collezione con tutti i suoi monumenti.</p>${left.length?`<p style="margin:8px 0 12px">Ora scegli la prossima città da completare. Le pagine che studi da oggi contano già per lei.</p><div class="row" style="flex-wrap:wrap;gap:8px">${left.map(([id,n])=>{const c=col[id];return `<button type="button" data-citypick="${id}">${n}${c?.lit?` · riprendi dal ${Math.round(c.lit/c.n*100)}%`:''}</button>`}).join('')}</div>`:`<p style="margin:8px 0 0">Hai completato tutte le città. Complimenti!</p>`}</div>`:t||pt?`<p class="cmsg">Oggi, finendo i compiti, ${t?`accendi <b>${t} ${t===1?'isolato':'isolati'}</b>`:''}${t&&pt?' e ':''}${pt?`riempi in parte <b>${pt} ${pt===1?'isolato':'isolati'}</b>`:''}.</p><p class="mut sm" style="margin:4px 0 0">Il bordo che lampeggia ha il colore della materia: ${t?'pieno se l\'isolato si accende oggi':''}${t&&pt?', ':''}${pt?'tratteggiato con la percentuale se si riempie solo in parte (si accende nei prossimi giorni)':''}.</p>`:`<p class="cmsg mut">Oggi non ci sono altri isolati da accendere: i compiti sono fatti o non ce ne sono.</p>`;
  const others=Object.entries(col).filter(([id])=>id!==cs.id);
  return `<div class="grid"><section class="c8"><div class="pan"><div class="row"><h2 style="margin:0">${esc(M.n)}</h2><span class="pill">${pct}% sbloccata</span><span class="sp"></span>${sel}</div>
  ${today_}${citySvg(M,sim,cs)}<div class="ctip mut sm" id="ctip">Tocca o passa sopra un isolato per vedere di chi è</div><div class="clegs">${leg}</div>${how}</div></section>
