@@ -292,6 +292,36 @@ footer a{color:var(--ink2)}
 .dock span{color:var(--ink2)}
 .dock b{color:var(--ink);font-weight:500}
 
+/* città */
+.city{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:56px}
+.city .panel{padding:20px}
+.ctabs{display:flex;flex-wrap:wrap;gap:4px}
+.cmapw{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;background:#1c1d20;min-height:240px}
+.cmap{display:block;width:100%;height:auto}
+.cmap .cml{font:500 10px "Instrument Sans",sans-serif;fill:#f4f1ea;paint-order:stroke;stroke:#141517;stroke-width:3px}
+.cmap path[data-ci]{transition:fill .7s ease}
+.cmap .mon{transition:transform .4s var(--ease)}
+.cload{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.cctl{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.cctl .sl{flex:1;min-width:200px;margin:0}
+.cpct{font:500 56px/1 Sora,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cside h3{font-size:16px;letter-spacing:-.01em;margin-top:20px}
+.cside .mut{font-size:14px}
+.cbar{height:6px;border-radius:3px;background:var(--soft);margin-top:12px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .4s var(--ease)}
+.cleg{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px;color:var(--ink2)}
+.cleg span{display:flex;align-items:center;gap:8px}
+.cleg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.cleg b{margin-left:auto;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.cmon{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.cmon li{display:flex;align-items:center;gap:8px;color:var(--mut);transition:color .3s}
+.cmon li::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.cmon li.on{color:var(--ink)}
+.cmon li.on::before{background:#f4f1ea;border-color:#f4f1ea}
+.cnew{min-height:22px;margin-top:12px;font-size:14px;color:var(--ok)}
+.cnote{font-size:13px;color:var(--mut);margin-top:12px}
+@media (max-width:900px){.city{grid-template-columns:1fr}}
+
 /* comparsa allo scorrimento */
 .js .rev{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .js .rev.in{opacity:1;transform:none}
@@ -334,7 +364,7 @@ footer a{color:var(--ink2)}
 <header class="top" id="top">
  <div class="wrap">
   <a class="logo" href="#" aria-label="In Tempo, torna su">In <b>Tempo</b></a>
-  <nav aria-label="Sezioni"><a href="#prova">Prova</a><a href="#funzioni">Funzioni</a><a href="#schermate">Schermate</a><a href="#inizia">Inizia</a></nav>
+  <nav aria-label="Sezioni"><a href="#prova">Prova</a><a href="#funzioni">Funzioni</a><a href="#citta">Città</a><a href="#schermate">Schermate</a><a href="#inizia">Inizia</a></nav>
   <button type="button" class="dot" id="theme" aria-label="Cambia colore: Rosso"><i></i></button>
   <a class="btn pri sm" href="#inizia">Richiedi l'accesso</a>
  </div>
@@ -478,6 +508,37 @@ footer a{color:var(--ink2)}
  </div>
 </section>
 
+<section class="sec" id="citta">
+ <div class="wrap">
+  <div class="rev">
+   <p class="eyebrow">Novità · Città</p>
+   <h2>Ogni pagina accende la tua città.</h2>
+   <p class="lead">Scegli una città vera. Ogni 10 pagine dei compiti si accende un isolato, ogni materia è un quartiere, e strada facendo sblocchi i monumenti. Finita una città, ne scegli un'altra: quelle completate restano nella tua collezione.</p>
+  </div>
+  <div class="city rev">
+   <div class="panel">
+    <div class="tabs ctabs" role="tablist" aria-label="Città" id="ctabs"></div>
+    <div class="cmapw" id="cmapw"><div class="cload" id="cload">Caricamento della mappa…</div></div>
+    <div class="cctl">
+     <div class="sl"><span>Pagine studiate</span><output id="cpO">150</output><input type="range" id="cp" min="0" max="1250" step="10" value="150" aria-label="Pagine studiate"></div>
+     <button type="button" class="btn pri sm" id="cplay">Studia una settimana</button>
+    </div>
+   </div>
+   <div class="panel cside">
+    <div class="cpct" id="cpct">0%</div>
+    <p class="mut" id="cname">della città sbloccata</p>
+    <div class="cbar"><i id="cbar" style="width:0"></i></div>
+    <p class="cnew" id="cnew" aria-live="polite"></p>
+    <h3>Quartieri</h3>
+    <div class="cleg" id="cleg"></div>
+    <h3>Monumenti <span class="mut" id="cmc"></span></h3>
+    <ul class="cmon" id="cmon"></ul>
+    <p class="cnote">Se salti un giorno non perdi niente: la città aspetta.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="sec" id="schermate">
  <div class="wrap">
   <div class="rev">
@@ -586,8 +647,9 @@ footer a{color:var(--ink2)}
   <a href="../">Apri l'app</a>
   <a href="../privacy.html">Privacy e termini</a>
   <span>Nessun cookie, nessuna statistica su questa pagina.</span>
+  <span>Mappe © OpenStreetMap contributors</span>
   <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
-  <span id="sitev">versione del sito 2026-12-15.4</span>
+  <span id="sitev">versione del sito 2026-12-16.1</span>
  </div>
 </footer>
 
@@ -778,6 +840,69 @@ footer a{color:var(--ink2)}
  /* ---------- funzioni: senza internet ---------- */
  $('sw').onclick=()=>{const on=$('sw').getAttribute('aria-checked')!=='true';$('sw').setAttribute('aria-checked',on);
   $('netl').textContent=on?'Internet acceso':'Internet spento';$('nets').textContent=on?'anche così':'anche offline'};
+
+ /* ---------- città: mappa vera (dati © OpenStreetMap contributors), come nella pagina Città dell'app ---------- */
+ {const CT=[['torino','Torino'],['roma','Roma'],['firenze','Firenze'],['milano','Milano'],['venezia','Venezia']];
+  const CX=[['Fisiologia','#e5484d'],['Anatomia','#3fbfae'],['Biochimica','#f0a04b']],ORD=[0,1,0,2,1,0,2,1,0,2],CPP=10;
+  const data={};let cur='torino',M=null,lastMon=null,play=null;
+  const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const cmix=(c,t,a)=>`rgb(${c.map((v,i)=>Math.round(v*a+t[i]*(1-a))).join(',')})`;
+  const D=s=>'M'+s.split(' ').join('L');
+  $('ctabs').innerHTML=CT.map(([id,n])=>`<button type="button" role="tab" aria-selected="${id===cur}" data-c="${id}">${n}</button>`).join('');
+  /* chi possiede ogni isolato: ogni materia cresce dal suo punto di partenza verso i vicini */
+  function sim(pages){const n=M.z.length,own=new Array(n).fill(-1),fr=[],seed=[],cnt=[0,0,0];
+   const nz=c=>(c*7919%97)/97,dist=(a,b)=>Math.hypot(M.z[a][1]-M.z[b][1],M.z[a][2]-M.z[b][2]);
+   const claim=e=>{if(!fr[e]){fr[e]=new Set();seed[e]=M.seeds[e]??own.indexOf(-1)}
+    let b=-1,bv=1e9;if(cnt[e]===0&&own[seed[e]]<0)b=seed[e];
+    else for(const c of fr[e]){if(own[c]>=0){fr[e].delete(c);continue}const v=dist(c,seed[e])/60+nz(c)*.9;if(v<bv){bv=v;b=c}}
+    if(b<0)for(let c=0;c<n;c++)if(own[c]<0){const v=dist(c,seed[e]);if(v<bv){bv=v;b=c}}
+    if(b<0)return false;own[b]=e;cnt[e]++;fr[e].delete(b);for(const x of M.z[b][3])if(own[x]<0)fr[e].add(x);return true};
+   for(let k=0;k<Math.floor(pages/CPP);k++)if(!claim(ORD[k%ORD.length]))break;
+   return{own,cnt,lit:cnt[0]+cnt[1]+cnt[2],n}}
+  function build(){const W=M.bg==='water',out=W?'#1b3044':'#1c1d20',WA=W?'#1b3044':'#2d5a80';
+   const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});
+   const shape=M.land.map(s=>D(s)+'Z').join('')+(M.hole||[]).map(s=>D(s)+'Z').join('');
+   const box=[];
+   const mons=M.lm.map(([nm,x,y],j)=>{const w=nm.length*5.3+4,fit=(dx,dy,a)=>{const l=a==='middle'?x+dx-w/2:a==='start'?x+dx:x+dx-w,b=[l,y+dy-9,l+w,y+dy+2];return b[0]<2||b[2]>M.w-2||b[1]<2||b[3]>M.h-14||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
+    const pos=[[0,15,'middle'],[0,-8,'middle'],[8,4,'start'],[-8,4,'end']].find(p=>fit(...p)),b=pos&&fit(...pos);if(b)box.push(b);box.push([x-5,y-5,x+5,y+5]);
+    return `<g transform="translate(${x},${y})" data-m="${j}"><g class="off"><circle r="3.5" fill="#55585e" stroke="#2a2c30"/></g><g class="on" style="display:none"><circle r="5" fill="#f4f1ea"/><path d="M-2.4,1.2 L0,-2.4 L2.4,1.2Z" fill="#1d1f22"/>${b?`<text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}" class="cml">${esc(nm)}</text>`:''}</g></g>`}).join('');
+   $('cmapw').innerHTML=`<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${M.z.map((c,i)=>`<path d="${D(c[0])}Z" stroke="rgba(20,21,24,.55)" stroke-width="1.2" data-ci="${i}"/>`).join('')}
+    ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".55"/>`).join('')}
+    ${Object.keys(byW).map(Number).sort((a,b)=>a-b).map(w=>`<path d="${byW[w].join('')}" stroke="#141518" stroke-opacity="${w<1?.55:.9}" stroke-width="${w*2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+    ${M.wa.map(s=>`<path d="${D(s)}Z" fill="${WA}"/>`).join('')}
+    ${(M.rv||[]).length?`<path d="${M.rv.map(D).join('')}" stroke="${WA}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+    ${M.cn.length?`<path d="${M.cn.map(D).join('')}" stroke="${WA}" stroke-width="${W?2:2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+    <path d="M-4,-4H${M.w*2+4}V${M.h*2+4}H-4Z${shape}" fill="${out}" fill-rule="evenodd"/>
+    <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/></g>${mons}
+    <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="10" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`;
+   const max=M.z.length*CPP;$('cp').max=max;if(+$('cp').value>max)$('cp').value=max;lastMon=null;paint()}
+  function paint(){if(!M)return;const p=+$('cp').value,S2=sim(p),paths=$('cmapw').querySelectorAll('[data-ci]');
+   M.z.forEach((c,i)=>{const o=S2.own[i],v=(i*7919%100)/100;let f;
+    if(o>=0)f=cmix(hexRgb(CX[o][1]),[40,42,46],.72+v*.2);else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}paths[i].setAttribute('fill',f)});
+   const on=M.lm.map(m=>S2.own[m[3]]>=0);
+   $('cmapw').querySelectorAll('[data-m]').forEach((g,j)=>{g.querySelector('.on').style.display=on[j]?'':'none';g.querySelector('.off').style.display=on[j]?'none':''});
+   const pct=Math.round(S2.lit/S2.n*100);$('cpO').textContent=p.toLocaleString('it-IT')+(p>=1000?'':'')+' pagine';
+   $('cpct').textContent=pct+'%';$('cbar').style.width=pct+'%';$('cname').textContent=`di ${M.n} sbloccata · ${S2.lit} isolati su ${S2.n}`;
+   $('cleg').innerHTML=CX.map(([n,c],e)=>`<span><i style="--c:${c}"></i>${n}<b>${S2.cnt[e]}</b></span>`).join('');
+   $('cmc').textContent=`${on.filter(Boolean).length} di ${M.lm.length}`;
+   $('cmon').innerHTML=M.lm.map((m,j)=>`<li class="${on[j]?'on':''}">${esc(m[0])}</li>`).join('');
+   if(lastMon){const nw=M.lm.filter((m,j)=>on[j]&&!lastMon[j]).map(m=>m[0]);if(nw.length)$('cnew').textContent=`Hai sbloccato ${nw.join(', ')}!`;}
+   if(pct>=100)$('cnew').textContent=`Hai completato ${M.n}! Ora scegli la prossima città.`;
+   lastMon=on}
+  function load(id){cur=id;$('ctabs').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===id));$('cnew').textContent='';
+   if(data[id]){M=data[id];build();return}
+   $('cmapw').innerHTML='<div class="cload">Caricamento della mappa…</div>';
+   /* accanto al sito (pubblicato) e, se manca (file aperto dal Mac), dall'app online */
+   const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+   get(`../citta/${id}.json`).catch(()=>get(`https://piso1606.github.io/quaderno/citta/${id}.json`)).then(j=>{data[id]=j;if(cur===id){M=j;build()}})
+    .catch(()=>{if(cur===id)$('cmapw').innerHTML='<div class="cload">La mappa non si è caricata. Riprova più tardi.</div>'})}
+  $('ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&b.dataset.c!==cur){stop();load(b.dataset.c)}});
+  $('cp').addEventListener('input',()=>{stop();paint()});
+  const stop=()=>{if(play){clearInterval(play);play=null;$('cplay').textContent='Studia una settimana'}};
+  $('cplay').onclick=()=>{if(play){stop();return}const el=$('cp');if(+el.value>=+el.max)el.value=0;const end=Math.min(+el.max,+el.value+280);
+   $('cplay').textContent='Ferma';play=setInterval(()=>{el.value=Math.min(end,+el.value+10);paint();if(+el.value>=end)stop()},RM?0:90)};
+  /* la mappa si scarica solo quando ci arrivi */
+  const sec=$('citta');if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();load(cur)}},{rootMargin:'400px'});o.observe(sec)}else load(cur)}
 
  /* ---------- schermate ---------- */
  const CAP={oggi:'<b>Oggi.</b> Quante pagine fare, la percentuale della giornata e «Inizia» per il cronometro.',
