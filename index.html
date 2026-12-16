@@ -488,7 +488,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 .cdone{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 
 .cmap{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px;background:#202226}
-.cmap .cml{font-size:11px;fill:#f4f1ea;font-weight:500;paint-order:stroke;stroke:#141517;stroke-width:3px}
+.cmap .cml{font-size:10px;fill:#f4f1ea;font-weight:500;paint-order:stroke;stroke:#141517;stroke-width:3px}
 .cmap path[data-ci]{transition:fill .8s ease}
 .ctg{animation:ctg 1.4s ease-in-out infinite}@keyframes ctg{0%,100%{stroke-opacity:.3}50%{stroke-opacity:1}}
 .ctip{margin-top:8px;min-height:19px}.clegs{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}.cleg{display:inline-flex;align-items:center;gap:6px}
@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.3';
+const APPV='2026-12-16.4';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1859,7 +1859,7 @@ function cityToday(){const d=S.plan.plan?.days.find(x=>x.date===today()),m={};if
  for(const k of mainT(d.tasks)){if(k.done)continue;const ex=k.examId;const left=k.type==='simulazione'?CPP:(r=>r.need-r.got)(taskReach(k));if(left>0)m[ex]=(m[ex]||0)+left}return m}
 /* chi possiede ogni isolato: si parte dalla copia salvata (città ripresa) e si aggiungono le pagine in ordine di data */
 function citySim(M,cs,extra){const n=M.z.length,own=new Array(n).fill(null),fr={},seed={},carry={},cnt={};let nextSeed=0;
- if(cs.base)cs.base.own.forEach((e,i)=>{if(e&&i<n)own[i]=e});
+ const conv=cs.base&&cs.base.v!==M.v;if(cs.base&&!conv)cs.base.own.forEach((e,i)=>{if(e&&i<n)own[i]=e});
  const nz=c=>(c*7919%97)/97,dist=(a,b)=>Math.hypot(M.z[a][1]-M.z[b][1],M.z[a][2]-M.z[b][2]);
  const addFr=(e,c)=>{for(const x of M.z[c][3])if(!own[x])fr[e].add(x)};
  const init=e=>{if(fr[e])return;fr[e]=new Set();carry[e]=0;cnt[e]=0;
@@ -1870,6 +1870,8 @@ function citySim(M,cs,extra){const n=M.z.length,own=new Array(n).fill(null),fr={
   if(b<0)for(let c=0;c<n;c++)if(!own[c]){const v=dist(c,seed[e]);if(v<bv){bv=v;b=c}}return b};
  const claim=(e,mark)=>{const c=pick(e);if(c<0)return -1;own[c]=e;fr[e].delete(c);addFr(e,c);cnt[e]++;if(mark)mark.push(c);return c};
  own.forEach(o=>{if(o)init(o)});
+ /* città salvata con una mappa di prima: stessi isolati per materia, rimessi sulla mappa nuova */
+ if(conv){const k={};cs.base.own.forEach(e=>{if(e)k[e]=(k[e]||0)+1});for(const[e,c]of Object.entries(k)){init(e);for(let j=0;j<c;j++)if(claim(e)<0)break}}
  for(const[e,p]of cityContrib(cs)){init(e);carry[e]+=p;while(carry[e]>=CPP){if(claim(e)<0){carry[e]=0;break}carry[e]-=CPP}}
  const lit=own.filter(Boolean).length,base=own.slice(),cnt0={...cnt};
  /* oggi: isolati che si accendono finendo i compiti (simulati su una copia) */
@@ -1889,28 +1891,35 @@ function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
   if(o){const x=cityExInfo(o,cs);f=cmix(hexRgb(x.c),[40,42,46],.72+v*.2)}
   else if(sim.part[i]){const x=cityExInfo(sim.part[i][0],cs);f=cmix(hexRgb(x.c),[70,72,78],.2+sim.part[i][1]*.3)}
   else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}
-  z+=`<path d="${D(c[0])}Z" fill="${f}" data-ci="${i}"/>`});
- sim.tg.forEach(i=>tg+=`<path class="ctg" d="${D(M.z[i][0])}Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
+  z+=`<path d="${D(c[0])}Z" fill="${f}" stroke="rgba(20,21,24,.55)" stroke-width="1.2" data-ci="${i}"/>`});
+ sim.tg.forEach(i=>tg+=`<path class="ctg" d="${D(M.z[i][0])}Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`);
  const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});const ws=Object.keys(byW).map(Number).sort((a,b)=>a-b);
- const W=M.bg==='water';
- const mask=W?`<path d="M0,0H${M.w*2}V${M.h*2}H0Z ${M.land.map(s=>D(s)+'Z').join('')}" fill="#1b3044" fill-rule="evenodd"/>`:'';
+ const W=M.bg==='water',out=W?'#1b3044':'#1c1d20',WA=W?'#1b3044':'#2d5a80';
+ /* fuori dalla città (o fuori dalle isole) tutto coperto: si vede solo la sua forma */
+ const shape=M.land.map(s=>D(s)+'Z').join('')+(M.hole||[]).map(s=>D(s)+'Z').join('');
  const lm=cityMon(M,sim),on=new Set(lm.map(m=>m[0]));
- return `<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}"><g transform="scale(.5)">${z}
- ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".8"/>`).join('')}
- ${M.wa.map(s=>`<path d="${D(s)}Z" fill="#1b3044"/>`).join('')}${mask}
- ${M.cn.length?`<path d="${M.cn.map(D).join('')}" stroke="#1b3044" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
- ${ws.map(w=>`<path d="${byW[w].join('')}" stroke="#18191c" stroke-width="${w*2+(w>=5?3:1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
- ${ws.filter(w=>w>=5).map(w=>`<path d="${byW[w].join('')}" stroke="#2c2e33" stroke-width="${w*2-3}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+ return `<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${z}
+ ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".55"/>`).join('')}
+ ${ws.map(w=>`<path d="${byW[w].join('')}" stroke="#141518" stroke-opacity="${w<1?.55:.9}" stroke-width="${w*2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+ ${M.wa.map(s=>`<path d="${D(s)}Z" fill="${WA}"/>`).join('')}
+ ${(M.rv||[]).length?`<path d="${M.rv.map(D).join('')}" stroke="${WA}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+ ${M.cn.length?`<path d="${M.cn.map(D).join('')}" stroke="${WA}" stroke-width="${W?2:2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+ <path d="M-4,-4H${M.w*2+4}V${M.h*2+4}H-4Z${shape}" fill="${out}" fill-rule="evenodd"/>
+ <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/>
  ${tg}</g>
- ${(()=>{/* nomi dei monumenti: sotto il punto, sopra se si toccano con un altro, nascosti se non c'è posto */const box=[];
-  return M.lm.map(([n,x,y])=>{if(!on.has(n))return `<g transform="translate(${x},${y})"><circle r="4.5" fill="#55585e" stroke="#2a2c30"/></g>`;
-   const w=n.length*5.6+6,fit=dy=>{const b=[x-w/2,y+dy-10,x+w/2,y+dy+3];return box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
-   let dy=17,b=fit(dy);if(!b){dy=-11;b=fit(dy)}if(b)box.push(b);
-   return `<g transform="translate(${x},${y})"><circle r="6.5" fill="#f4f1ea"/><path d="M-3,1.5 L0,-3 L3,1.5Z" fill="#1d1f22"/>${b?`<text y="${dy}" text-anchor="middle" class="cml">${esc(n)}</text>`:''}</g>`}).join('')})()}
- <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="11" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`}
+ ${(()=>{/* nomi dei monumenti: sotto, sopra, a destra o a sinistra del punto; nascosti se non c'è posto (si leggono nell'elenco) */const box=[];
+  return M.lm.map(([n,x,y])=>{if(!on.has(n))return `<g transform="translate(${x},${y})"><circle r="3.5" fill="#55585e" stroke="#2a2c30"/></g>`;
+   const w=n.length*5.3+4,fit=(dx,dy,a)=>{const l=a==='middle'?x+dx-w/2:a==='start'?x+dx:x+dx-w,b=[l,y+dy-9,l+w,y+dy+2];return b[0]<2||b[2]>M.w-2||b[1]<2||b[3]>M.h-14||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
+   let pos=[[0,15,'middle'],[0,-8,'middle'],[8,4,'start'],[-8,4,'end']].find(p=>fit(...p)),b=pos&&fit(...pos);if(b)box.push(b);
+   box.push([x-5,y-5,x+5,y+5]);
+   return `<g transform="translate(${x},${y})"><circle r="5" fill="#f4f1ea"/><path d="M-2.4,1.2 L0,-2.4 L2.4,1.2Z" fill="#1d1f22"/>${b?`<text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}" class="cml">${esc(n)}</text>`:''}</g>`}).join('')})()}
+ <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="10" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`}
 /* avviso quando un monumento si accende (dopo aver salvato una sessione) */
 function cityCheck(){const cs=S.core.city;if(!cs)return;const M=cityData[cs.id];if(!M)return;
- const sim=citySim(M,cs),names=cityMon(M,sim).map(m=>m[0]),seen=new Set(cs.seen||[]),nw=names.filter(n=>!seen.has(n));
+ const sim=citySim(M,cs),names=cityMon(M,sim).map(m=>m[0]);
+ /* mappa nuova (monumenti diversi): niente avvisi, riparto da quelli già accesi */
+ if(cs.mv!==M.v){cs.mv=M.v;cs.seen=names;save('core')}
+ const seen=new Set(cs.seen||[]),nw=names.filter(n=>!seen.has(n));
  if(sim.lit>=sim.n&&!cs.done){cs.done=today()}
  if(nw.length||names.length!==seen.size||(cs.done&&!cs.doneSeen)){const first=!cs.seen;cs.seen=names;
   /* dopo l'avviso del salvataggio, non al suo posto */const say=m=>setTimeout(()=>toast(m),2600);
@@ -1925,10 +1934,10 @@ function cityStart(id){const cs=S.core.city,col=S.core.cities=S.core.cities||{};
  /* finita una città, le pagine studiate dal giorno in cui l'hai finita contano già per la prossima */
  const from=cs?.done&&cs.done<=today()?cs.done:today();
  if(cs){const M=cityData[cs.id];if(M){const sim=citySim(M,cs),ex={};sim.own.forEach(e=>{if(e&&!ex[e])ex[e]=cityExInfo(e,cs)});
-   col[cs.id]={own:sim.own,ex,lit:sim.lit,n:sim.n,mon:cityMon(M,sim).map(m=>m[0]),from:cs.from,left:today(),done:cs.done||null}}
+   col[cs.id]={v:M.v,own:sim.own,ex,lit:sim.lit,n:sim.n,mon:cityMon(M,sim).map(m=>m[0]),from:cs.from,left:today(),done:cs.done||null}}
   else if(!col[cs.id])col[cs.id]={own:[],ex:{},lit:0,n:0,mon:[],from:cs.from,left:today()}}
  const old=col[id];delete col[id];
- S.core.city={id,from,seen:[],skip:S.logs.logs.filter(l=>l.date===from).map(l=>l.id),...(old&&old.own.length?{base:{own:old.own,ex:old.ex},seen:old.mon,done:old.done||undefined,doneSeen:!!old.done}:{})};
+ S.core.city={id,from,seen:[],skip:S.logs.logs.filter(l=>l.date===from).map(l=>l.id),...(old&&old.own.length?{base:{v:old.v,own:old.own,ex:old.ex},seen:old.mon,done:old.done||undefined,doneSeen:!!old.done}:{}),/* mappa cambiata da quando l'avevi lasciata: i monumenti si ricontano senza avvisi */mv:old&&old.own.length&&old.v!==cityData[id]?.v?undefined:cityData[id]?.v};
  save('core');cityLoad(id);render()}
 function cityDoneBar(){const cs=S.core.city,col=S.core.cities||{};if(!cs?.done||!CITIES.some(([id])=>id!==cs.id&&!col[id]?.done))return'';
  return `<div class="demob"><span><b>Hai completato ${esc(cityName(cs.id))}!</b> Scegli la prossima città da completare: le pagine che studi da oggi contano già per lei.</span><span class="sp"></span><a class="btn hl" href="#citta">Scegli la città</a></div>`}
