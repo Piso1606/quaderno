@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.8';
+const APPV='2026-12-16.9';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1933,7 +1933,9 @@ function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
    return `<g transform="translate(${x},${y})"><circle r="5" fill="#f4f1ea"/><path d="M-2.4,1.2 L0,-2.4 L2.4,1.2Z" fill="#1d1f22"/>${b?`<text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}" class="cml">${esc(n)}</text>`:''}</g>`}).join('')})()}
  <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="10" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`}
 /* avviso quando un monumento si accende (dopo aver salvato una sessione) */
-function cityCheck(){const cs=S.core.city;if(!cs)return;const M=cityData[cs.id];if(!M)return;
+function cityCheck(){const cs=S.core.city;if(!cs)return;
+ /* prima città scelta il 16-12 dopo aver studiato: le sessioni di quel giorno erano rimaste fuori, le rimetto (senza città di prima non c'è niente da contare due volte) */
+ if(cs.skip?.length&&!Object.keys(S.core.cities||{}).length){cs.skip=[];save('core')}const M=cityData[cs.id];if(!M)return;
  const sim=citySim(M,cs),names=cityMon(M,sim).map(m=>m[0]);
  /* mappa nuova (monumenti diversi): niente avvisi, riparto da quelli già accesi */
  if(cs.mv!==M.v){cs.mv=M.v;cs.seen=names;save('core')}
@@ -1955,7 +1957,8 @@ function cityStart(id){const cs=S.core.city,col=S.core.cities=S.core.cities||{};
    col[cs.id]={v:M.v,own:sim.own,ex,lit:sim.lit,n:sim.n,mon:cityMon(M,sim).map(m=>m[0]),from:cs.from,left:today(),done:cs.done||null}}
   else if(!col[cs.id])col[cs.id]={own:[],ex:{},lit:0,n:0,mon:[],from:cs.from,left:today()}}
  const old=col[id];delete col[id];
- S.core.city={id,from,seen:[],skip:S.logs.logs.filter(l=>l.date===from).map(l=>l.id),...(old&&old.own.length?{base:{v:old.v,own:old.own,ex:old.ex},seen:old.mon,done:old.done||undefined,doneSeen:!!old.done}:{}),/* mappa cambiata da quando l'avevi lasciata: i monumenti si ricontano senza avvisi */mv:old&&old.own.length&&old.v!==cityData[id]?.v?undefined:cityData[id]?.v};
+ /* le sessioni di quel giorno già contate per la città di prima non valgono due volte; per la prima città contano tutte */
+ S.core.city={id,from,seen:[],skip:cs?S.logs.logs.filter(l=>l.date===from).map(l=>l.id):[],...(old&&old.own.length?{base:{v:old.v,own:old.own,ex:old.ex},seen:old.mon,done:old.done||undefined,doneSeen:!!old.done}:{}),/* mappa cambiata da quando l'avevi lasciata: i monumenti si ricontano senza avvisi */mv:old&&old.own.length&&old.v!==cityData[id]?.v?undefined:cityData[id]?.v};
  save('core');cityLoad(id);render()}
 function cityDoneBar(){const cs=S.core.city,col=S.core.cities||{};if(!cs?.done||!CITIES.some(([id])=>id!==cs.id&&!col[id]?.done))return'';
  return `<div class="demob"><span><b>Hai completato ${esc(cityName(cs.id))}!</b> Scegli la prossima città da completare: le pagine che studi da oggi contano già per lei.</span><span class="sp"></span><a class="btn hl" href="#citta">Scegli la città</a></div>`}
