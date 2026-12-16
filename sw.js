@@ -4,7 +4,8 @@
 const CACHE = 'quaderno-v5';
 const CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/fonts/fonts.css', 'vendor/fonts/instrument-sans-latin.woff2', 'vendor/fonts/instrument-sans-latin-ext.woff2',
-  'vendor/fonts/sora-latin.woff2', 'vendor/fonts/sora-latin-ext.woff2', 'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js'];
+  'vendor/fonts/sora-latin.woff2', 'vendor/fonts/sora-latin-ext.woff2', 'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js',
+  'citta/torino.json', 'citta/roma.json', 'citta/firenze.json', 'citta/milano.json', 'citta/venezia.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

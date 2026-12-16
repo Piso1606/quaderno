@@ -353,6 +353,7 @@ a.btn.hlb{background:var(--hl);color:var(--hlink);border-color:var(--hl)}
 }
 @media(max-width:480px){.logo{font-size:16px}.hd{gap:4px;padding-left:12px;padding-right:12px}#bk,#inst{padding:0 8px}}
 @media(max-width:380px){.logo{font-size:14.5px}nav a{font-size:10.5px}}
+@media(max-width:700px){nav{gap:1px;padding-left:4px;padding-right:4px}nav a{flex:1 1 auto;padding-left:3px;padding-right:3px}}
 
 
 ::selection{background:var(--hl);color:#fff}
@@ -477,12 +478,27 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
  .logo{font-size:18px}
  .hd{gap:6px}#bk,#inst{padding:0 8px;font-size:12px}#th,#gd{width:30px;min-height:30px}
  nav{background:rgba(15,15,16,.98);border-top:1px solid var(--line)}
- nav a{font-size:12px;padding:8px 2px;border-radius:8px}
+ nav a{font-size:11px;padding:8px 1px;border-radius:8px;letter-spacing:-.1px}
  .hero.h3{--h:84px;padding:20px 12px}.h3n{border-radius:14px}.h3l{font-size:13px}.h3s{font-size:11.5px}
 }
 @media(max-width:480px){.logo{font-size:15.5px}.hd{gap:4px;padding-left:12px;padding-right:12px}}
 @media(min-width:701px) and (max-width:1180px){.logo{font-size:20px}nav a{padding:8px 10px;font-size:14px}}
 @media(min-width:701px) and (max-width:1010px){nav a{padding:8px 16px}}
+/* Città */
+.cdone{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+
+.cmap{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px;background:#202226}
+.cmap .cml{font-size:11px;fill:#f4f1ea;font-weight:500;paint-order:stroke;stroke:#141517;stroke-width:3px}
+.cmap path[data-ci]{transition:fill .8s ease}
+.ctg{animation:ctg 1.4s ease-in-out infinite}@keyframes ctg{0%,100%{stroke-opacity:.3}50%{stroke-opacity:1}}
+.ctip{margin-top:8px;min-height:19px}.clegs{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}.cleg{display:inline-flex;align-items:center;gap:6px}
+.cmsg{margin:12px 0 0;font-size:15px}.cmsg b{font-weight:600}
+#citys{width:auto;min-width:180px;max-width:100%}
+.cmon{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.cmon li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.cmon li:last-child{border-bottom:0}
+.cmon li span:last-child{display:grid}.cmon li small{color:var(--mut);font-size:12.5px}.cmon li:not(.on){color:var(--mut)}
+.cmon .dot{flex:none}.clock{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mut);box-sizing:border-box}
+.cbar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--hl);border-radius:3px}
+.ccol{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ccol:last-of-type{border-bottom:0}
 /* fine sessione */
 .lsum{margin:2px 0 14px;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lsum b{color:var(--ink)}
 .lpick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.lpick button{gap:8px;text-align:left;min-height:48px;padding:6px 12px;border-color:var(--line);background:transparent}.lpick button span{display:grid}.lpick small{font-weight:400;color:var(--mut);font-size:12.5px}
@@ -498,7 +514,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 <header><div class="hd">
 <div class="logo">In <b>Tempo</b></div>
 <nav id="nav">
-<a href="#oggi">Oggi</a><a href="#piano">Piano</a><a href="#calendario">Calendario</a><a href="#andamento">Andamento</a><a href="#metodo">Metodo</a>
+<a href="#oggi">Oggi</a><a href="#piano">Piano</a><a href="#calendario">Calendario</a><a href="#andamento">Andamento</a><a href="#metodo">Metodo</a><a href="#citta">Città</a>
 </nav>
 <button id="inst" hidden>Aggiungi al Dock</button>
 <button id="th" type="button" title="Colore del tema" aria-label="Colore del tema" aria-haspopup="true" aria-expanded="false"><i></i></button>
@@ -516,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.2';
+const APPV='2026-12-16.3';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -585,7 +601,7 @@ const tra=n=>n===0?'oggi':n===1?'domani':`tra ${n} giorni`;
 /* ---------- stato ---------- */
 const DEF={
  core:{exams:[],files:[],settings:{hours:[null,null,null,null,null,null,null],hv:2,cv:2,pph:8,start:today(),maxSubj:2,pause:[],revSpeed:2,fastSpeed:5,hoursOverride:{},srsOn:true,srsMax:4},
-  profile:{tech:[],best:'',sess:45,reviews:'2',diff:'',notes:''},insights:null,strategy:null,timer:null,memory:[],rules:[],aiLast:null,srs:{},questions:[]},
+  profile:{tech:[],best:'',sess:45,reviews:'2',diff:'',notes:''},insights:null,strategy:null,timer:null,memory:[],rules:[],aiLast:null,srs:{},questions:[],city:null,cities:{}},
  plan:{plan:null},
  logs:{logs:[]}
 };
@@ -1819,18 +1835,143 @@ function memView(){const M=S.core.memory||[];
  <form id="memf" class="askrow" style="margin-top:10px"><input id="memq" maxlength="220" placeholder="es. il lunedì ho lezione fino alle 14"><button>Aggiungi</button></form></div>`}
 
 /* ---------- router e eventi ---------- */
-const V={oggi:vOggi,piano:vPiano,calendario:vCal,andamento:vAnd,metodo:vMet};
+/* ---------- Città: un gioco che va avanti con i compiti di ogni giorno ----------
+ Ogni 10 pagine dei compiti (sessioni registrate su un compito del piano, non i ripassi brevi) si accende un isolato.
+ Ogni materia è un quartiere che cresce dal suo punto di partenza. Si gioca una città alla volta: le altre restano nella collezione.
+ Mappe: dati © OpenStreetMap contributors (ODbL), preparati in citta/<id>.json (isolati, strade, acqua, monumenti). */
+const CITIES=[['torino','Torino'],['roma','Roma'],['firenze','Firenze'],['milano','Milano'],['venezia','Venezia']];
+const CPP=10;
+const cityData={},cityWait={};
+function cityLoad(id){if(cityData[id])return cityData[id];
+ if(!cityWait[id])cityWait[id]=fetch(`citta/${id}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{cityData[id]=j;cityCheck();if(location.hash==='#citta')render()})
+  .catch(()=>{setTimeout(()=>{delete cityWait[id]},5000);if(location.hash==='#citta')toast('La mappa non si è caricata: controlla la connessione e riprova')});
+ return null}
+const cityName=id=>(CITIES.find(c=>c[0]===id)||[,id])[1];
+/* le pagine che contano: sessioni su un compito, dal giorno in cui hai iniziato la città */
+function cityContrib(cs){const sk=new Set(cs.skip||[]),out=[];
+ const L=S.logs.logs.map((l,i)=>[l,i]).sort((a,b)=>a[0].date<b[0].date?-1:a[0].date>b[0].date?1:a[1]-b[1]);
+ for(const[l]of L){if(!l.taskId||l.type==='richiamo'||l.date<cs.from||sk.has(l.id))continue;
+  const ex=fileById(l.fileId)?.examId||findTask(l.taskId)[0]?.examId;if(!ex)continue;
+  const p=l.type==='simulazione'?CPP:+l.pages||0;if(p>0)out.push([ex,p])}
+ return out}
+/* pagine dei compiti di oggi non ancora fatte, per materia: gli isolati che puoi accendere oggi */
+function cityToday(){const d=S.plan.plan?.days.find(x=>x.date===today()),m={};if(!d)return m;
+ for(const k of mainT(d.tasks)){if(k.done)continue;const ex=k.examId;const left=k.type==='simulazione'?CPP:(r=>r.need-r.got)(taskReach(k));if(left>0)m[ex]=(m[ex]||0)+left}return m}
+/* chi possiede ogni isolato: si parte dalla copia salvata (città ripresa) e si aggiungono le pagine in ordine di data */
+function citySim(M,cs,extra){const n=M.z.length,own=new Array(n).fill(null),fr={},seed={},carry={},cnt={};let nextSeed=0;
+ if(cs.base)cs.base.own.forEach((e,i)=>{if(e&&i<n)own[i]=e});
+ const nz=c=>(c*7919%97)/97,dist=(a,b)=>Math.hypot(M.z[a][1]-M.z[b][1],M.z[a][2]-M.z[b][2]);
+ const addFr=(e,c)=>{for(const x of M.z[c][3])if(!own[x])fr[e].add(x)};
+ const init=e=>{if(fr[e])return;fr[e]=new Set();carry[e]=0;cnt[e]=0;
+  const mine=own.map((o,i)=>o===e?i:-1).filter(i=>i>=0);mine.forEach(c=>{addFr(e,c);cnt[e]++});
+  let s=mine[0];if(s==null){while(nextSeed<M.seeds.length&&own[M.seeds[nextSeed]])nextSeed++;s=nextSeed<M.seeds.length?M.seeds[nextSeed++]:own.indexOf(null)}
+  seed[e]=s};
+ const pick=e=>{let b=-1,bv=1e9;for(const c of fr[e]){if(own[c]){fr[e].delete(c);continue}const v=dist(c,seed[e])/60+nz(c)*.9;if(v<bv){bv=v;b=c}}
+  if(b<0)for(let c=0;c<n;c++)if(!own[c]){const v=dist(c,seed[e]);if(v<bv){bv=v;b=c}}return b};
+ const claim=(e,mark)=>{const c=pick(e);if(c<0)return -1;own[c]=e;fr[e].delete(c);addFr(e,c);cnt[e]++;if(mark)mark.push(c);return c};
+ own.forEach(o=>{if(o)init(o)});
+ for(const[e,p]of cityContrib(cs)){init(e);carry[e]+=p;while(carry[e]>=CPP){if(claim(e)<0){carry[e]=0;break}carry[e]-=CPP}}
+ const lit=own.filter(Boolean).length,base=own.slice(),cnt0={...cnt};
+ /* oggi: isolati che si accendono finendo i compiti (simulati su una copia) */
+ const tg=[],part={};
+ for(const e of Object.keys(fr))if(carry[e]>0){const c=pick(e);if(c>=0)part[c]=[e,carry[e]/CPP]}
+ for(const[e,p]of Object.entries(extra||{})){init(e);let left=(carry[e]||0)+p;while(left>=CPP){if(claim(e,tg)<0)break;left-=CPP}}
+ return{own:base,lit,n,part,tg,cnt:cnt0}}
+const hexRgb=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||136)};
+const cmix=(c,t,a)=>`rgb(${c.map((v,i)=>Math.round(v*a+t[i]*(1-a))).join(',')})`;
+/* sulla mappa il grigio vuol dire «ancora da sbloccare»: le materie grigie prendono un colore vero */
+const CITYGREY={'#8e8e9a':'#3fbfae','#4d4d57':'#8fd46a'};
+function cityExInfo(e,cs){const x=examById(e);if(x)return{n:x.name,c:CITYGREY[String(x.color).toLowerCase()]||x.color};const b=cs.base?.ex?.[e];return b||{n:'Esame passato',c:'#8a8f98'}}
+/* monumenti accesi: quelli il cui isolato è già tuo */
+const cityMon=(M,sim)=>M.lm.filter(m=>sim.own[m[3]]);
+function citySvg(M,sim,cs){const D=s=>'M'+s.split(' ').join('L');let z='',tg='';
+ M.z.forEach((c,i)=>{const o=sim.own[i],v=(i*7919%100)/100;let f;
+  if(o){const x=cityExInfo(o,cs);f=cmix(hexRgb(x.c),[40,42,46],.72+v*.2)}
+  else if(sim.part[i]){const x=cityExInfo(sim.part[i][0],cs);f=cmix(hexRgb(x.c),[70,72,78],.2+sim.part[i][1]*.3)}
+  else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}
+  z+=`<path d="${D(c[0])}Z" fill="${f}" data-ci="${i}"/>`});
+ sim.tg.forEach(i=>tg+=`<path class="ctg" d="${D(M.z[i][0])}Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
+ const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});const ws=Object.keys(byW).map(Number).sort((a,b)=>a-b);
+ const W=M.bg==='water';
+ const mask=W?`<path d="M0,0H${M.w*2}V${M.h*2}H0Z ${M.land.map(s=>D(s)+'Z').join('')}" fill="#1b3044" fill-rule="evenodd"/>`:'';
+ const lm=cityMon(M,sim),on=new Set(lm.map(m=>m[0]));
+ return `<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}"><g transform="scale(.5)">${z}
+ ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".8"/>`).join('')}
+ ${M.wa.map(s=>`<path d="${D(s)}Z" fill="#1b3044"/>`).join('')}${mask}
+ ${M.cn.length?`<path d="${M.cn.map(D).join('')}" stroke="#1b3044" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+ ${ws.map(w=>`<path d="${byW[w].join('')}" stroke="#18191c" stroke-width="${w*2+(w>=5?3:1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+ ${ws.filter(w=>w>=5).map(w=>`<path d="${byW[w].join('')}" stroke="#2c2e33" stroke-width="${w*2-3}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+ ${tg}</g>
+ ${(()=>{/* nomi dei monumenti: sotto il punto, sopra se si toccano con un altro, nascosti se non c'è posto */const box=[];
+  return M.lm.map(([n,x,y])=>{if(!on.has(n))return `<g transform="translate(${x},${y})"><circle r="4.5" fill="#55585e" stroke="#2a2c30"/></g>`;
+   const w=n.length*5.6+6,fit=dy=>{const b=[x-w/2,y+dy-10,x+w/2,y+dy+3];return box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
+   let dy=17,b=fit(dy);if(!b){dy=-11;b=fit(dy)}if(b)box.push(b);
+   return `<g transform="translate(${x},${y})"><circle r="6.5" fill="#f4f1ea"/><path d="M-3,1.5 L0,-3 L3,1.5Z" fill="#1d1f22"/>${b?`<text y="${dy}" text-anchor="middle" class="cml">${esc(n)}</text>`:''}</g>`}).join('')})()}
+ <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="11" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`}
+/* avviso quando un monumento si accende (dopo aver salvato una sessione) */
+function cityCheck(){const cs=S.core.city;if(!cs)return;const M=cityData[cs.id];if(!M)return;
+ const sim=citySim(M,cs),names=cityMon(M,sim).map(m=>m[0]),seen=new Set(cs.seen||[]),nw=names.filter(n=>!seen.has(n));
+ if(sim.lit>=sim.n&&!cs.done){cs.done=today()}
+ if(nw.length||names.length!==seen.size||(cs.done&&!cs.doneSeen)){const first=!cs.seen;cs.seen=names;
+  /* dopo l'avviso del salvataggio, non al suo posto */const say=m=>setTimeout(()=>toast(m),2600);
+  if(!first&&nw.length)say(nw.length===1?`Hai sbloccato ${nw[0]} a ${M.n}`:`Hai sbloccato ${nw.length} monumenti a ${M.n}: ${nw.join(', ')}`);
+  if(cs.done&&!cs.doneSeen){cs.doneSeen=true;if(!first)say(`Hai sbloccato tutta ${M.n}! Scegli la prossima città dalla pagina Città`)}
+  save('core')}}
+/* cambio città: quella di prima va nella collezione com'è; quella scelta riparte da dove l'avevi lasciata (o da zero) */
+function cityStart(id){const cs=S.core.city,col=S.core.cities=S.core.cities||{};
+ if(cs&&cs.id===id)return;
+ /* una città completata non si rigioca: si sceglie una delle altre */
+ if(col[id]?.done){toast(`Hai già completato ${cityName(id)}: scegli un'altra città`);return}
+ /* finita una città, le pagine studiate dal giorno in cui l'hai finita contano già per la prossima */
+ const from=cs?.done&&cs.done<=today()?cs.done:today();
+ if(cs){const M=cityData[cs.id];if(M){const sim=citySim(M,cs),ex={};sim.own.forEach(e=>{if(e&&!ex[e])ex[e]=cityExInfo(e,cs)});
+   col[cs.id]={own:sim.own,ex,lit:sim.lit,n:sim.n,mon:cityMon(M,sim).map(m=>m[0]),from:cs.from,left:today(),done:cs.done||null}}
+  else if(!col[cs.id])col[cs.id]={own:[],ex:{},lit:0,n:0,mon:[],from:cs.from,left:today()}}
+ const old=col[id];delete col[id];
+ S.core.city={id,from,seen:[],skip:S.logs.logs.filter(l=>l.date===from).map(l=>l.id),...(old&&old.own.length?{base:{own:old.own,ex:old.ex},seen:old.mon,done:old.done||undefined,doneSeen:!!old.done}:{})};
+ save('core');cityLoad(id);render()}
+function cityDoneBar(){const cs=S.core.city,col=S.core.cities||{};if(!cs?.done||!CITIES.some(([id])=>id!==cs.id&&!col[id]?.done))return'';
+ return `<div class="demob"><span><b>Hai completato ${esc(cityName(cs.id))}!</b> Scegli la prossima città da completare: le pagine che studi da oggi contano già per lei.</span><span class="sp"></span><a class="btn hl" href="#citta">Scegli la città</a></div>`}
+function vCitta(){const cs=S.core.city,col=S.core.cities||{};
+ const sel=`<select id="citys" aria-label="Città da sbloccare">${cs?'':'<option value="">Scegli una città…</option>'}${CITIES.map(([id,n])=>{const c=col[id];const cur=cs?.id===id;return `<option value="${id}" ${cur?'selected':''} ${c?.done||(cur&&cs.done)?'disabled':''}>${n}${c?.done||(cur&&cs.done)?' · completata':c?.lit?` · ${Math.round(c.lit/c.n*100)}%`:''}</option>`}).join('')}</select>`;
+ const how=`<p class="mut sm" style="margin:6px 0 0">Ogni ${CPP} pagine dei compiti di ogni giorno si accende un isolato; ogni materia è un quartiere. Contano le sessioni registrate sui compiti (non i ripassi brevi). Se salti un giorno non perdi niente.</p>`;
+ if(!cs)return `<div class="pan"><div class="row"><h2 style="margin:0">La tua città</h2><span class="sp"></span>${sel}</div>${how}
+  <p style="margin:16px 0 0">Scegli quale città sbloccare. All'inizio è tutta grigia: con i compiti di ogni giorno si accendono gli isolati e i monumenti più importanti. Quando la finisci (o cambi città) resta nella tua collezione.</p></div>`;
+ const M=cityLoad(cs.id);
+ if(!M)return `<div class="pan"><div class="row"><h2 style="margin:0">${esc(cityName(cs.id))}</h2><span class="sp"></span>${sel}</div><p class="mut" style="margin-top:16px">Caricamento della mappa…</p></div>`;
+ const sim=citySim(M,cs,cityToday()),pct=Math.round(sim.lit/sim.n*100),mon=cityMon(M,sim),on=new Set(mon.map(m=>m[0]));
+ const exs=Object.entries(sim.cnt).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+ const leg=exs.length?exs.map(([e,v])=>{const x=cityExInfo(e,cs);return `<span class="cleg"><span class="dot" style="background:${esc(x.c)}"></span>${esc(x.n)} · ${v} ${v===1?'isolato':'isolati'}</span>`}).join(''):'<span class="mut sm">Ancora tutta grigia: finisci i compiti di oggi per accendere i primi isolati.</span>';
+ const t=sim.tg.length,done=sim.lit>=sim.n;
+ const left=CITIES.filter(([id])=>id!==cs.id&&!col[id]?.done);
+ const today_=done?`<div class="cdone"><p style="margin:0"><b>Hai completato ${esc(M.n)}!</b> Resta nella tua collezione con tutti i suoi monumenti.</p>${left.length?`<p style="margin:8px 0 12px">Ora scegli la prossima città da completare. Le pagine che studi da oggi contano già per lei.</p><div class="row" style="flex-wrap:wrap;gap:8px">${left.map(([id,n])=>{const c=col[id];return `<button type="button" data-citypick="${id}">${n}${c?.lit?` · riprendi dal ${Math.round(c.lit/c.n*100)}%`:''}</button>`}).join('')}</div>`:`<p style="margin:8px 0 0">Hai completato tutte le città. Complimenti!</p>`}</div>`:t?`<p class="cmsg">Oggi, finendo i compiti, accendi <b>${t} ${t===1?'isolato':'isolati'}</b> (${t===1?'bordato':'bordati'} di bianco).</p>`:`<p class="cmsg mut">Oggi non ci sono altri isolati da accendere: i compiti sono fatti o non ce ne sono.</p>`;
+ const others=Object.entries(col).filter(([id])=>id!==cs.id);
+ return `<div class="grid"><section class="c8"><div class="pan"><div class="row"><h2 style="margin:0">${esc(M.n)}</h2><span class="pill">${pct}% sbloccata</span><span class="sp"></span>${sel}</div>
+ ${today_}${citySvg(M,sim,cs)}<div class="ctip mut sm" id="ctip">Tocca o passa sopra un isolato per vedere di chi è</div><div class="clegs">${leg}</div>${how}</div></section>
+ <section class="c4 stack"><div class="pan"><div class="row"><h3 style="margin:0">Monumenti</h3><span class="sp"></span><span class="pill">${on.size} di ${M.lm.length}</span></div>
+ <ul class="cmon">${[...M.lm].sort((a,b)=>on.has(b[0])-on.has(a[0])).map(m=>{const o=sim.own[m[3]],x=o&&cityExInfo(o,cs);return `<li class="${o?'on':''}">${o?`<span class="dot" style="background:${esc(x.c)}"></span>`:'<span class="clock" aria-hidden="true"></span>'}<span>${esc(m[0])}${o?'':'<small>isolato ancora grigio</small>'}</span></li>`}).join('')}</ul></div>
+ <div class="pan"><h3 style="margin:0 0 8px">Isolati</h3><p style="margin:0;font-size:28px;font-weight:600">${sim.lit} <span class="mut" style="font-size:15px;font-weight:400">di ${sim.n}</span></p><div class="cbar"><i style="width:${pct}%"></i></div><p class="mut sm" style="margin:8px 0 0">Iniziata il ${fmtD(cs.from,{day:'numeric',month:'long'})}. ${done?'Completata!':`Mancano circa ${(sim.n-sim.lit)*CPP} pagine di compiti.`}</p></div>
+ ${others.length?`<div class="pan"><h3 style="margin:0 0 8px">La tua collezione</h3>${others.map(([id,c])=>`<div class="ccol"><b>${esc(cityName(id))}</b><span class="mut sm">${c.done?'completata':`${c.n?Math.round(c.lit/c.n*100):0}%`} · ${c.mon.length} ${c.mon.length===1?'monumento':'monumenti'}</span></div>`).join('')}<p class="mut sm" style="margin:8px 0 0">Scegli una città della collezione dalla tendina per riprenderla da dove l'avevi lasciata.</p></div>`:''}
+ </section></div>`}
+function bindCitta(){const s=$('#citys');if(s)s.onchange=()=>{if(s.value)cityStart(s.value)};
+ $('#view').querySelectorAll('[data-citypick]').forEach(b=>b.onclick=()=>cityStart(b.dataset.citypick));
+ const svg=$('#view .cmap'),T=$('#ctip');const cs=S.core.city,M=cs&&cityData[cs.id];if(!svg||!M)return;
+ const sim=citySim(M,cs);
+ const show=ev=>{const i=ev.target.dataset?.ci;if(i==null){T.textContent='Tocca o passa sopra un isolato per vedere di chi è';return}
+  const o=sim.own[+i],m=M.lm.filter(x=>x[3]===+i).map(x=>x[0]);T.textContent=(o?`Isolato di ${cityExInfo(o,cs).n}`:'Isolato ancora grigio')+(m.length?` · ${m.join(', ')}`:'')};svg.addEventListener('mousemove',show);svg.addEventListener('click',show)}
+const V={oggi:vOggi,piano:vPiano,calendario:vCal,andamento:vAnd,metodo:vMet,citta:vCitta};
 let tInt=null;
 function render(){
  if(LOCKED){lockView();return}
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
  applyTheme();
- try{$('#view').innerHTML=safWarn()+(isDemo()?`<div class="demob"><span><b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
+ if(S.core.city&&cityLoad(S.core.city.id))try{cityCheck()}catch(e){showErr(e?.message||e,e?.stack)}
+ try{$('#view').innerHTML=safWarn()+(k!=='citta'?cityDoneBar():'')+(isDemo()?`<div class="demob"><span><b>Stai guardando un esempio</b>: esami e pagine sono finti. Esplora pure, spunta, scrivi al calendario.</span><span class="sp"></span><button type="button" class="hl" data-cleardemo>Cancella l'esempio e inizia</button></div>`:'')+V[k]();
  cumRO.disconnect();if(k==='andamento'){const c=$('#cum');if(c){cumRO.observe(c);drawCum()}}
  clearInterval(tInt);if(S.core.timer&&$('[data-tmr]')){const up=()=>{if(!S.core.timer)return;const s=Math.floor((Date.now()-S.core.timer.t)/1000);document.querySelectorAll('[data-tmr]').forEach(x=>x.textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`)};up();tInt=setInterval(up,1000)}
  document.querySelectorAll('#view .tag').forEach(x=>{const k=[...x.classList].find(c=>c.startsWith('t-'))?.slice(2);if(GLOSS[k]&&!x.title)x.title=GLOSS[k]});
- bind(k)}
+ bind(k);if(k==='citta')bindCitta()}
  catch(e){$('#view').innerHTML=`<div class="pan empty"><h2>Questa pagina non si è caricata</h2><p class="mut">I tuoi dati sono salvati. Prova un'altra pagina dal menu o ricarica l'app.</p></div>`;showErr(e?.message||e,e?.stack)}
 }
 /* Safari cancella i dati dei siti non aperti per 7 giorni: l'app installata (Dock o Home) no */
@@ -1932,6 +2073,8 @@ const GUIDE=[
   m:`<div class="row"><span class="tk no"></span><span><span class="tag t-richiamo">ripasso breve</span>Cuore · 12 min</span></div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chipx">Poco · domani</span><span class="chipx">Abbastanza · tra 3 giorni</span><span class="chipx">Bene · tra 7 giorni</span></div>`},
  {t:'Dillo al calendario',b:`<p>In <b>Calendario</b> scrivi come parleresti: scadenze, giorni liberi, materie da mettere in pausa, ore massime. Funziona tutto sul dispositivo.</p><p class="sm mut">Sotto il riquadro trovi «Cosa posso scrivere?» con tutti gli esempi.</p>`,
   m:`<div><span class="chipx">Voglio finire Fisiologia entro il 23 dicembre</span></div><div><span class="chipx">Dal 24 al 26 non studio</span></div><div><span class="chipx">Niente Genetica per una settimana</span></div>`},
+ {t:'Sblocca una città',b:`<p>In <b>Città</b> scegli una città vera (Torino, Roma, Firenze, Milano, Venezia): all'inizio è tutta grigia. Ogni ${CPP} pagine dei compiti di ogni giorno si accende un isolato, e ogni materia diventa un quartiere.</p><p class="sm mut">Accendendo gli isolati sblocchi i monumenti più importanti. Quando la finisci, o cambi città, resta nella tua collezione.</p>`,
+  m:`<div class="row"><span class="dot" style="background:#ff2d44"></span><b>Roma</b><span class="sp"></span><span class="chipx">51% sbloccata</span><span class="chipx">Pantheon · Fontana di Trevi</span></div>`},
  {t:'I tuoi dati sono tuoi',b:`<ul><li>Niente account: tutto resta <b>solo su questo ${DEVN}</b>.</li><li>Ogni settimana premi <b>Backup</b> (quando è ora compare un pallino colorato) e salva il file in un posto sicuro.</li><li>Con <b>Installa</b>, in alto, la aggiungi come app: funziona anche senza internet.</li></ul>`,
   m:`<div class="row"><span class="chipx">Backup <span style="color:var(--hl)">●</span></span><span class="chipx">Installa</span><span class="sm mut">Salvato su questo ${DEVN}</span></div>`}];
 function openGuide(i=0){i=clamp(i,0,GUIDE.length-1);try{localStorage.setItem(GK,today())}catch{}
