@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-16.6';
+const APPV='2026-12-16.7';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1871,7 +1871,7 @@ function citySim(M,cs,extra){const n=M.z.length,own=new Array(n).fill(null),fr={
  const claim=(e,mark)=>{const c=pick(e);if(c<0)return -1;own[c]=e;fr[e].delete(c);addFr(e,c);cnt[e]++;if(mark)mark.push(c);return c};
  own.forEach(o=>{if(o)init(o)});
  /* città salvata con una mappa di prima: stessi isolati per materia, rimessi sulla mappa nuova */
- if(conv){const k={};cs.base.own.forEach(e=>{if(e)k[e]=(k[e]||0)+1});for(const[e,c]of Object.entries(k)){init(e);for(let j=0;j<c;j++)if(claim(e)<0)break}}
+ if(conv){/* stessa percentuale di prima: gli isolati di ogni materia in proporzione al numero di isolati della mappa nuova */const k={},r=n/(cs.base.own.length||n);cs.base.own.forEach(e=>{if(e)k[e]=(k[e]||0)+1});for(const[e,c]of Object.entries(k)){init(e);for(let j=0;j<Math.round(c*r);j++)if(claim(e)<0)break}}
  for(const[e,p]of cityContrib(cs)){init(e);carry[e]+=p;while(carry[e]>=CPP){if(claim(e)<0){carry[e]=0;break}carry[e]-=CPP}}
  const lit=own.filter(Boolean).length,base=own.slice(),cnt0={...cnt};
  /* oggi: isolati che si accendono finendo i compiti (simulati su una copia) */
