@@ -300,6 +300,9 @@ footer a{color:var(--ink2)}
 .cmap{display:block;width:100%;height:auto}
 .cmap .cml{font:500 10px "Instrument Sans",sans-serif;fill:#f4f1ea;paint-order:stroke;stroke:#141517;stroke-width:3px}
 .cmap path[data-ci]{transition:fill .7s ease}
+.cmap .ctg{animation:ctg 1.4s ease-in-out infinite}@keyframes ctg{0%,100%{stroke-opacity:.55}50%{stroke-opacity:1}}
+.cmap .ctgl{font:700 11px Sora,sans-serif;fill:#fff;paint-order:stroke;stroke:#141517;stroke-width:2px}
+@media (prefers-reduced-motion:reduce){.cmap .ctg{animation:none}}
 .cmap .mon{transition:transform .4s var(--ease)}
 .cload{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
 .cctl{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -520,7 +523,7 @@ footer a{color:var(--ink2)}
     <div class="tabs ctabs" role="tablist" aria-label="Città" id="ctabs"></div>
     <div class="cmapw" id="cmapw"><div class="cload" id="cload">Caricamento della mappa…</div></div>
     <div class="cctl">
-     <div class="sl"><span>Pagine studiate</span><output id="cpO">150</output><input type="range" id="cp" min="0" max="1250" step="10" value="150" aria-label="Pagine studiate"></div>
+     <div class="sl"><span>Pagine studiate</span><output id="cpO">150</output><input type="range" id="cp" min="0" max="600" step="1" value="150" aria-label="Pagine studiate"></div>
      <button type="button" class="btn pri sm" id="cplay">Studia una settimana</button>
     </div>
    </div>
@@ -649,7 +652,7 @@ footer a{color:var(--ink2)}
   <span>Nessun cookie, nessuna statistica su questa pagina.</span>
   <span>Mappe © OpenStreetMap contributors</span>
   <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
-  <span id="sitev">versione del sito 2026-12-16.2</span>
+  <span id="sitev">versione del sito 2026-12-16.3</span>
  </div>
 </footer>
 
@@ -852,13 +855,16 @@ footer a{color:var(--ink2)}
   /* chi possiede ogni isolato: ogni materia cresce dal suo punto di partenza verso i vicini */
   function sim(pages){const n=M.z.length,own=new Array(n).fill(-1),fr=[],seed=[],cnt=[0,0,0];
    const nz=c=>(c*7919%97)/97,dist=(a,b)=>Math.hypot(M.z[a][1]-M.z[b][1],M.z[a][2]-M.z[b][2]);
-   const claim=e=>{if(!fr[e]){fr[e]=new Set();seed[e]=M.seeds[e]??own.indexOf(-1)}
+   const claim=(e,dry)=>{if(!fr[e]){fr[e]=new Set();seed[e]=M.seeds[e]??own.indexOf(-1)}
     let b=-1,bv=1e9;if(cnt[e]===0&&own[seed[e]]<0)b=seed[e];
     else for(const c of fr[e]){if(own[c]>=0){fr[e].delete(c);continue}const v=dist(c,seed[e])/60+nz(c)*.9;if(v<bv){bv=v;b=c}}
     if(b<0)for(let c=0;c<n;c++)if(own[c]<0){const v=dist(c,seed[e]);if(v<bv){bv=v;b=c}}
-    if(b<0)return false;own[b]=e;cnt[e]++;fr[e].delete(b);for(const x of M.z[b][3])if(own[x]<0)fr[e].add(x);return true};
-   for(let k=0;k<Math.floor(pages/CPP);k++)if(!claim(ORD[k%ORD.length]))break;
-   return{own,cnt,lit:cnt[0]+cnt[1]+cnt[2],n}}
+    if(b<0||dry)return dry?b:false;own[b]=e;cnt[e]++;fr[e].delete(b);for(const x of M.z[b][3])if(own[x]<0)fr[e].add(x);return true};
+   const K=Math.floor(pages/CPP);for(let k=0;k<K;k++)if(!claim(ORD[k%ORD.length]))break;
+   /* come in Oggi nell'app: il prossimo isolato di ogni materia tratteggiato; quello in corso si riempie dal basso con la sua percentuale */
+   const e0=ORD[K%ORD.length],r=(pages%CPP)/CPP,tg=[],seen=new Set();
+   [e0,...[0,1,2].filter(e=>e!==e0)].forEach(e=>{const c=claim(e,true);if(c>=0&&!seen.has(c)){seen.add(c);tg.push([c,e,e===e0?r:0])}});
+   return{own,cnt,lit:cnt[0]+cnt[1]+cnt[2],n,tg}}
   function build(){const W=M.bg==='water',out=W?'#1b3044':'#1c1d20',WA=W?'#1b3044':'#2d5a80';
    const byW={};M.r.forEach(([w,s])=>{(byW[w]=byW[w]||[]).push(D(s))});
    const shape=M.land.map(s=>D(s)+'Z').join('')+(M.hole||[]).map(s=>D(s)+'Z').join('');
@@ -866,7 +872,7 @@ footer a{color:var(--ink2)}
    const mons=M.lm.map(([nm,x,y],j)=>{const w=nm.length*5.3+4,fit=(dx,dy,a)=>{const l=a==='middle'?x+dx-w/2:a==='start'?x+dx:x+dx-w,b=[l,y+dy-9,l+w,y+dy+2];return b[0]<2||b[2]>M.w-2||b[1]<2||b[3]>M.h-14||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
     const pos=[[0,15,'middle'],[0,-8,'middle'],[8,4,'start'],[-8,4,'end']].find(p=>fit(...p)),b=pos&&fit(...pos);if(b)box.push(b);box.push([x-5,y-5,x+5,y+5]);
     return `<g transform="translate(${x},${y})" data-m="${j}"><g class="off"><circle r="3.5" fill="#55585e" stroke="#2a2c30"/></g><g class="on" style="display:none"><circle r="5" fill="#f4f1ea"/><path d="M-2.4,1.2 L0,-2.4 L2.4,1.2Z" fill="#1d1f22"/>${b?`<text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}" class="cml">${esc(nm)}</text>`:''}</g></g>`}).join('');
-   $('cmapw').innerHTML=`<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${M.z.map((c,i)=>`<path d="${D(c[0])}Z" stroke-width="1.4" stroke-linejoin="round" data-ci="${i}"/>`).join('')}
+   $('cmapw').innerHTML=`<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${M.z.map((c,i)=>`<path d="${D(c[0])}Z" stroke-width="1.4" stroke-linejoin="round" data-ci="${i}"/>`).join('')}<g id="clv"></g>
     ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".55"/>`).join('')}
     ${Object.keys(byW).map(Number).sort((a,b)=>a-b).map(w=>`<path d="${byW[w].join('')}" stroke="#141518" stroke-opacity="${w<1?.55:.9}" stroke-width="${w*2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
     ${M.wa.map(s=>`<path d="${D(s)}Z" fill="${WA}"/>`).join('')}
@@ -875,7 +881,7 @@ footer a{color:var(--ink2)}
     <path id="ceL" pointer-events="none" stroke="#9a9ea6" stroke-opacity=".38" stroke-width="1.3" fill="none" stroke-linecap="round"/>
     <path id="ceO" pointer-events="none" stroke="#f4f1ea" stroke-opacity=".9" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M-4,-4H${M.w*2+4}V${M.h*2+4}H-4Z${shape}" fill="${out}" fill-rule="evenodd"/>
-    <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/></g>${mons}
+    <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/><g id="ctgz"></g></g><g id="ctl"></g>${mons}
     <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="10" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`;
    const max=M.z.length*CPP;$('cp').max=max;if(+$('cp').value>max)$('cp').value=max;lastMon=null;paint()}
   function paint(){if(!M)return;const p=+$('cp').value,S2=sim(p),paths=$('cmapw').querySelectorAll('[data-ci]');
@@ -885,6 +891,13 @@ footer a{color:var(--ink2)}
    let eL='',eO='';M.z.forEach((c,i)=>{if(!c[4])return;const P=c[0].split(' '),a=S2.own[i]>=0;
     c[4].forEach((j,k)=>{if(j>=0&&j<i)return;const b=j>=0&&S2.own[j]>=0,sg=`M${P[k]}L${P[(k+1)%P.length]}`;if(a&&b)return;if(a||b)eO+=sg;else eL+=sg})});
    $('ceL').setAttribute('d',eL||'M0,0');$('ceO').setAttribute('d',eO||'M0,0');
+   let lv='',tz='',tl='';S2.tg.forEach(([i,e,f])=>{const col=CX[e][1],d=D(M.z[i][0])+'Z';
+    tz+=`<path d="${d}" fill="none" stroke="#141518" stroke-width="8" stroke-opacity=".75" stroke-linejoin="round"/><path class="ctg" d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="9 7"/>`;
+    if(f>0){const P=M.z[i][0].split(' ').map(q=>q.split(',').map(Number)),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);
+     const x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys),h=(y1-Math.min(...ys))*f,top=y1-h;
+     lv+=`<clipPath id="cz${i}"><path d="${d}"/></clipPath><g clip-path="url(#cz${i})"><rect x="${x0}" y="${top}" width="${x1-x0}" height="${h}" fill="${cmix(hexRgb(col),[52,54,58],.5)}"/><rect x="${x0}" y="${top}" width="${x1-x0}" height="3" fill="${col}" fill-opacity=".85"/></g>`;
+     tl+=`<text x="${M.z[i][1]}" y="${M.z[i][2]+4}" text-anchor="middle" class="ctgl">${Math.round(f*100)}%</text>`}});
+   $('clv').innerHTML=lv;$('ctgz').innerHTML=tz;$('ctl').innerHTML=tl;
    const on=M.lm.map(m=>S2.own[m[3]]>=0);
    $('cmapw').querySelectorAll('[data-m]').forEach((g,j)=>{g.querySelector('.on').style.display=on[j]?'':'none';g.querySelector('.off').style.display=on[j]?'none':''});
    const pct=Math.round(S2.lit/S2.n*100);$('cpO').textContent=p.toLocaleString('it-IT')+(p>=1000?'':'')+' pagine';
@@ -905,8 +918,8 @@ footer a{color:var(--ink2)}
   $('ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&b.dataset.c!==cur){stop();load(b.dataset.c)}});
   $('cp').addEventListener('input',()=>{stop();paint()});
   const stop=()=>{if(play){clearInterval(play);play=null;$('cplay').textContent='Studia una settimana'}};
-  $('cplay').onclick=()=>{if(play){stop();return}const el=$('cp');if(+el.value>=+el.max)el.value=0;const end=Math.min(+el.max,+el.value+280);
-   $('cplay').textContent='Ferma';play=setInterval(()=>{el.value=Math.min(end,+el.value+10);paint();if(+el.value>=end)stop()},RM?0:90)};
+  $('cplay').onclick=()=>{if(play){stop();return}const el=$('cp');if(+el.value>=+el.max)el.value=0;const end=Math.min(+el.max,+el.value+140);
+   $('cplay').textContent='Ferma';play=setInterval(()=>{el.value=Math.min(end,+el.value+2);paint();if(+el.value>=end)stop()},RM?0:60)};
   /* la mappa si scarica solo quando ci arrivi */
   const sec=$('citta');if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();load(cur)}},{rootMargin:'400px'});o.observe(sec)}else load(cur)}
 
