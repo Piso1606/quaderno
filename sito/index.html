@@ -649,7 +649,7 @@ footer a{color:var(--ink2)}
   <span>Nessun cookie, nessuna statistica su questa pagina.</span>
   <span>Mappe © OpenStreetMap contributors</span>
   <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
-  <span id="sitev">versione del sito 2026-12-16.1</span>
+  <span id="sitev">versione del sito 2026-12-16.2</span>
  </div>
 </footer>
 
@@ -866,19 +866,25 @@ footer a{color:var(--ink2)}
    const mons=M.lm.map(([nm,x,y],j)=>{const w=nm.length*5.3+4,fit=(dx,dy,a)=>{const l=a==='middle'?x+dx-w/2:a==='start'?x+dx:x+dx-w,b=[l,y+dy-9,l+w,y+dy+2];return b[0]<2||b[2]>M.w-2||b[1]<2||b[3]>M.h-14||box.some(o=>b[0]<o[2]&&o[0]<b[2]&&b[1]<o[3]&&o[1]<b[3])?null:b};
     const pos=[[0,15,'middle'],[0,-8,'middle'],[8,4,'start'],[-8,4,'end']].find(p=>fit(...p)),b=pos&&fit(...pos);if(b)box.push(b);box.push([x-5,y-5,x+5,y+5]);
     return `<g transform="translate(${x},${y})" data-m="${j}"><g class="off"><circle r="3.5" fill="#55585e" stroke="#2a2c30"/></g><g class="on" style="display:none"><circle r="5" fill="#f4f1ea"/><path d="M-2.4,1.2 L0,-2.4 L2.4,1.2Z" fill="#1d1f22"/>${b?`<text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}" class="cml">${esc(nm)}</text>`:''}</g></g>`}).join('');
-   $('cmapw').innerHTML=`<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${M.z.map((c,i)=>`<path d="${D(c[0])}Z" stroke="rgba(20,21,24,.55)" stroke-width="1.2" data-ci="${i}"/>`).join('')}
+   $('cmapw').innerHTML=`<svg class="cmap" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mappa di ${esc(M.n)}" style="background:${out}"><g transform="scale(.5)">${M.z.map((c,i)=>`<path d="${D(c[0])}Z" stroke-width="1.4" stroke-linejoin="round" data-ci="${i}"/>`).join('')}
     ${M.g.map(s=>`<path d="${D(s)}Z" fill="#2c3b2f" fill-opacity=".55"/>`).join('')}
     ${Object.keys(byW).map(Number).sort((a,b)=>a-b).map(w=>`<path d="${byW[w].join('')}" stroke="#141518" stroke-opacity="${w<1?.55:.9}" stroke-width="${w*2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
     ${M.wa.map(s=>`<path d="${D(s)}Z" fill="${WA}"/>`).join('')}
     ${(M.rv||[]).length?`<path d="${M.rv.map(D).join('')}" stroke="${WA}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
     ${M.cn.length?`<path d="${M.cn.map(D).join('')}" stroke="${WA}" stroke-width="${W?2:2.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+    <path id="ceL" pointer-events="none" stroke="#9a9ea6" stroke-opacity=".38" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path id="ceO" pointer-events="none" stroke="#f4f1ea" stroke-opacity=".9" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M-4,-4H${M.w*2+4}V${M.h*2+4}H-4Z${shape}" fill="${out}" fill-rule="evenodd"/>
     <path d="${shape}" fill="none" stroke="#6b6e75" stroke-width="2" stroke-linejoin="round"/></g>${mons}
     <text x="${M.w-6}" y="${M.h-6}" text-anchor="end" font-size="10" fill="#9a9da3">© OpenStreetMap contributors</text></svg>`;
    const max=M.z.length*CPP;$('cp').max=max;if(+$('cp').value>max)$('cp').value=max;lastMon=null;paint()}
   function paint(){if(!M)return;const p=+$('cp').value,S2=sim(p),paths=$('cmapw').querySelectorAll('[data-ci]');
    M.z.forEach((c,i)=>{const o=S2.own[i],v=(i*7919%100)/100;let f;
-    if(o>=0)f=cmix(hexRgb(CX[o][1]),[40,42,46],.72+v*.2);else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}paths[i].setAttribute('fill',f)});
+    if(o>=0)f=cmix(hexRgb(CX[o][1]),[40,42,46],.84);else{const g=50+v*8|0;f=`rgb(${g},${g+2},${g+5})`}paths[i].setAttribute('fill',f);paths[i].setAttribute('stroke',f)});
+   /* confini come nell'app: sottili tra isolati grigi, un solo contorno intorno alla parte sbloccata */
+   let eL='',eO='';M.z.forEach((c,i)=>{if(!c[4])return;const P=c[0].split(' '),a=S2.own[i]>=0;
+    c[4].forEach((j,k)=>{if(j>=0&&j<i)return;const b=j>=0&&S2.own[j]>=0,sg=`M${P[k]}L${P[(k+1)%P.length]}`;if(a&&b)return;if(a||b)eO+=sg;else eL+=sg})});
+   $('ceL').setAttribute('d',eL||'M0,0');$('ceO').setAttribute('d',eO||'M0,0');
    const on=M.lm.map(m=>S2.own[m[3]]>=0);
    $('cmapw').querySelectorAll('[data-m]').forEach((g,j)=>{g.querySelector('.on').style.display=on[j]?'':'none';g.querySelector('.off').style.display=on[j]?'none':''});
    const pct=Math.round(S2.lit/S2.n*100);$('cpO').textContent=p.toLocaleString('it-IT')+(p>=1000?'':'')+' pagine';
