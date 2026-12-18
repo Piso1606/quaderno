@@ -2,7 +2,7 @@
    I file dell'app vengono presi prima dalla rete (così vedi sempre l'ultima versione)
    e, se manca la connessione, dalla copia salvata. */
 const CACHE = 'quaderno-v5';
-const CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const CORE = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-64.png',
   'vendor/fonts/fonts.css', 'vendor/fonts/instrument-sans-latin.woff2', 'vendor/fonts/instrument-sans-latin-ext.woff2',
   'vendor/fonts/sora-latin.woff2', 'vendor/fonts/sora-latin-ext.woff2', 'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js',
   'citta/torino.json', 'citta/roma.json', 'citta/firenze.json', 'citta/milano.json', 'citta/venezia.json'];
