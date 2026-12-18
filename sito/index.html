@@ -12,8 +12,9 @@
 <link rel="canonical" href="https://piso1606.github.io/quaderno/sito/">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../vendor/fonts/fonts.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e})</script>
 <style>
 /* Direzione: calma e precisa, come l'app. Fondi grafite, un solo colore di accento (quello del tema),
    il tratto di evidenziatore solo nel logo e sotto il numero chiave. Spazi a passi di 4, pesi 400/500/600.
@@ -237,6 +238,27 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 .isteps li::before{content:counter(i);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;display:grid;place-items:center;margin-bottom:12px}
 .isteps b{color:var(--ink);font-weight:500}
 .isteps .btn{display:flex;width:max-content;margin-top:12px}
+.instbar{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.instbar img{width:48px;height:48px;flex:none}
+.instbar div{flex:1;min-width:0}.instbar b{display:block;font-weight:500;color:var(--ink)}.instbar span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.inapp{margin:0 0 20px;padding:12px 16px;border:1px solid rgba(var(--rgb),.45);border-radius:10px;font-size:15px;color:var(--ink2)}.inapp b{color:var(--ink);font-weight:500}
+.ill{position:relative;height:104px;margin:0 0 14px;border-radius:9px;background:var(--soft);overflow:hidden;font-size:12px;color:var(--ink2);user-select:none}
+.ill .hi{outline:2px solid var(--hl);outline-offset:2px;border-radius:6px;color:var(--ink)}
+.ill svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ill .bar{position:absolute;left:10px;right:10px;bottom:10px;height:34px;border-radius:17px;background:var(--card);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.ill .url{position:absolute;left:10px;right:10px;top:12px;height:28px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--ink2)}
+.ill .url i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.ill .ico{width:30px;height:30px;display:grid;place-items:center}
+.ill .menu{position:absolute;left:10px;right:10px;top:10px;border-radius:8px;background:var(--card);padding:4px}
+.ill .menu p{padding:4px 8px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ill .menu .dim{opacity:.55}
+.ill .mb{position:absolute;left:0;right:0;top:0;height:26px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 10px;font-size:12px;white-space:nowrap}
+.ill .mb b{font-weight:600;color:var(--ink)}
+.ill .mb .hi{padding:1px 6px}
+.ill .dlg{position:absolute;left:10px;right:10px;top:12px;bottom:12px;border-radius:8px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 10px}
+.ill .dlg img{width:30px;height:30px;flex:none}
+.ill .dlg span{flex:1;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ill .dlg em{font-style:normal;padding:3px 6px;color:var(--ink);flex:none}
 .here{font-size:11px;font-weight:500;color:var(--hl);margin-left:4px}
 .tip{margin-top:24px;font-size:15px;color:var(--ink2);border-left:2px solid var(--or);padding:4px 0 4px 16px;max-width:46em}
 .tip b{color:var(--ink);font-weight:500}
@@ -573,14 +595,20 @@ footer a{color:var(--ink2)}
   </ol>
 
   <div class="devs">
+   <div class="instbar" id="instbar" hidden>
+    <img src="../icons/icon-192.png" alt="">
+    <div><b id="instt">Installa In Tempo con un clic</b><span id="insts">Il tuo browser lo permette: niente menu da cercare.</span></div>
+    <button type="button" class="btn pri" id="instgo">Installa</button>
+   </div>
+   <p class="inapp" id="inapp" hidden><b>Stai guardando il sito dentro un'altra app.</b> Da qui non si può installare: tocca <b>•••</b> o <b>⋮</b> in alto e scegli <b>Apri nel browser</b> (Safari su iPhone, Chrome su Android).</p>
    <div class="tabs" role="tablist" aria-label="Il tuo dispositivo">
     <button type="button" role="tab" aria-selected="true" data-d="ios">iPhone e iPad</button><button type="button" role="tab" aria-selected="false" data-d="android">Android</button><button type="button" role="tab" aria-selected="false" data-d="mac">Mac</button><button type="button" role="tab" aria-selected="false" data-d="win">Windows</button>
    </div>
    <ol class="isteps" id="d-ios">
-    <li>Apri In Tempo in <b>Safari</b>. Arrivi da Instagram o Telegram? Prima apri il link in Safari.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li>Tocca <b>Condividi</b>, il quadrato con la freccia in su. Con iOS 26 tocca prima <b>···</b>.</li>
-    <li>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li>
-    <li>Tocca <b>Aggiungi</b>. L'icona è sulla Home: aprila da lì.</li>
+    <li><div class="ill" aria-hidden="true"><div class="url hi"><i></i>piso1606.github.io</div><div class="bar"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 5v14"/></svg></span></div></div>Apri In Tempo in <b>Safari</b>. Arrivi da Instagram o Telegram? Prima apri il link in Safari.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li><div class="ill" aria-hidden="true"><div class="url"><i></i>piso1606.github.io</div><div class="bar"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ico hi"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></span></div></div>Tocca <b>Condividi</b>, il quadrato con la freccia in su. Con iOS 26 tocca prima <b>•••</b>.</li>
+    <li><div class="ill" aria-hidden="true"><div class="menu"><p class="dim">Aggiungi a Preferiti <span>☆</span></p><p class="hi">Aggiungi alla schermata Home</p><p class="dim">Trova nella pagina</p></div></div>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li>
+    <li><div class="ill" aria-hidden="true"><div class="dlg"><img src="../icons/icon-180.png" alt="" style="border-radius:8px"><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Tocca <b>Aggiungi</b>. L'icona è sulla Home: aprila da lì.</li>
    </ol>
    <ol class="isteps" id="d-android" hidden>
     <li>Apri In Tempo in <b>Chrome</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
@@ -589,10 +617,10 @@ footer a{color:var(--ink2)}
     <li>Conferma con <b>Installa</b>. L'icona compare tra le tue app.</li>
    </ol>
    <ol class="isteps" id="d-mac" hidden>
-    <li>Apri In Tempo in <b>Safari</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li>Nella barra in alto apri il menu <b>File</b>.</li>
-    <li>Scegli <b>Aggiungi al Dock…</b></li>
-    <li>Premi <b>Aggiungi</b>: l'app è nel Dock e in Applicazioni.</li>
+    <li><div class="ill" aria-hidden="true"><div class="url hi" style="top:30px"><i></i>piso1606.github.io/quaderno</div></div>Apri In Tempo in <b>Safari</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
+    <li><div class="ill" aria-hidden="true"><div class="mb"><span></span><b>Safari</b><span class="hi">File</span><span>Modifica</span><span>Vista</span></div></div>Nella barra in alto apri il menu <b>File</b>.</li>
+    <li><div class="ill" aria-hidden="true"><div class="menu" style="top:6px"><p class="dim">Nuova finestra</p><p class="dim">Apri file…</p><p class="hi">Aggiungi al Dock…</p></div></div>Scegli <b>Aggiungi al Dock…</b></li>
+    <li><div class="ill" aria-hidden="true"><div class="dlg"><img src="../icons/icon-512.png" alt=""><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Premi <b>Aggiungi</b>: l'app è nel Dock e in Applicazioni.</li>
    </ol>
    <ol class="isteps" id="d-win" hidden>
     <li>Apri In Tempo in <b>Chrome</b> o <b>Edge</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
@@ -652,7 +680,7 @@ footer a{color:var(--ink2)}
   <span>Nessun cookie, nessuna statistica su questa pagina.</span>
   <span>Mappe © OpenStreetMap contributors</span>
   <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
-  <span id="sitev">versione del sito 2026-12-16.3</span>
+  <span id="sitev">versione del sito 2026-12-18.1</span>
  </div>
 </footer>
 
@@ -946,6 +974,17 @@ footer a{color:var(--ink2)}
  const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
  const dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch)?'ios':/Android/.test(ua)?'android':/Macintosh/.test(ua)?'mac':/Windows/.test(ua)?'win':null;
  if(dev){pickDev(dev);document.querySelector(`[data-d="${dev}"]`).insertAdjacentHTML('beforeend','<span class="here">il tuo</span>')}
+
+ /* ---------- installa con un clic dove il browser lo permette (Chrome, Edge, Android) ---------- */
+ const ib=$('instbar'),ig=$('instgo');let bip=window.__bip||null;
+ const instDone=()=>{ib.hidden=false;ig.hidden=true;$('instt').textContent='In Tempo è installata';$('insts').textContent='Aprila dalle tue app e premi «Richiedi l\'accesso».'};
+ const instShow=()=>{if(bip)ib.hidden=false};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;instShow()});
+ addEventListener('appinstalled',()=>{bip=null;instDone()});
+ ig.onclick=async()=>{if(!bip)return;const e=bip;bip=null;e.prompt();try{const c=await e.userChoice;if(c.outcome==='accepted')instDone();else{bip=null;ib.hidden=true}}catch(_){}};
+ instShow();
+ /* dentro Instagram, Facebook, TikTok, Telegram… non si installa: si dice di aprire il browser */
+ if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Telegram|Line\/|LinkedInApp|Snapchat/i.test(ua))$('inapp').hidden=false;
 
  /* ---------- senza / con: si gira da solo la prima volta che lo vedi ---------- */
  const vs=$('vs'),mp=[...vs.querySelectorAll('.moments p')];let wv=-1,touched=false;
