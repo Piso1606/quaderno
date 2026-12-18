@@ -4,8 +4,8 @@
 
 Un'app per pianificare lo studio universitario. Dice ogni giorno quante pagine fare per ogni esame, prepara i ripassi e ricalcola il calendario se resti indietro. Funziona senza internet e senza servizi esterni.
 
-**App:** https://piso1606.github.io/quaderno/
-**Accesso:** l'app è in prova privata. Per usarla serve un codice personale, che si chiede scrivendo a piso.richi@gmail.com.
+**App:** https://app.studiaintempo.it/ · **Sito:** https://studiaintempo.it/
+**Accesso:** l'app è in prova privata. Per usarla serve un codice personale, che si chiede scrivendo a info@studiaintempo.it.
 
 Questo repository contiene **solo il codice dell'app**, senza dati personali. Esami, progressi e PDF restano sul dispositivo di chi la usa e si spostano con il pulsante **Backup**.
 
