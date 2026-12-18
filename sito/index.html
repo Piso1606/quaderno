@@ -226,47 +226,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 .cap{text-align:center;color:var(--ink2);margin-top:24px;min-height:52px;max-width:36em;margin-inline:auto}
 .cap b{color:var(--ink);font-weight:500}
 
-/* come iniziare */
-.start{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
-.start li{counter-increment:s;border-top:1px solid var(--line);padding-top:20px}
-.start li::before{content:counter(s);display:block;font:500 56px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--mut);margin-bottom:16px;transition:color .3s}
-.start li.in::before{color:var(--ink)}
-.start h3{font-size:20px;letter-spacing:-.02em}
-.start p{color:var(--ink2);font-size:15px;margin-top:8px}
-.devs{margin-top:64px}
-.isteps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:i}
-.isteps li{counter-increment:i;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px;color:var(--ink2)}
-.isteps li::before{content:counter(i);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;display:grid;place-items:center;margin-bottom:12px}
-.isteps b{color:var(--ink);font-weight:500}
-.isteps .btn{display:flex;width:max-content;margin-top:12px}
-.instbar{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.instbar img{width:48px;height:48px;flex:none}
-.instbar div{flex:1;min-width:0}.instbar b{display:block;font-weight:500;color:var(--ink)}.instbar span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+/* installa */
+.end .ihint{max-width:34em;margin:20px auto 0;color:var(--ink2);font-size:16px}
+.end .inapp{max-width:34em;margin:20px auto 0;text-align:left}
+.btn.big{min-height:56px;padding:0 44px;font-size:18px}
 .inapp{margin:0 0 20px;padding:12px 16px;border:1px solid rgba(var(--rgb),.45);border-radius:10px;font-size:15px;color:var(--ink2)}.inapp b{color:var(--ink);font-weight:500}
-.ill{position:relative;height:104px;margin:0 0 14px;border-radius:9px;background:var(--soft);overflow:hidden;font-size:12px;color:var(--ink2);user-select:none}
-.ill .hi{outline:2px solid var(--hl);outline-offset:2px;border-radius:6px;color:var(--ink)}
-.ill svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ill .bar{position:absolute;left:10px;right:10px;bottom:10px;height:34px;border-radius:17px;background:var(--card);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
-.ill .url{position:absolute;left:10px;right:10px;top:12px;height:28px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--ink2)}
-.ill .url i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
-.ill .ico{width:30px;height:30px;display:grid;place-items:center}
-.ill .menu{position:absolute;left:10px;right:10px;top:10px;border-radius:8px;background:var(--card);padding:4px}
-.ill .menu p{padding:4px 8px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ill .menu .dim{opacity:.55}
-.ill .mb{position:absolute;left:0;right:0;top:0;height:26px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 10px;font-size:12px;white-space:nowrap}
-.ill .mb b{font-weight:600;color:var(--ink)}
-.ill .mb .hi{padding:1px 6px}
-.ill .dlg{position:absolute;left:10px;right:10px;top:12px;bottom:12px;border-radius:8px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 10px}
-.ill .dlg img{width:30px;height:30px;flex:none}
-.ill .dlg span{flex:1;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ill .dlg em{font-style:normal;padding:3px 6px;color:var(--ink);flex:none}
-.here{font-size:11px;font-weight:500;color:var(--hl);margin-left:4px}
 .tip{margin-top:24px;font-size:15px;color:var(--ink2);border-left:2px solid var(--or);padding:4px 0 4px 16px;max-width:46em}
 .tip b{color:var(--ink);font-weight:500}
-.stores{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
-.store{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--mut);font-size:14px}
-.store svg{width:18px;height:18px}
-.store em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 
 /* domande */
 .faq{margin-top:48px;max-width:760px}
@@ -356,7 +322,6 @@ footer a{color:var(--ink2)}
  .moments{grid-template-columns:1fr 1fr}
  .sim{grid-template-columns:1fr}
  .feats{grid-template-columns:1fr}
- .isteps{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
  .wrap{padding:0 20px}
@@ -365,8 +330,6 @@ footer a{color:var(--ink2)}
  .top .btn.openapp{display:inline-flex}
  .hero{min-height:0;padding:40px 0 64px}
  .sec{padding:88px 0}
- .start{grid-template-columns:1fr;gap:32px}
- .isteps{grid-template-columns:1fr}
  .bars{height:160px}
  .panel{padding:20px}
  .hero .cta .btn,.end .cta .btn{flex:1 1 100%}
@@ -391,10 +354,9 @@ footer a{color:var(--ink2)}
 <header class="top" id="top">
  <div class="wrap">
   <a class="logo" href="#" aria-label="In Tempo, torna su">In <b>Tempo</b></a>
-  <nav aria-label="Sezioni"><a href="#prova">Prova</a><a href="#funzioni">Funzioni</a><a href="#citta">Città</a><a href="#schermate">Schermate</a><a href="#inizia">Inizia</a></nav>
+  <nav aria-label="Sezioni"><a href="#prova">Prova</a><a href="#funzioni">Funzioni</a><a href="#citta">Città</a><a href="#schermate">Schermate</a><a href="#faq">Domande</a></nav>
   <button type="button" class="dot" id="theme" aria-label="Cambia colore: Rosso"><i></i></button>
-  <a class="btn sm openapp" href="../">Apri l'app</a>
-  <a class="btn pri sm" href="#inizia">Richiedi l'accesso</a>
+  <a class="btn pri sm openapp" href="../">Installa</a>
  </div>
  <div class="prog" id="prog"></div>
 </header>
@@ -403,7 +365,7 @@ footer a{color:var(--ink2)}
 <section class="hero">
  <div class="wrap">
   <div>
-  <a class="beta" href="#inizia">In prova privata · gratis</a>
+  <a class="beta" href="#installa">In prova privata · gratis</a>
   <h1>Quante pagine fai oggi?</h1>
   <p class="calc">Hai <span class="sc-n" id="nEx" role="slider" tabindex="0" aria-label="Esami">3</span> esami,
    <span class="sc-n" id="nPg" role="slider" tabindex="0" aria-label="Pagine in tutto">1.500</span> pagine e
@@ -415,7 +377,7 @@ footer a{color:var(--ink2)}
   <div class="vd ok" id="vd" aria-live="polite">Ci sta: un ritmo che si regge</div>
   <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M4 12h16"/></svg>Trascina i numeri sottolineati</p>
   <div class="cta">
-   <a class="btn pri" href="#inizia">Richiedi l'accesso gratis</a>
+   <a class="btn pri" href="../">Installa gratis</a>
    <a class="btn" href="#prova">E se salti un giorno?</a>
   </div>
   </div>
@@ -584,61 +546,6 @@ footer a{color:var(--ink2)}
  </div>
 </section>
 
-<section class="sec" id="inizia">
- <div class="wrap">
-  <div class="rev">
-   <p class="eyebrow">Come iniziare</p>
-   <h2>Installa, chiedi il codice, via.</h2>
-   <p class="lead">Per ora In Tempo è in prova privata: serve un codice personale, gratuito. Si installa dal browser, senza store né download.</p>
-  </div>
-  <ol class="start">
-   <li class="rev"><h3>Installa l'app</h3><p>Segui i passi qui sotto per il tuo dispositivo. Trenta secondi.</p></li>
-   <li class="rev"><h3>Chiedi il codice</h3><p>Apri l'app installata e premi «Richiedi l'accesso»: parte una mail già pronta con il codice del tuo dispositivo.</p></li>
-   <li class="rev"><h3>Incolla e studia</h3><p>Incolla il codice e premi «Entra». Vale solo per quel dispositivo. Nessun account.</p></li>
-  </ol>
-
-  <div class="devs">
-   <div class="instbar" id="instbar" hidden>
-    <img src="../icons/icon-192.png" alt="">
-    <div><b id="instt">Installa In Tempo con un clic</b><span id="insts">Il tuo browser lo permette: niente menu da cercare.</span></div>
-    <button type="button" class="btn pri" id="instgo">Installa</button>
-   </div>
-   <p class="inapp" id="inapp" hidden><b>Stai guardando il sito dentro un'altra app.</b> Da qui non si può installare: tocca <b>•••</b> o <b>⋮</b> in alto e scegli <b>Apri nel browser</b> (Safari su iPhone, Chrome su Android).</p>
-   <div class="tabs" role="tablist" aria-label="Il tuo dispositivo">
-    <button type="button" role="tab" aria-selected="true" data-d="ios">iPhone e iPad</button><button type="button" role="tab" aria-selected="false" data-d="android">Android</button><button type="button" role="tab" aria-selected="false" data-d="mac">Mac</button><button type="button" role="tab" aria-selected="false" data-d="win">Windows</button>
-   </div>
-   <ol class="isteps" id="d-ios">
-    <li><div class="ill" aria-hidden="true"><div class="url hi"><i></i>app.studiaintempo.it</div><div class="bar"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 5v14"/></svg></span></div></div>Apri In Tempo in <b>Safari</b>. Arrivi da Instagram o Telegram? Prima apri il link in Safari.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li><div class="ill" aria-hidden="true"><div class="url"><i></i>app.studiaintempo.it</div><div class="bar"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ico hi"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/></svg></span><span class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></span></div></div>Tocca <b>Condividi</b>, il quadrato con la freccia in su. Con iOS 26 tocca prima <b>•••</b>.</li>
-    <li><div class="ill" aria-hidden="true"><div class="menu"><p class="dim">Aggiungi a Preferiti <span>☆</span></p><p class="hi">Aggiungi alla schermata Home</p><p class="dim">Trova nella pagina</p></div></div>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li>
-    <li><div class="ill" aria-hidden="true"><div class="dlg"><img src="../icons/icon-180.png" alt="" style="border-radius:8px"><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Tocca <b>Aggiungi</b>. L'icona è sulla Home: aprila da lì.</li>
-   </ol>
-   <ol class="isteps" id="d-android" hidden>
-    <li>Apri In Tempo in <b>Chrome</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li>Tocca il menu <b>⋮</b> in alto a destra.</li>
-    <li>Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</li>
-    <li>Conferma con <b>Installa</b>. L'icona compare tra le tue app.</li>
-   </ol>
-   <ol class="isteps" id="d-mac" hidden>
-    <li><div class="ill" aria-hidden="true"><div class="url hi" style="top:30px"><i></i>app.studiaintempo.it</div></div>Apri In Tempo in <b>Safari</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li><div class="ill" aria-hidden="true"><div class="mb"><span></span><b>Safari</b><span class="hi">File</span><span>Modifica</span><span>Vista</span></div></div>Nella barra in alto apri il menu <b>File</b>.</li>
-    <li><div class="ill" aria-hidden="true"><div class="menu" style="top:6px"><p class="dim">Nuova finestra</p><p class="dim">Apri file…</p><p class="hi">Aggiungi al Dock…</p></div></div>Scegli <b>Aggiungi al Dock…</b></li>
-    <li><div class="ill" aria-hidden="true"><div class="dlg"><img src="../icons/icon-512.png" alt=""><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Premi <b>Aggiungi</b>: l'app è nel Dock e in Applicazioni.</li>
-   </ol>
-   <ol class="isteps" id="d-win" hidden>
-    <li>Apri In Tempo in <b>Chrome</b> o <b>Edge</b>.<a class="btn pri sm" href="../">Apri l'app</a></li>
-    <li>Clicca l'icona <b>Installa</b> a destra nella barra dell'indirizzo.</li>
-    <li>Non la vedi? Menu <b>⋮</b> o <b>…</b> › <b>Installa In Tempo</b>.</li>
-    <li>Conferma con <b>Installa</b>: la trovi nel menu Start.</li>
-   </ol>
-   <p class="tip"><b>Prima installa, poi chiedi il codice.</b> L'app installata e la pagina nel browser hanno memorie separate: il codice va chiesto e incollato dall'app installata. Hai già iniziato nel browser? Usa <b>Backup › Scarica</b> e importa il file nell'app.</p>
-   <div class="stores" aria-label="Prossimamente negli store">
-    <span class="store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.7 1.3-2.7s-2.4-1-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store<em>presto</em></span>
-    <span class="store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.5v19c0 .4.4.6.7.4l10.6-9.5L4.7 2.1c-.3-.2-.7 0-.7.4zM16.6 13.6l-2.3-2.1L5.6 21.6l11-8zM20.3 11.2l-2.6-1.5-2.5 2.3 2.5 2.3 2.6-1.5c.6-.4.6-1.2 0-1.6zM5.6 2.4l8.7 10.1 2.3-2.1z"/></svg>Google Play<em>presto</em></span>
-   </div>
-  </div>
- </div>
-</section>
 
 <section class="sec" id="faq">
  <div class="wrap">
@@ -650,19 +557,20 @@ footer a{color:var(--ink2)}
    <details><summary>Posso usarlo su telefono e computer?</summary><p>Sì, ma ogni dispositivo ha i suoi dati e il suo codice, perché non ci sono account né cloud. Per spostare i dati usa <b>Backup</b>: scarichi un file da un dispositivo e lo importi sull'altro.</p></details>
    <details><summary>Studio da libri di carta, va bene lo stesso?</summary><p>Sì. Al posto del PDF scrivi titolo e numero di pagine. Se hai già studiato una parte, indichi da che pagina riparti.</p></details>
    <details><summary>Devo dirgli quante ore studio al giorno?</summary><p>No. Il carico nasce dalle date degli esami, dai giorni liberi e dagli obiettivi che scrivi al calendario. Se una giornata viene troppo pesante te lo segnala.</p></details>
-   <details><summary>Arriverà su App Store e Google Play?</summary><p>È in programma. Intanto si installa dal browser, come spiegato <a href="#inizia">qui sopra</a>, e funziona allo stesso modo, anche senza internet.</p></details>
+   <details><summary>Arriverà su App Store e Google Play?</summary><p>È in programma. Intanto si installa dal browser con il pulsante <a href="#installa">Installa</a>, e funziona allo stesso modo, anche senza internet.</p></details>
   </div>
  </div>
 </section>
 
-<section class="end">
+<section class="end" id="installa">
  <div class="wrap rev">
   <h2>Dalla prossima sessione, sai sempre quante pagine fare.</h2>
   <p class="you" id="you"></p>
   <div class="cta">
-   <a class="btn pri" href="#inizia">Richiedi l'accesso</a>
-   <a class="btn" href="../">Ho già il codice: apri l'app</a>
+   <a class="btn pri big" href="../">Installa</a>
   </div>
+  <p class="ihint">Ti spieghiamo passo per passo come salvarla sul tuo iPhone, iPad, Mac, Android o Windows. Il codice di accesso, gratuito, lo chiede l'app alla prima apertura.</p>
+  <p class="inapp" id="inapp" hidden><b>Stai guardando il sito dentro un'altra app.</b> Per installare In Tempo tocca <b>•••</b> o <b>⋮</b> in alto e scegli <b>Apri nel browser</b> (Safari su iPhone, Chrome su Android).</p>
   <ul class="checks">
    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gratis</li>
    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Niente account</li>
@@ -672,7 +580,7 @@ footer a{color:var(--ink2)}
   </ul>
  </div>
 </section>
-<div class="dock" id="dock" aria-hidden="true"><span><b>Gratis</b> · niente account · 30 secondi</span><a class="btn pri sm" href="#inizia" tabindex="-1">Richiedi l'accesso</a></div>
+<div class="dock" id="dock" aria-hidden="true"><span><b>Gratis</b> · niente account · 30 secondi</span><a class="btn pri sm" href="../" tabindex="-1">Installa</a></div>
 </main>
 
 <footer>
@@ -683,7 +591,7 @@ footer a{color:var(--ink2)}
   <span>Nessun cookie, nessuna statistica su questa pagina.</span>
   <span>Mappe © OpenStreetMap contributors</span>
   <!-- numero di versione del sito: aggiornalo (data + numero) prima di ogni pubblicazione -->
-  <span id="sitev">versione del sito 2026-12-18.3</span>
+  <span id="sitev">versione del sito 2026-12-18.4</span>
  </div>
 </footer>
 
@@ -971,21 +879,7 @@ footer a{color:var(--ink2)}
  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{G.v=b.dataset.v;show()});
  show();
 
- /* ---------- come iniziare: il tuo dispositivo, indovinato (non si salva nulla) ---------- */
- const pickDev=d=>document.querySelectorAll('[data-d]').forEach(b=>{const on=b.dataset.d===d;b.setAttribute('aria-selected',on);$('d-'+b.dataset.d).hidden=!on});
- document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pickDev(b.dataset.d));
- const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
- const dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch)?'ios':/Android/.test(ua)?'android':/Macintosh/.test(ua)?'mac':/Windows/.test(ua)?'win':null;
- if(dev){pickDev(dev);document.querySelector(`[data-d="${dev}"]`).insertAdjacentHTML('beforeend','<span class="here">il tuo</span>')}
-
- /* ---------- installa con un clic dove il browser lo permette (Chrome, Edge, Android) ---------- */
- const ib=$('instbar'),ig=$('instgo');let bip=window.__bip||null;
- const instDone=()=>{ib.hidden=false;ig.hidden=true;$('instt').textContent='In Tempo è installata';$('insts').textContent='Aprila dalle tue app e premi «Richiedi l\'accesso».'};
- const instShow=()=>{if(bip)ib.hidden=false};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;instShow()});
- addEventListener('appinstalled',()=>{bip=null;instDone()});
- ig.onclick=async()=>{if(!bip)return;const e=bip;bip=null;e.prompt();try{const c=await e.userChoice;if(c.outcome==='accepted')instDone();else{bip=null;ib.hidden=true}}catch(_){}};
- instShow();
+ const ua=navigator.userAgent;
  /* dentro Instagram, Facebook, TikTok, Telegram… non si installa: si dice di aprire il browser */
  if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Telegram|Line\/|LinkedInApp|Snapchat/i.test(ua))$('inapp').hidden=false;
 
@@ -998,9 +892,9 @@ footer a{color:var(--ink2)}
  mp.forEach(p=>p.textContent=p.dataset.a);wv=0;
  if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();setTimeout(()=>{if(!touched)setW(1)},2200)}},{threshold:.6});o.observe(vs)}
 
- /* ---------- barra in basso: compare dopo la prova, sparisce in «Come iniziare» ---------- */
+ /* ---------- barra in basso: compare dopo la prova, sparisce in fondo, vicino a «Installa» ---------- */
  const dock=$('dock'),dockA=dock.querySelector('a');
- const onDock=()=>{const a=$('prova').getBoundingClientRect().top<innerHeight*.5,b=$('inizia').getBoundingClientRect().top<innerHeight;
+ const onDock=()=>{const a=$('prova').getBoundingClientRect().top<innerHeight*.5,b=$('installa').getBoundingClientRect().top<innerHeight;
   const on=a&&!b;dock.classList.toggle('show',on);dock.setAttribute('aria-hidden',!on);dockA.tabIndex=on?0:-1};
  addEventListener('scroll',onDock,{passive:true});onDock();
 

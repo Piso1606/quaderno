@@ -6,7 +6,7 @@
 <title>In Tempo</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#09090b">
-<script>try{var T=localStorage.getItem("quaderno-tema");if(T)document.documentElement.dataset.theme=T}catch(e){}</script>
+<script>try{var T=localStorage.getItem("quaderno-tema");if(T)document.documentElement.dataset.theme=T}catch(e){}addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e})</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="In Tempo">
 <link rel="manifest" href="manifest.webmanifest">
@@ -198,6 +198,39 @@ body.locked .foot [data-guide],body.locked #nav,body.locked #inst,body.locked #t
 .devid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}.devid b{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.06em}
 .tlsteps{padding-left:22px;margin:12px 0}.tlsteps li{margin:12px 0}.tlsteps li::marker{font-weight:600}
 .tlbox{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px;justify-items:center}
+/* pagina d'installazione (app aperta nel browser, senza codice): disegni dei passi come nel sito */
+.instp{max-width:980px;text-align:left;justify-items:stretch}.instp>.logo,.instp>h1,.instp>.lead{text-align:center;justify-self:center}
+.instp .lead{max-width:36em;color:var(--ink2)}
+.instp .itabs{display:inline-flex;flex-wrap:wrap;gap:4px;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.instp .itabs button{min-height:34px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--ink2);font-size:14px;font-weight:500}
+.instp .itabs button[aria-selected=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.instp .itabs em{font-style:normal;font-size:11px;color:var(--hl);margin-left:4px}
+.instp .isteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:i}
+.instp .isteps li{counter-increment:i;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px;color:var(--ink2);line-height:1.45}
+.instp .isteps li::before{content:counter(i);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;display:grid;place-items:center;margin-bottom:12px}
+.instp .isteps b{color:var(--ink);font-weight:500}
+.instp .inote{padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink2)}.instp .inote b{color:var(--ink);font-weight:500}
+.instp .inote.warn2{border-color:rgba(var(--rgb),.5)}
+.instp .ione{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.instp .ione img{width:44px;height:44px;flex:none}.instp .ione div{flex:1;min-width:0;font-size:14px;color:var(--ink2)}.instp .ione b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.instp .ifoot{text-align:center;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.instp .itabs{display:grid;grid-template-columns:1fr 1fr;justify-self:stretch}.instp .itabs button{padding:0 8px}.instp .ione{flex-wrap:wrap}.instp .ione button{width:100%}.instp .lead{font-size:15px}}
+.ill{position:relative;height:104px;margin:0 0 14px;border-radius:9px;background:var(--soft);overflow:hidden;font-size:12px;color:var(--ink2);user-select:none}
+.ill .hi{outline:2px solid var(--hl);outline-offset:2px;border-radius:6px;color:var(--ink)}
+.ill svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ill .bar{position:absolute;left:10px;right:10px;bottom:10px;height:34px;border-radius:17px;background:var(--card);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.ill .url{position:absolute;left:10px;right:10px;top:12px;height:28px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--ink2)}
+.ill .url i{width:6px;height:6px;border-radius:50%;background:var(--ok,#3ecf8e)}
+.ill .ico{width:30px;height:30px;display:grid;place-items:center}
+.ill .menu{position:absolute;left:10px;right:10px;top:10px;border-radius:8px;background:var(--card);padding:4px}
+.ill .menu p{margin:0;padding:4px 8px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ill .menu .dim{opacity:.55}
+.ill .mb{position:absolute;left:0;right:0;top:0;height:26px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 10px;font-size:12px;white-space:nowrap}
+.ill .mb b{font-weight:600;color:var(--ink)}.ill .mb .hi{padding:1px 6px}
+.ill .dlg{position:absolute;left:10px;right:10px;top:12px;bottom:12px;border-radius:8px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 10px}
+.ill .dlg img{width:30px;height:30px;flex:none;border-radius:7px}
+.ill .dlg span{flex:1;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ill .dlg em{font-style:normal;padding:3px 6px;color:var(--ink);flex:none}
 .lockf{display:flex;gap:8px;align-items:end;width:100%;flex-wrap:wrap;text-align:left}.lockf .f{flex:1 1 240px;margin:0}.lockp .btn{text-decoration:none}
 .pick{display:grid;gap:8px;margin-top:12px}.pick button{justify-content:flex-start;gap:12px;text-align:left;min-height:54px;padding:8px 16px}.pick button span{display:grid}.pick small{font-weight:400;color:var(--mut);font-size:12.5px}
 .exchev{min-width:34px;justify-content:center;font-size:14px}.exc{container-type:inline-size}@container (max-width:640px){.exc .exhead{gap:8px 8px}.exc .exhead h3{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}.exc .exhead>.sp{display:none}.exc .exhead>.pill,.exc .exhead>[data-edit]{order:2}.exc .exchev{order:1}.exc:not(.open) .exhead>[data-edit]{display:none}.exc:not(.open){padding-top:12px;padding-bottom:12px}}
@@ -536,7 +569,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
 /* app per Mac da scaricare (.dmg): vuoto = non offerta. La prova la mette (prova.py); l'ufficiale quando ci sarà l'account Apple */
 const MAC_DMG='';
-const APPV='2026-12-18.4';
+const APPV='2026-12-18.5';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='info@studiaintempo.it',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4','9ef9c051'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -2234,19 +2267,68 @@ let curDay=today();
 function dayCheck(){if(today()===curDay)return;const ae=document.activeElement,busy=$('#ov').classList.contains('on')||(/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName||'')&&!ae.closest('#ov'));if(busy)return;
  curDay=today();cpDone=false;cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();bkCheck();render();toast('È un nuovo giorno: il piano è aggiornato')}
 setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
-function lockView(){document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
+/* ---------- pagina d'installazione: l'app aperta nel browser, senza codice, spiega come salvarla.
+ Il codice si chiede solo dall'app installata (memoria separata). «Usala nel browser» (IBK) porta alla schermata del codice. ---------- */
+const IBK='quaderno-usa-browser';
+const instWanted=()=>{if(STANDALONE||!location.protocol.startsWith('http'))return false;let x=null;try{x=localStorage.getItem(IBK)}catch{}
+ return !x&&!S.core.exams.some(e=>!String(e.id).startsWith('demo_'))};
+let instTab=null;
+function installView(){document.body.classList.add('locked');
+ const UAx=navigator.userAgent,host=location.host,ic=n=>`icons/icon-${n}.png`;
+ const inApp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Telegram|Line\/|LinkedInApp|Snapchat/i.test(UAx);
+ const def=IOS?'ios':DEV==='mac'?'mac':DEV==='android'||DEV==='tablet'?'android':'win';const t=instTab||def;
+ const sv={back:'<path d="M15 6l-6 6 6 6"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/>',book:'<path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/>',tabs:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 5v14"/>',more:'<circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/>'};
+ const ico=(k,hi)=>`<span class="ico${hi?' hi':''}"><svg viewBox="0 0 24 24">${sv[k]}</svg></span>`;
+ const STEPS={
+  ios:[`<div class="ill" aria-hidden="true"><div class="url hi"><i></i>${host}</div><div class="bar">${ico('back')}${ico('share')}${ico('book')}${ico('tabs')}</div></div>Questa pagina deve essere aperta in <b>Safari</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="url"><i></i>${host}</div><div class="bar">${ico('back')}${ico('share',1)}${ico('book')}${ico('more')}</div></div>Tocca <b>Condividi</b>, il quadrato con la freccia in su${DEV==='iphone'?', in basso':', in alto'}. Con iOS 26 tocca prima <b>•••</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="menu"><p class="dim">Aggiungi a Preferiti <span>☆</span></p><p class="hi">Aggiungi alla schermata Home</p><p class="dim">Trova nella pagina</p></div></div>Scorri e tocca <b>Aggiungi alla schermata Home</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="dlg"><img src="${ic(180)}" alt=""><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Tocca <b>Aggiungi</b>, poi apri In Tempo dalla <b>Home</b>: lì ti chiederà il codice.`],
+  mac:[`<div class="ill" aria-hidden="true"><div class="url hi" style="top:30px"><i></i>${host}</div></div>Questa pagina deve essere aperta in <b>Safari</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="mb"><span></span><b>Safari</b><span class="hi">File</span><span>Modifica</span><span>Vista</span></div></div>Nella barra in alto apri il menu <b>File</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="menu" style="top:6px"><p class="dim">Nuova finestra</p><p class="dim">Apri file…</p><p class="hi">Aggiungi al Dock…</p></div></div>Scegli <b>Aggiungi al Dock…</b>`,
+   `<div class="ill" aria-hidden="true"><div class="dlg"><img src="${ic(512)}" alt=""><span>In Tempo</span><em class="hi">Aggiungi</em></div></div>Premi <b>Aggiungi</b>, poi apri In Tempo dal <b>Dock</b>: lì ti chiederà il codice.`],
+  android:[`<div class="ill" aria-hidden="true"><div class="url hi"><i></i>${host}</div></div>Questa pagina deve essere aperta in <b>Chrome</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="url" style="right:48px"><i></i>${host}</div><span class="ico hi" style="position:absolute;right:12px;top:12px"><svg viewBox="0 0 24 24">${sv.more}</svg></span></div>Tocca il menu <b>⋮</b> in alto a destra.`,
+   `<div class="ill" aria-hidden="true"><div class="menu"><p class="dim">Nuova scheda</p><p class="hi">Installa app</p><p class="dim">Condividi…</p></div></div>Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).`,
+   `<div class="ill" aria-hidden="true"><div class="dlg"><img src="${ic(192)}" alt=""><span>In Tempo</span><em class="hi">Installa</em></div></div>Conferma con <b>Installa</b>, poi apri In Tempo dalle tue app: lì ti chiederà il codice.`],
+  win:[`<div class="ill" aria-hidden="true"><div class="url hi"><i></i>${host}</div></div>Questa pagina deve essere aperta in <b>Chrome</b> o <b>Edge</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="url" style="right:48px"><i></i>${host}</div><span class="ico hi" style="position:absolute;right:12px;top:11px"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 8v5M9.5 10.5 12 13l2.5-2.5M8 20h8"/></svg></span></div>Clicca l'icona <b>Installa</b> a destra nella barra dell'indirizzo.`,
+   `<div class="ill" aria-hidden="true"><div class="menu"><p class="dim">Nuova finestra</p><p class="hi">Installa In Tempo…</p><p class="dim">Cronologia</p></div></div>Non la vedi? Menu <b>⋮</b> o <b>…</b> › <b>Installa In Tempo</b>.`,
+   `<div class="ill" aria-hidden="true"><div class="dlg"><img src="${ic(192)}" alt=""><span>In Tempo</span><em class="hi">Installa</em></div></div>Conferma con <b>Installa</b>, poi apri In Tempo: lì ti chiederà il codice.`]};
+ const TABS=[['ios','iPhone e iPad'],['mac','Mac'],['android','Android'],['win','Windows']];
+ const wrongBrowser=t==='ios'&&IOS&&!SAFARI?'Safari':t==='mac'&&DEV==='mac'&&!SAFARI&&!window.__bip?'Safari':'';
+ const one=window.__bip&&!IOS;
+ $('#view').innerHTML=`<section class="pan lockp instp"><div class="logo">In <b>Tempo</b></div>
+ <h1>Installa In Tempo</h1>
+ <p class="lead">Salvala come app: si apre con un clic, funziona senza internet e i tuoi dati restano sul tuo dispositivo. Alla prima apertura dell'app ti chiederà il codice di accesso, gratuito.</p>
+ ${inApp?`<p class="inote warn2"><b>Stai guardando questa pagina dentro un'altra app.</b> Da qui non si può installare: tocca <b>•••</b> o <b>⋮</b> in alto e scegli <b>Apri nel browser</b> (Safari su iPhone, Chrome su Android).</p>`:''}
+ ${!inApp&&wrongBrowser?`<p class="inote warn2"><b>Apri questa pagina in ${wrongBrowser}.</b> ${IOS?'Su iPhone e iPad si installa solo da Safari.':'Su Mac si installa dal menu File di Safari.'} Copia l'indirizzo e incollalo in ${wrongBrowser}. <button type="button" class="sm" id="icopy">Copia l'indirizzo</button></p>`:''}
+ ${one?`<div class="ione"><img src="${ic(192)}" alt=""><div><b>Installa con un clic</b>Il tuo browser lo permette: niente menu da cercare.</div><button type="button" class="hl" id="ione">Installa</button></div>`:''}
+ <div class="itabs" role="tablist" aria-label="Il tuo dispositivo">${TABS.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===t}" data-itab="${k}">${n}${k===def?'<em>il tuo</em>':''}</button>`).join('')}</div>
+ <ol class="isteps">${STEPS[t].map(x=>`<li>${x}</li>`).join('')}</ol>
+ ${t==='mac'&&MAC_DMG?`<p class="inote"><b>Oppure scarica l'app per Mac.</b> Un file da aprire con un doppio clic; la prima volta il Mac la blocca: si apre da Impostazioni di Sistema › Privacy e sicurezza › «Apri comunque». <a class="lnk" href="${MAC_DMG}" download>Scarica</a></p>`:''}
+ <p class="ifoot">Hai già installato In Tempo? Aprila dal${t==='ios'?'la Home':t==='mac'?' Dock':'le tue app'}. · <a href="#" class="lnk" id="ibrowser">Usala nel browser senza installarla</a></p></section>`;
+ $('#view').querySelectorAll('[data-itab]').forEach(b=>b.onclick=()=>{instTab=b.dataset.itab;installView()});
+ $('#icopy')?.addEventListener('click',()=>navigator.clipboard?.writeText(location.origin+location.pathname).then(()=>toast('Indirizzo copiato: incollalo in '+wrongBrowser),()=>toast(location.origin+location.pathname)));
+ $('#ione')?.addEventListener('click',async()=>{const e=window.__bip;if(!e)return;window.__bip=null;e.prompt();try{const c=await e.userChoice;if(c.outcome==='accepted')toast('Fatto: apri In Tempo dalle tue app per chiedere il codice')}catch{}installView()});
+ $('#ibrowser').onclick=e=>{e.preventDefault();try{localStorage.setItem(IBK,'1')}catch{}render()}}
+addEventListener('beforeinstallprompt',()=>{if(LOCKED&&instWanted())setTimeout(installView,0)});
+function lockView(){if(instWanted())return installView();
+ document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
  const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare In Tempo.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
  $('#view').innerHTML=`<section class="pan lockp"><div class="logo">In <b>Tempo</b></div>
  <h1>L'app è in prova privata</h1>
  <p>Per usarla serve un <b>codice personale</b>, valido solo su questo dispositivo. Premi «Richiedi l'accesso» (oppure scrivi a <a href="mailto:${ACC_MAIL}">${ACC_MAIL}</a> indicando il codice del dispositivo) e riceverai il tuo codice.</p>
  <p class="devid">Codice di questo dispositivo: <b id="devv">${dv}</b> <button type="button" class="sm" id="devc">Copia</button></p>
- ${!STANDALONE&&location.protocol.startsWith('http')?`<p class="sm mut">Vuoi installare l'app? Fallo <b>prima</b> di chiedere il codice, e chiedilo dall'app installata: per il browser e per l'app installata servono due codici diversi.</p>`:''}
+ ${!STANDALONE&&location.protocol.startsWith('http')?`<p class="sm mut">Vuoi installare l'app? Fallo <b>prima</b> di chiedere il codice, e chiedilo dall'app installata: per il browser e per l'app installata servono due codici diversi. <a href="#" class="lnk" id="iback">Come si installa</a></p>`:''}
  <a class="btn hlb" href="mailto:${ACC_MAIL}?subject=${encodeURIComponent('Richiesta di accesso a In Tempo')}&body=${body}">Richiedi l'accesso</a>
  <form id="accf" class="lockf"><label class="f"><span>Hai già un codice? Incollalo qui</span><input id="accq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QDS1.…"></label><button class="pri" type="submit">Entra</button></form>
  <p class="warn" id="acce"${ACC_ERR?'':' hidden'}>${ACC_ERR}</p>
  ${OLD_HOST?'':`<div class="tlbox"><p class="sm"><b>Arrivi dal vecchio indirizzo?</b> Apri qui il file del trasloco: ritrovi tutto, senza chiedere un codice nuovo.</p><label class="btn" for="tlf">Ho il file del trasloco</label><input type="file" id="tlf" hidden></div>`}
  ${has?`<p class="sm mut">I tuoi esami e le tue sessioni sono ancora su questo ${DEVN}: tornano visibili appena inserisci il codice. Intanto puoi <a href="#" class="lnk" id="accbk">scaricarne una copia</a>${OLD_HOST?` o <a href="#" class="lnk" id="tlgo2">trasferirli al nuovo indirizzo</a>`:''}.</p>`:''}
  <p class="sm mut">Ogni codice funziona solo sul dispositivo per cui è stato creato: per un altro computer o telefono serve un altro codice. Non serve un account e nessun dato viene inviato: il controllo avviene qui.</p></section>`;
+ $('#iback')?.addEventListener('click',e=>{e.preventDefault();try{localStorage.removeItem(IBK)}catch{}render()});
  $('#devc').onclick=()=>{navigator.clipboard?.writeText(dv).then(()=>toast('Codice del dispositivo copiato'),()=>{})};
  $('#accf').onsubmit=async e=>{e.preventDefault();const v=$('#accq').value,p=await accVerify(v),er=$('#acce');
   if(!p||p.revoked||p.other||p.old){er.hidden=false;er.textContent=accMsg(p);return}
@@ -2278,7 +2360,7 @@ $('#appv').textContent='versione '+APPV;
 
 /* ---------- installa come app (Dock, schermata Home, Windows, Android) ---------- */
 {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- const b=$('#inst');let deferred=null;
+ const b=$('#inst');let deferred=window.__bip||null;
  const dlg=(title,steps,note)=>{$('#dlg').innerHTML=`<h2>${title}</h2><ol style="padding-left:20px;line-height:1.6">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
   <p class="sm mut">In Tempo diventa un'app con la sua icona, si apre in una finestra sua e funziona anche senza internet. I dati restano su questo ${DEVN}.</p>
   <p class="sm mut"><b>Attenzione:</b> l'app installata ha dati suoi, separati da quelli di questa pagina. Se hai già inserito dati qui, prima fai <b>Backup › Scarica</b>, poi importalo nell'app.</p>${note?`<p class="sm mut">${note}</p>`:''}
@@ -2309,7 +2391,7 @@ $('#appv').textContent='versione '+APPV;
   const mac=MAC_DMG&&DEV==='mac';
   b.textContent=innerWidth<=480?'Installa':IOS?'Aggiungi a Home':mac?'Installa app':DEV==='mac'&&SAFARI?'Aggiungi al Dock':'Installa app';b.hidden=false;
   b.onclick=mac?macPick:web}
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=window.__bip=e});
  addEventListener('appinstalled',()=>{b.hidden=true;toast('App installata')})}
 
 /* ---------- funziona senza internet ---------- */
