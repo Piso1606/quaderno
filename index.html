@@ -569,7 +569,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
 /* app per Mac da scaricare (.dmg): vuoto = non offerta. La prova la mette (prova.py); l'ufficiale quando ci sarà l'account Apple */
 const MAC_DMG='';
-const APPV='2026-12-18.5';
+const APPV='2026-12-18.6';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='info@studiaintempo.it',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4','9ef9c051'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -2270,7 +2270,7 @@ setInterval(dayCheck,60000);addEventListener('focus',dayCheck);document.addEvent
 /* ---------- pagina d'installazione: l'app aperta nel browser, senza codice, spiega come salvarla.
  Il codice si chiede solo dall'app installata (memoria separata). «Usala nel browser» (IBK) porta alla schermata del codice. ---------- */
 const IBK='quaderno-usa-browser';
-const instWanted=()=>{if(STANDALONE||!location.protocol.startsWith('http'))return false;let x=null;try{x=localStorage.getItem(IBK)}catch{}
+const instWanted=()=>{if(STANDALONE||OLD_HOST||!location.protocol.startsWith('http'))return false;let x=null;try{x=localStorage.getItem(IBK)}catch{}
  return !x&&!S.core.exams.some(e=>!String(e.id).startsWith('demo_'))};
 let instTab=null;
 function installView(){document.body.classList.add('locked');
@@ -2315,6 +2315,8 @@ function installView(){document.body.classList.add('locked');
  $('#ibrowser').onclick=e=>{e.preventDefault();try{localStorage.setItem(IBK,'1')}catch{}render()}}
 addEventListener('beforeinstallprompt',()=>{if(LOCKED&&instWanted())setTimeout(installView,0)});
 function lockView(){if(instWanted())return installView();
+ /* vecchio indirizzo, nel browser, senza dati né codice: non c'è niente da trasferire, si va subito al nuovo */
+ if(OLD_HOST&&!STANDALONE&&!S.core.exams.some(e=>!String(e.id).startsWith('demo_'))){location.replace(NEW_URL);return}
  document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
  const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare In Tempo.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
  $('#view').innerHTML=`<section class="pan lockp"><div class="logo">In <b>Tempo</b></div>
