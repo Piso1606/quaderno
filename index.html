@@ -569,11 +569,11 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
 /* app per Mac da scaricare (.dmg): vuoto = non offerta. La prova la mette (prova.py); l'ufficiale quando ci sarà l'account Apple */
 const MAC_DMG='';
-const APPV='2026-12-18.6';
+const APPV='2026-12-18.7';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='info@studiaintempo.it',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4','9ef9c051'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
-let LOCKED=true,ACC=null,ACC_ERR='';
+let LOCKED=true,ACC=null,ACC_ERR='',ACC_READY=false,ACC_LINK=null;
 /* codice del dispositivo: casuale, creato alla prima apertura, mai nel backup. Il codice di accesso contiene solo la sua impronta (v) */
 const DEV_K='quaderno-dispositivo',DEV_A='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function devId(){let d=null;try{d=localStorage.getItem(DEV_K)}catch{}
@@ -1164,7 +1164,9 @@ const idbDo=(mode,fn)=>idb().then(db=>new Promise((ok,ko)=>{const tx=db.transact
 const pdfPut=(id,blob)=>idbDo('readwrite',st=>st.put(blob,id));
 const pdfGet=id=>idbDo('readonly',st=>st.get(id));
 const pdfDel=id=>idbDo('readwrite',st=>st.delete(id));
-async function pdfClean(){try{const keys=await idbDo('readonly',st=>st.getAllKeys());const ids=new Set(S.core.files.map(f=>f.id));for(const k of keys||[])if(!ids.has(k))await pdfDel(k)}catch{}}
+async function pdfClean(){try{const keys=await idbDo('readonly',st=>st.getAllKeys());const ids=new Set(S.core.files.map(f=>f.id));
+ /* i PDF dei materiali che sono ancora in una copia automatica restano, così ripristinandola tornano anche loro */
+ let L=null;try{L=await cpList()}catch{}if(!L)return;for(const x of L)try{for(const f of JSON.parse(x.json).core?.files||[])ids.add(f.id)}catch{}for(const k of keys||[])if(!ids.has(k))await pdfDel(k)}catch{}}
 /* su telefono e tablet il PDF nel riquadro mostra solo la prima pagina: lo disegno io, pagina per pagina */
 let pdfDoc=null,pdfObs=null;
 async function openPdfPages(b,name,page=0){
@@ -1427,7 +1429,8 @@ async function tlImport(file){
  let bad=0;
  for(const p of h.pdfs||[]){const t=p.type||'application/pdf',b=file.slice(off,off+p.size);off+=p.size;
   try{await pdfPut(p.id,new Blob([await b.arrayBuffer()],{type:t}))}catch{bad++}}
- try{if(h.dev&&/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(h.dev))localStorage.setItem(DEV_K,h.dev);if(h.acc)localStorage.setItem(ACC_K,h.acc);localStorage.setItem(GK,'1')}catch{}
+ /* codice del dispositivo e codice di accesso vanno insieme: senza codice nel file resta quello di questo dispositivo */
+ try{if(h.acc&&h.dev&&/^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(h.dev)){localStorage.setItem(DEV_K,h.dev);localStorage.setItem(ACC_K,h.acc)}localStorage.setItem(GK,'1')}catch{}
  bkApply(h.data);closeDlg();if(typeof bkMark==='function')bkMark();
  await accStart();
  toast(bad?`Dati trasferiti, ma ${bad} PDF non ${bad===1?'è passato':'sono passati'}: ricaricali dal Piano`:LOCKED?'Dati trasferiti: inserisci il codice per vederli':'Trasloco fatto: hai ritrovato tutto. Puoi togliere la vecchia app');
@@ -2304,6 +2307,7 @@ function installView(){document.body.classList.add('locked');
  <p class="lead">Salvala come app: si apre con un clic, funziona senza internet e i tuoi dati restano sul tuo dispositivo. Alla prima apertura dell'app ti chiederà il codice di accesso, gratuito.</p>
  ${inApp?`<p class="inote warn2"><b>Stai guardando questa pagina dentro un'altra app.</b> Da qui non si può installare: tocca <b>•••</b> o <b>⋮</b> in alto e scegli <b>Apri nel browser</b> (Safari su iPhone, Chrome su Android).</p>`:''}
  ${!inApp&&wrongBrowser?`<p class="inote warn2"><b>Apri questa pagina in ${wrongBrowser}.</b> ${IOS?'Su iPhone e iPad si installa solo da Safari.':'Su Mac si installa dal menu File di Safari.'} Copia l'indirizzo e incollalo in ${wrongBrowser}. <button type="button" class="sm" id="icopy">Copia l'indirizzo</button></p>`:''}
+ ${ACC_LINK?`<p class="inote warn2"><b>Hai aperto il link del codice nel browser.</b> Il codice funziona solo nell'app installata da cui l'hai chiesto: aprila e incollalo lì${STANDALONE?'':', in «Hai già un codice?»'}. Se non l'hai ancora installata, segui i passi qui sotto. <button type="button" class="sm" id="icode">Copia il codice</button></p>`:''}
  ${one?`<div class="ione"><img src="${ic(192)}" alt=""><div><b>Installa con un clic</b>Il tuo browser lo permette: niente menu da cercare.</div><button type="button" class="hl" id="ione">Installa</button></div>`:''}
  <div class="itabs" role="tablist" aria-label="Il tuo dispositivo">${TABS.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===t}" data-itab="${k}">${n}${k===def?'<em>il tuo</em>':''}</button>`).join('')}</div>
  <ol class="isteps">${STEPS[t].map(x=>`<li>${x}</li>`).join('')}</ol>
@@ -2311,12 +2315,13 @@ function installView(){document.body.classList.add('locked');
  <p class="ifoot">Hai già installato In Tempo? Aprila dal${t==='ios'?'la Home':t==='mac'?' Dock':'le tue app'}. · <a href="#" class="lnk" id="ibrowser">Usala nel browser senza installarla</a></p></section>`;
  $('#view').querySelectorAll('[data-itab]').forEach(b=>b.onclick=()=>{instTab=b.dataset.itab;installView()});
  $('#icopy')?.addEventListener('click',()=>navigator.clipboard?.writeText(location.origin+location.pathname).then(()=>toast('Indirizzo copiato: incollalo in '+wrongBrowser),()=>toast(location.origin+location.pathname)));
+ $('#icode')?.addEventListener('click',()=>navigator.clipboard?.writeText(ACC_LINK).then(()=>toast('Codice copiato: incollalo nell\'app installata'),()=>{}));
  $('#ione')?.addEventListener('click',async()=>{const e=window.__bip;if(!e)return;window.__bip=null;e.prompt();try{const c=await e.userChoice;if(c.outcome==='accepted')toast('Fatto: apri In Tempo dalle tue app per chiedere il codice')}catch{}installView()});
  $('#ibrowser').onclick=e=>{e.preventDefault();try{localStorage.setItem(IBK,'1')}catch{}render()}}
-addEventListener('beforeinstallprompt',()=>{if(LOCKED&&instWanted())setTimeout(installView,0)});
+addEventListener('beforeinstallprompt',()=>setTimeout(()=>{if(ACC_READY&&LOCKED&&instWanted())installView()},0));
 function lockView(){if(instWanted())return installView();
  /* vecchio indirizzo, nel browser, senza dati né codice: non c'è niente da trasferire, si va subito al nuovo */
- if(OLD_HOST&&!STANDALONE&&!S.core.exams.some(e=>!String(e.id).startsWith('demo_'))){location.replace(NEW_URL);return}
+ if(OLD_HOST&&!STANDALONE&&!S.core.exams.some(e=>!String(e.id).startsWith('demo_'))){location.replace(NEW_URL+(ACC_LINK?'#codice='+encodeURIComponent(ACC_LINK):''));return}
  document.body.classList.add('locked');const has=S.core.exams.some(e=>!String(e.id).startsWith('demo_'));
  const dv=devId(),body=encodeURIComponent(`Ciao,\nvorrei provare In Tempo.\n\nNome e cognome: \nUniversità e corso: \nCome ho conosciuto l'app: \n\nCodice del dispositivo: ${dv} (${DEVN}${STANDALONE?', app installata':''})\n`);
  $('#view').innerHTML=`<section class="pan lockp"><div class="logo">In <b>Tempo</b></div>
@@ -2341,8 +2346,8 @@ function lockView(){if(instWanted())return installView();
 function accOpen(code,p){try{localStorage.setItem(ACC_K,String(code).replace(/\s+/g,''))}catch{}ACC=p;LOCKED=false;document.body.classList.remove('locked');boot();toast(`Accesso attivo per ${p.n.split(' ')[0]}`)}
 /* all'avvio: codice salvato o arrivato nel link (#codice=…) */
 async function accStart(){const h=location.hash.startsWith('#codice=')?decodeURIComponent(location.hash.slice(8)):null;
- if(h){history.replaceState(null,'',location.pathname+location.search+'#oggi');const p=await accVerify(h);if(p&&!p.revoked&&!p.other&&!p.old)return accOpen(h,p);ACC_ERR=accMsg(p)}
- let c=null;try{c=localStorage.getItem(ACC_K)}catch{}const p=c&&await accVerify(c);
+ if(h){history.replaceState(null,'',location.pathname+location.search+'#oggi');const p=await accVerify(h);ACC_READY=true;if(p&&!p.revoked&&!p.other&&!p.old)return accOpen(h,p);ACC_ERR=accMsg(p);if(p?.other)ACC_LINK=h}
+ let c=null;try{c=localStorage.getItem(ACC_K)}catch{}const p=c&&await accVerify(c);ACC_READY=true;
  if(p&&!p.revoked&&!p.other){ACC=p;LOCKED=false;document.body.classList.remove('locked');boot()}else{LOCKED=true;render()}}
 function boot(){if(LOCKED){render();return}migrate();cpDaily();const P=S.plan.plan;if(!P||P.v!==9||P.genOn!==today())regen();render();
  /* primo avvio: guida, una volta sola */
