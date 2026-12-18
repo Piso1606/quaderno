@@ -532,7 +532,7 @@ a{color:var(--ink);text-underline-offset:3px;text-decoration-color:color-mix(in 
 {
 /* ---------- versione ed errori ----------
    APPV va aggiornata a ogni pubblicazione: compare in fondo all'app e nei dettagli degli errori */
-const APPV='2026-12-18.1';
+const APPV='2026-12-18.2';
 /* ---------- accesso su invito: codici firmati, controllati sul dispositivo (niente server) ---------- */
 const ACC_PUB={"kty":"EC","crv":"P-256","x":"1Qjez-KZVydL7jU_WySeOUP1LtVH2IdqSOWuPuY7nkE","y":"jb2OCkI_DwFdw0ZHDykQX9UziRTq30UFLY7gSR6jeCM"},ACC_MAIL='piso.richi@gmail.com',ACC_K='quaderno-accesso';
 const ACC_REVOKED=['67696546','704b64b4'];/* numeri dei codici bloccati (colonna «numero» di elenco-codici.csv) */
@@ -1617,6 +1617,7 @@ function vPiano(){
  <label class="f" style="margin-top:10px"><span>Ripassi brevi per capitolo</span><select name="srs" form="hf">${[[0,'Non farli'],[2,'Fino a 2 al giorno'],[3,'Fino a 3 al giorno'],[4,'Fino a 4 al giorno'],[6,'Fino a 6 al giorno']].map(([v,l])=>`<option value="${v}" ${(st.srsOn===false?0:+st.srsMax||4)===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <p class="sm mut">Ogni capitolo letto torna per 10–15 minuti dopo 1, 3, 7, 14 e 30 giorni. Vicino all'esame tornano solo quelli deboli.</p>
  <p class="sm mut" style="margin-top:12px">Per i giorni in cui non puoi studiare usa <a href="#calendario">Calendario → Segna giorni di pausa</a>.</p>
+ ${badgeBox()}
  ${s.realPph?`<p class="sm mut">Dalle tue sessioni: ${r1(s.realPph)} pag./ora reali. Il calendario usa ${effPph()}.</p>`:''}
  </details></div>
  <div class="pan"><h3>Strategia</h3><p class="sm mut">Urgenza, fase attuale e ritmo reale di ogni esame, calcolati dai tuoi dati.</p>
@@ -1994,8 +1995,20 @@ function bindCitta(){const s=$('#citys');if(s)s.onchange=()=>{if(s.value)citySta
   const o=sim.own[+i],m=M.lm.filter(x=>x[3]===+i).map(x=>x[0]);T.textContent=(o?`Isolato di ${cityExInfo(o,cs).n}`:'Isolato ancora grigio')+(m.length?` · ${m.join(', ')}`:'')};svg.addEventListener('mousemove',show);svg.addEventListener('click',show)}
 const V={oggi:vOggi,piano:vPiano,calendario:vCal,andamento:vAnd,metodo:vMet,citta:vCitta};
 let tInt=null;
+/* numero sull'icona (Dock, Home del telefono): pagine ancora da fare oggi. Solo nell'app installata; scelta del dispositivo, non va nel backup */
+const BADGE_OK=()=>STANDALONE&&'setAppBadge' in navigator,badgeOn=()=>{try{return localStorage.getItem('quaderno-numero-icona')==='1'}catch(e){return false}};
+function badgeUpd(){if(!BADGE_OK())return;try{let n=0;if(badgeOn()&&!LOCKED&&!isDemo()){const t=today(),day=S.plan?.plan?.days?.find(d=>d.date===t),tasks=mainT(day?.tasks||[]),dp=dayProg(tasks,t);n=dp.tot?dp.left:tasks.filter(k=>!k.done).length}
+ (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+function badgeBox(){if(!BADGE_OK())return'';const on=badgeOn(),den=(SAFARI||IOS)&&'Notification' in window&&Notification.permission==='denied';
+ return `<h3 style="font-size:19px;margin:16px 0 6px">Numero sull'icona</h3><p class="sm mut">${on?(den?`Il permesso per le notifiche è negato, quindi il numero non compare: riattivalo da ${IOS?'Impostazioni › Notifiche › In Tempo':'Impostazioni di Sistema › Notifiche › In Tempo'}.`:`Attivo: l'icona dell'app mostra le pagine ancora da fare oggi.`):`Mostra sull'icona dell'app le pagine ancora da fare oggi, come le mail non lette.${SAFARI||IOS?` ${IOS?'iPhone e iPad':'Il Mac'} ti ${IOS?'chiedono':'chiede'} il permesso per le notifiche: serve solo al numero, l'app non manda notifiche.`:''}`}</p>
+ <button type="button" class="${on?'ghost sm':'sm'}" data-badge>${on?'Disattiva':'Attiva'}</button>`}
+async function badgeToggle(){if(badgeOn()){try{localStorage.setItem('quaderno-numero-icona','0')}catch(e){}badgeUpd();render();return}
+ if((SAFARI||IOS)&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+ try{localStorage.setItem('quaderno-numero-icona','1')}catch(e){}badgeUpd();render();
+ toast('Numero sull\'icona attivo')}
 function render(){
  if(LOCKED){lockView();return}
+ badgeUpd();
  let h=location.hash.slice(1);if(h==='materiali')h='piano';const k=V[h]?h:'oggi';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
  applyTheme();
@@ -2043,6 +2056,7 @@ function bind(k){
    S.core.exams.push(ex);KEEP.delete('newex');KEEP.add('ex-'+ex.id);changed();toast(ex.name+' aggiunto: carica i materiali e ti dico se ci sta');document.querySelector(`[data-exam="${ex.id}"]`)?.scrollIntoView({block:'center'})};
   const hf=$('#hf');hf.onchange=()=>{const fd=new FormData(hf),st=S.core.settings;st.pph=Math.max(1,+fd.get('pph')||8);st.maxSubj=+fd.get('maxSubj')||0;st.revSpeed=+fd.get('revSpeed')||2;st.fastSpeed=+fd.get('fastSpeed')||0;const sv=+fd.get('srs');st.srsOn=sv>0;if(sv)st.srsMax=sv;changed()};
   v.querySelectorAll('[form=hf]').forEach(x=>x.onchange=hf.onchange);
+  const bdg=v.querySelector('[data-badge]');if(bdg)bdg.onclick=badgeToggle;
   v.querySelectorAll('[data-dellim]').forEach(b=>b.onclick=()=>{const k=b.dataset.dellim,st=S.core.settings;if(k[0]==='w')st.hours[+k.slice(1)]=null;else delete st.hoursOverride[k.slice(1)];changed();toast('Limite tolto')});
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editEx=editEx===b.dataset.edit?null:b.dataset.edit;render()});
   v.querySelectorAll('[data-exf]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const ex=examById(f.dataset.exf),fd=new FormData(f),b0=fitNo();
